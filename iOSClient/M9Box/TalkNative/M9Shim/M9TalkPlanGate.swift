@@ -18,7 +18,8 @@ final class M9TalkPlanGate: @unchecked Sendable {
 
     static let validity: TimeInterval = 24 * 60 * 60
     static let didChange = Notification.Name("m9TalkPlanGateDidChange")
-    static let shared = M9TalkPlanGate(defaults: .standard, probe: { account in
+    // M9: group defaults, so the Notification Service Extension reads the same result (push of an account without Conversas)
+    static let shared = M9TalkPlanGate(defaults: M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup), probe: { account in
         guard let credentials = M9BoxSyncCredentials(account: account) else { return .unknown }
         return await M9TalkPlanGate.probe(baseURL: credentials.baseURL, authHeader: credentials.authHeader)
     })
@@ -37,7 +38,7 @@ final class M9TalkPlanGate: @unchecked Sendable {
 
     // MARK: - Stored result (one per account)
 
-    private func key(_ account: String) -> String { "m9TalkPlanGate.\(account)" }
+    private func key(_ account: String) -> String { M9TalkPush.gateKey(account) }
 
     private func entry(_ account: String) -> (available: Bool, checkedAt: Date)? {
         guard let dictionary = defaults.dictionary(forKey: key(account)),

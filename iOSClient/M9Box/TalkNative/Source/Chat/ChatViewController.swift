@@ -203,6 +203,12 @@ import SwiftUI
     }
 
     func startCall(withVideo video: Bool, silently: Bool, button: BarButtonItemWithActivity) {
+        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, over this screen. It also keeps
+        // CallKitManager (a second CXProvider) from ever being created.
+        guard NCBrandOptions.shared.talk_native_calls_enabled else {
+            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: self.room.token)
+            return
+        }
         button.showIndicator()
         if self.room.recordingConsent {
             NCUserInterfaceController.sharedInstance().presentRecordingConsentAlert(for: self.room) { confirmed in

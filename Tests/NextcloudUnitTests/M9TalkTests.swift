@@ -276,3 +276,208 @@ final class M9TalkAccountBridgeTests: XCTestCase {
         XCTAssertEqual(SecItemCopyMatching(query as CFDictionary, &item), errSecSuccess)
     }
 }
+
+// MARK: - Conversas push (design 03/12, section 4)
+
+/// Payloads in the real format: spreed `Notifier.php` (push subject "{user} in {call}\n{message}") through the
+/// notifications app `Push.php` (nid, app, subject, type, id; delete variants without `app`).
+final class M9TalkPushTests: XCTestCase {
+
+    private let group: [String: Any] = ["nid": 42, "app": "spreed", "subject": "Ana in Equipe de projetos\nOi pessoal", "type": "chat", "id": "abc123xy"]
+    private let privateChat: [String: Any] = ["nid": 43, "app": "spreed", "subject": "Ana\nOi", "type": "chat", "id": "priv4567"]
+    private let sensitive: [String: Any] = ["nid": 44, "app": "spreed", "subject": "Private conversation\nNew message", "type": "chat", "id": "sens8901"]
+    private let call: [String: Any] = ["nid": 45, "app": "spreed", "subject": "Ana is calling you", "type": "call", "id": "abc123xy"]
+
+    private func message(_ json: [String: Any]) -> M9TalkPush.Message {
+        guard case .talk(let message) = M9TalkPush.parse(json) else { fatalError("not a talk push") }
+        return message
+    }
+
+    func testParsesChatCallAndNonTalk() {
+        XCTAssertEqual(message(group), M9TalkPush.Message(nid: 42, token: "abc123xy", type: "chat", headline: "Ana in Equipe de projetos", text: "Oi pessoal"))
+        XCTAssertEqual(message(call).headline, "")
+        XCTAssertEqual(message(call).text, "Ana is calling you")
+        XCTAssertEqual(M9TalkPush.parse(["nid": 5, "app": "files_sharing", "subject": "x", "type": "share", "id": "1"]), .other)
+        // nid may come as a string
+        XCTAssertEqual(message(["nid": "46", "app": "spreed", "subject": "A\nB", "type": "chat", "id": "t"]).nid, 46)
+    }
+
+    func testParsesDeleteVariants() {
+        XCTAssertEqual(M9TalkPush.parse(["nid": 42, "delete": true]), .delete(nid: 42))
+        XCTAssertEqual(M9TalkPush.parse(["delete-all": true]), .deleteAll)
+        XCTAssertEqual(M9TalkPush.parse(["delete-multiple": true, "nids": [1, 2, 3]]), .deleteMultiple(nids: [1, 2, 3]))
+    }
+
+    func testChatIsPresentedWithConversationTitleAndGroupedByAccountAndConversation() {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["subject": "ENCRYPTED"]
+        M9TalkPush.present(message(group), account: "ana@box1", names: ("Equipe de projetos", "Ana"), into: content)
+        XCTAssertEqual(content.title, "Equipe de projetos")
+        XCTAssertEqual(content.body, "Ana: Oi pessoal")
+        XCTAssertEqual(content.categoryIdentifier, M9TalkPush.categoryChat)
+        XCTAssertEqual(content.threadIdentifier, "m9talk|ana@box1|abc123xy")
+        XCTAssertEqual(content.userInfo["subject"] as? String, "ENCRYPTED", "original keys stay")
+        XCTAssertEqual(content.userInfo[M9TalkPush.keyAccount] as? String, "ana@box1")
+        XCTAssertEqual(content.userInfo[M9TalkPush.keyToken] as? String, "abc123xy")
+        XCTAssertEqual(content.userInfo[M9TalkPush.keyNid] as? Int, 42)
+
+        // same conversation token on another account never shares the thread
+        let other = UNMutableNotificationContent()
+        M9TalkPush.present(message(group), account: "bia@box2", into: other)
+        XCTAssertNotEqual(other.threadIdentifier, content.threadIdentifier)
+    }
+
+    func testPrivateChatDoesNotRepeatTheSenderAndFallsBackToTheSubjectLines() {
+        let content = UNMutableNotificationContent()
+        M9TalkPush.present(message(privateChat), account: "a", names: ("Ana", "Ana"), into: content)
+        XCTAssertEqual(content.title, "Ana")
+        XCTAssertEqual(content.body, "Oi")
+
+        // without the server names (timeout): the first subject line is the title
+        let fallback = UNMutableNotificationContent()
+        M9TalkPush.present(message(group), account: "a", into: fallback)
+        XCTAssertEqual(fallback.title, "Ana in Equipe de projetos")
+        XCTAssertEqual(fallback.body, "Oi pessoal")
+
+        // sensitive conversation: no names, no preview, whatever the server sent
+        let hidden = UNMutableNotificationContent()
+        M9TalkPush.present(message(sensitive), account: "a", into: hidden)
+        XCTAssertEqual(hidden.title, "Private conversation")
+        XCTAssertEqual(hidden.body, "New message")
+    }
+
+    func testCallAndSingleLineSubjectsGetBrandTitleAndNoReplyActions() {
+        let content = UNMutableNotificationContent()
+        M9TalkPush.present(message(call), account: "a", into: content)
+        XCTAssertEqual(content.title, "Conversas")
+        XCTAssertEqual(content.body, "Ana is calling you")
+        XCTAssertEqual(content.categoryIdentifier, "")
+        for text in [content.title, content.body] {
+            XCTAssertFalse(text.contains("Nextcloud") || text.contains("Talk") || text.contains("📞") || text.contains("💬"))
+        }
+    }
+
+    func testRichNamesFromTheServerNotification() {
+        let names = M9TalkPush.richNames(fromNotification: ["subjectRichParameters": ["user": ["type": "user", "id": "ana", "name": "Ana"], "call": ["type": "call", "name": "Equipe"]]])
+        XCTAssertEqual(names.conversation, "Equipe")
+        XCTAssertEqual(names.sender, "Ana")
+        XCTAssertNil(M9TalkPush.richNames(fromNotification: [:]).conversation)
+        // sensitive conversation has no rich parameters
+        XCTAssertNil(M9TalkPush.richNames(fromNotification: ["subjectRichParameters": [String: Any]()]).conversation)
+    }
+
+    func testSilenceEmptiesTheContent() {
+        let content = UNMutableNotificationContent()
+        M9TalkPush.present(message(group), account: "a", into: content)
+        M9TalkPush.silence(content)
+        XCTAssertEqual([content.title, content.body, content.categoryIdentifier, content.threadIdentifier], ["", "", "", ""])
+        XCTAssertNil(content.sound)
+    }
+
+    func testDeleteRemovesOnlyThisAccountsNotifications() {
+        func item(_ id: String, _ account: String?, _ nid: Int) -> (id: String, userInfo: [AnyHashable: Any]) {
+            var info: [AnyHashable: Any] = [M9TalkPush.keyNid: nid]
+            if let account { info[M9TalkPush.keyAccount] = account }
+            return (id, info)
+        }
+        let delivered = [item("a1", "a", 1), item("a2", "a", 2), item("b1", "b", 1), item("legacy", nil, 1)]
+        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .delete(nid: 1), account: "a", delivered: delivered), ["a1"])
+        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .deleteMultiple(nids: [1, 2]), account: "a", delivered: delivered), ["a1", "a2"])
+        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .deleteAll, account: "a", delivered: delivered), ["a1", "a2"], "delete-all is all of that account, not of every account")
+        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .other, account: "a", delivered: delivered), [])
+    }
+
+    func testOpenChatSuppressesOnlyItsOwnNotification() {
+        let info: [AnyHashable: Any] = [M9TalkPush.keyAccount: "a", M9TalkPush.keyToken: "abc123xy"]
+        XCTAssertTrue(M9TalkPush.shouldSuppress(userInfo: info, openAccount: "a", openToken: "abc123xy"))
+        XCTAssertFalse(M9TalkPush.shouldSuppress(userInfo: info, openAccount: "b", openToken: "abc123xy"), "same token, other account")
+        XCTAssertFalse(M9TalkPush.shouldSuppress(userInfo: info, openAccount: "a", openToken: "other"))
+        XCTAssertFalse(M9TalkPush.shouldSuppress(userInfo: info, openAccount: "a", openToken: nil))
+        XCTAssertFalse(M9TalkPush.shouldSuppress(userInfo: [:], openAccount: "a", openToken: "abc123xy"))
+    }
+
+    func testPlanGateIsSharedThroughTheGroupAndAccountWithoutConversasIsKnown() {
+        let name = "m9.test.\(UUID().uuidString)"
+        UserDefaults.standard.set(["available": false, "checkedAt": 1.0], forKey: M9TalkPush.gateKey("basic@box"))
+        UserDefaults.standard.set(["available": true, "checkedAt": 1.0], forKey: M9TalkPush.gateKey("full@box"))
+        addTeardownBlock {
+            UserDefaults.standard.removeObject(forKey: M9TalkPush.gateKey("basic@box"))
+            UserDefaults.standard.removeObject(forKey: M9TalkPush.gateKey("full@box"))
+            UserDefaults.standard.removePersistentDomain(forName: name)
+        }
+        let shared = M9TalkPush.sharedDefaults(group: name)
+        XCTAssertTrue(M9TalkPush.isKnownUnavailable(account: "basic@box", defaults: shared), "result of the previous build is copied")
+        XCTAssertFalse(M9TalkPush.isKnownUnavailable(account: "full@box", defaults: shared))
+        XCTAssertFalse(M9TalkPush.isKnownUnavailable(account: "new@box", defaults: shared), "nothing known yet: show")
+        // the gate itself writes where the NSE reads
+        let gate = M9TalkPlanGate(defaults: shared, probe: { _ in .unavailable })
+        let done = expectation(description: "probe")
+        Task { await gate.refresh(account: "later@box"); done.fulfill() }
+        wait(for: [done], timeout: 5)
+        XCTAssertTrue(M9TalkPush.isKnownUnavailable(account: "later@box", defaults: shared))
+    }
+
+    /// The whole NSE path on a real push: encrypt with the account's public key, decrypt with the app code, parse, present.
+    func testRealEncryptedPushGoesThroughDecryptParseAndPresent() throws {
+        let pair = try XCTUnwrap(NCPushNotificationEncryption.shared().generatePushNotificationsKeyPair())
+        let pem = try XCTUnwrap(String(data: pair.publicKey, encoding: .utf8))
+        let der = try XCTUnwrap(Data(base64Encoded: pem.split(separator: "\n").filter { !$0.hasPrefix("-----") }.joined()))
+        let key = try XCTUnwrap(SecKeyCreateWithData(der.dropFirst(24) as CFData, [kSecAttrKeyType: kSecAttrKeyTypeRSA, kSecAttrKeyClass: kSecAttrKeyClassPublic] as CFDictionary, nil))
+        let plain = try JSONSerialization.data(withJSONObject: group)
+        let cipher = try XCTUnwrap(SecKeyCreateEncryptedData(key, .rsaEncryptionOAEPSHA1, plain as CFData, nil)) as Data
+        let decrypted = try XCTUnwrap(NCPushNotificationEncryption.shared().decryptPushNotification(cipher.base64EncodedString(), withDevicePrivateKey: pair.privateKey))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(decrypted.utf8)) as? [String: Any])
+        let content = UNMutableNotificationContent()
+        M9TalkPush.present(message(json), account: "ana@box1", into: content)
+        XCTAssertEqual(content.title, "Ana in Equipe de projetos")
+        XCTAssertEqual(content.threadIdentifier, "m9talk|ana@box1|abc123xy")
+    }
+}
+
+final class M9TalkPushActionsTests: XCTestCase {
+
+    private let base = URL(string: "https://box.example.test")!
+
+    func testReplyIsAFormPostToTheConversationWithTheTalkUserAgent() throws {
+        let request = try XCTUnwrap(M9TalkPushActions.request(.reply("a&b=c +ç"), baseURL: base, authHeader: "Basic QUJD", token: "abc123xy"))
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.absoluteString, "https://box.example.test/ocs/v2.php/apps/spreed/api/v1/chat/abc123xy")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Basic QUJD")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "OCS-APIRequest"), "true")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "User-Agent"), M9TalkUserAgent.value)
+        XCTAssertEqual(String(data: try XCTUnwrap(request.httpBody), encoding: .utf8), "message=a%26b%3Dc%20%2B%C3%A7")
+    }
+
+    func testMarkReadPostsToReadWithoutBody() throws {
+        let request = try XCTUnwrap(M9TalkPushActions.request(.markRead, baseURL: base, authHeader: "Basic QUJD", token: "abc123xy"))
+        XCTAssertEqual(request.url?.absoluteString, "https://box.example.test/ocs/v2.php/apps/spreed/api/v1/chat/abc123xy/read")
+        XCTAssertNil(request.httpBody)
+    }
+
+    func testBadTokenOrEmptyReplyBuildsNothing() {
+        XCTAssertNil(M9TalkPushActions.request(.markRead, baseURL: base, authHeader: "x", token: "../../etc"))
+        XCTAssertNil(M9TalkPushActions.request(.markRead, baseURL: base, authHeader: "x", token: ""))
+        XCTAssertNil(M9TalkPushActions.request(.reply("  \n"), baseURL: base, authHeader: "x", token: "abc"))
+    }
+
+    func testCategoryCarriesReplyAndMarkRead() {
+        M9TalkPushActions.registerCategories()
+        let exp = expectation(description: "categories")
+        UNUserNotificationCenter.current().getNotificationCategories { categories in
+            let chat = categories.first { $0.identifier == M9TalkPush.categoryChat }
+            XCTAssertEqual(chat?.actions.map(\.identifier), [M9TalkPush.actionReply, M9TalkPush.actionRead])
+            XCTAssertTrue(chat?.actions.first is UNTextInputNotificationAction)
+            exp.fulfill()
+        }
+        wait(for: [exp], timeout: 5)
+    }
+
+    func testNativeCallsAreOffAndTheTalkCookieJarIsPerAccount() {
+        XCTAssertFalse(NCBrandOptions.shared.talk_native_calls_enabled)
+        let api = NCAPIController.sharedInstance()
+        let a = api.getHTTPCookieStorage(forAccountId: "ana@https://box1.example.test")
+        let b = api.getHTTPCookieStorage(forAccountId: "bia@https://box2.example.test")
+        XCTAssertFalse(a === b)
+        XCTAssertTrue(a === api.getHTTPCookieStorage(forAccountId: "ana@https://box1.example.test"))
+    }
+}

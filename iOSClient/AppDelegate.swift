@@ -86,6 +86,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         application.registerForRemoteNotifications()
         M9BoxCallKit.shared.start()
         UNUserNotificationCenter.current().delegate = self
+        // M9: reply / mark as read of the Conversas chat notification (the NSE sets the category)
+        M9TalkPushActions.registerCategories()
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
 
 #if !targetEnvironment(simulator)
@@ -175,10 +177,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     // MARK: - Push Notifications
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // M9: the chat that is open on screen does not notify
+        if M9TalkPushActions.isChatOpen(userInfo: notification.request.content.userInfo) {
+            completionHandler([])
+            return
+        }
         completionHandler([.list, .banner, .sound])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        // M9: Conversas push (account and conversation come from the notification itself)
+        if M9TalkPushActions.handle(response, completion: completionHandler) { return }
+
         if let pref = UserDefaults(suiteName: NCBrandOptions.shared.capabilitiesGroup),
            let data = pref.object(forKey: "NOTIFICATION_DATA") as? [String: AnyObject] {
             nextcloudPushNotificationAction(data: data)

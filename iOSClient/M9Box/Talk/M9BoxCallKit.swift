@@ -26,24 +26,28 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         let url: URL?
     }
 
-    private let provider: CXProvider
-    private let callController = CXCallController()
-    private var registry: PKPushRegistry?
-    private var calls: [UUID: Call] = [:]
-
-    private override init() {
+    /// M9: one CXProvider only. It is created on first use, so with `talk_native_calls_enabled` on (the Talk
+    /// CallKitManager owns the ring) this one never exists.
+    private lazy var provider: CXProvider = {
         let config = CXProviderConfiguration()
         config.supportsVideo = true
         config.maximumCallsPerCallGroup = 1
         config.supportedHandleTypes = [.generic]
-        provider = CXProvider(configuration: config)
-        super.init()
+        let provider = CXProvider(configuration: config)
         provider.setDelegate(self, queue: .main)
-    }
+        return provider
+    }()
+    private let callController = CXCallController()
+    private var registry: PKPushRegistry?
+    private var calls: [UUID: Call] = [:]
+
+    private override init() { super.init() }
 
     /// Chamar no launch: o iOS só entrega VoIP depois do registro.
     func start() {
         guard registry == nil else { return }
+        // M9: the provider that owns the ring exists from launch (answering from the lock screen needs its delegate)
+        if NCBrandOptions.shared.talk_native_calls_enabled { _ = CallKitManager.shared } else { _ = provider }
         registry = PKPushRegistry(queue: .main)
         registry?.delegate = self
         registry?.desiredPushTypes = [.voIP]
@@ -70,6 +74,9 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         guard type == .voIP else { return completion() }
         let message = payload.dictionaryPayload["subject"] as? String
         let info = decrypt(message)
+
+        // M9: native calls on: the ring is the Talk CallKitManager (a single CXProvider), the push is handed over.
+        if NCBrandOptions.shared.talk_native_calls_enabled { return reportToTalk(info, completion: completion) }
 
         // remoção: chamada encerrada ou atendida em outro aparelho
         if info?["delete"] as? Bool == true || info?["delete-all"] as? Bool == true || info?["delete-multiple"] != nil {
@@ -110,6 +117,22 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
             }
         }
         completion()
+    }
+
+    /// Native calls on. PushKit requires every VoIP push to end in a reported call, so what is not a ringing call (a
+    /// removal, an account without Conversas) goes to the Talk "report and end" path.
+    private func reportToTalk(_ info: [String: Any]?, completion: @escaping () -> Void) {
+        let talk = NCNotificationController.sharedInstance()
+        var payload = info ?? [:]
+        let account = payload.removeValue(forKey: "account") as? String ?? ""
+        guard payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
+              !M9TalkPlanGate.shared.isKnownUnavailable(account: account),
+              let data = try? JSONSerialization.data(withJSONObject: payload), let json = String(data: data, encoding: .utf8),
+              let talkAccount = M9TalkAccountBridge.prepare(hostAccount: account),
+              let push = TalkNCPushNotification(fromDecryptedString: json, withAccountId: talkAccount.accountId) else {
+            return talk.showIncomingCallForOldAccount(completion: completion)
+        }
+        talk.showIncomingCall(forPushNotification: push, completion: completion)
     }
 
     private func report(uuid: UUID, name: String, completion: @escaping (Error?) -> Void) {
@@ -164,6 +187,11 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     private func open(_ call: Call) {
         func present() {
+            // M9: Conversas open full screen hides the tab navigation: the call goes over it
+            if M9TalkNativeHost.presented != nil {
+                M9TalkRoute.presentWebCall(account: call.account, token: call.token)
+                return
+            }
             guard let tab = UIApplication.shared.mainAppWindow?.rootViewController as? NCMainTabBarController else { return }
             Task { @MainActor in
                 // M9: only for an account that has Conversas (plan gate)

@@ -38,6 +38,25 @@ enum M9TalkRoute {
         }
     }
 
+    /// The call of the WebView (`/call/<token>`) over whatever is on screen, the native Conversas included: the tab
+    /// navigation sits under that full screen host, so a push there would show nothing. Used while
+    /// `talk_native_calls_enabled` is off, by the call button of the chat and by "Answer" of the ring.
+    nonisolated static func presentWebCall(account: String, token: String) {
+        Task { @MainActor in
+            guard await M9TalkPlanGate.shared.ensure(account: account),
+                  let base = URL(string: NCSession.shared.getSession(account: account).urlBase),
+                  let web = M9BoxTalkViewController.make(account: account, url: base.appendingPathComponent("call/\(token)")),
+                  var top = UIApplication.shared.mainAppWindow?.rootViewController else { return }
+            while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+            let navigation = UINavigationController(rootViewController: web)
+            navigation.modalPresentationStyle = .fullScreen
+            web.navigationItem.leftBarButtonItem = UIBarButtonItem(title: NSLocalizedString("_close_", comment: ""), primaryAction: UIAction { [weak navigation] _ in
+                navigation?.dismiss(animated: true)
+            })
+            top.present(navigation, animated: true)
+        }
+    }
+
     private static func openNative(account: String, target: Target, over top: UIViewController) {
         let session = NCSession.shared.getSession(account: account)
         var components = URLComponents()

@@ -150,11 +150,12 @@ class NCPushNotification {
                         if let jsonObject = try JSONSerialization.jsonObject(with: jsonData, options: []) as? [String: Any] {
                             let nid = jsonObject["nid"] as? Int
                             let delete = jsonObject["delete"] as? Bool
-                            let deleteAll = jsonObject["delete-all"] as? Bool
+                            // M9: delete / delete-multiple / delete-all of the Conversas notifications, scoped to the
+                            // account whose key decrypted this push (delete-all used to wipe every account)
+                            let event = M9TalkPush.parse(jsonObject)
+                            M9TalkPush.removeDelivered(for: event, account: tblAccount.account)
                             if let delete, delete, let nid {
                                 removeNotificationWithNotificationId(nid, usingDecryptionKey: privateKey)
-                            } else if let deleteAll, deleteAll {
-                                cleanAllNotifications()
                             }
                         } else {
                             nkLog(tag: self.global.logTagPN, emoji: .error, message: "Failed to convert JSON data dictionary.")

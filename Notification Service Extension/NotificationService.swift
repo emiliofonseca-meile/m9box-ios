@@ -27,6 +27,8 @@ class NotificationService: UNNotificationServiceExtension {
     var contentHandler: ((UNNotificationContent) -> Void)?
     var bestAttemptContent: UNMutableNotificationContent?
     var request: UNNotificationRequest?
+    /// M9: the Conversas push being resolved, so a timeout still shows it as a chat notification.
+    private var pendingTalk: (message: M9TalkPush.Message, account: String)?
 
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         self.contentHandler = contentHandler
@@ -61,12 +63,29 @@ class NotificationService: UNNotificationServiceExtension {
 
                         if var json = try JSONSerialization.jsonObject(with: data) as? [String: AnyObject],
                            let subject = json["subject"] as? String {
+                            // M9: spreed push is shown as a chat notification (design 03/12, section 4); it does not go
+                            // through NOTIFICATION_DATA (a single slot, the last push would win).
+                            if case .talk(let talk) = M9TalkPush.parse(json) {
+                                showTalk(talk, tableAccount: tableAccount)
+                                return
+                            }
                             bestAttemptContent.body = subject
                             if let pref = UserDefaults(suiteName: NCBrandOptions.shared.capabilitiesGroup) {
                                 json["account"] = tableAccount.account as AnyObject
                                 pref.set(json, forKey: "NOTIFICATION_DATA")
                                 pref.synchronize()
                             }
+                        } else if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                                  case let event = M9TalkPush.parse(json), event != .other {
+                            // M9: delete / delete-multiple / delete-all that came through the extension: take the
+                            // delivered notifications of this account out and show nothing.
+                            M9TalkPush.removeDelivered(for: event, account: tableAccount.account) { [weak self] in
+                                guard let self, let content = self.bestAttemptContent else { return }
+                                M9TalkPush.silence(content)
+                                self.contentHandler?(content)
+                                self.contentHandler = nil
+                            }
+                            return
                         } else {
                             bestAttemptContent.body = "Error JSON Serialization for  \(tableAccount.account)"
                         }
@@ -81,9 +100,60 @@ class NotificationService: UNNotificationServiceExtension {
         }
     }
 
+    // MARK: - M9 Conversas
+
+    private func showTalk(_ talk: M9TalkPush.Message, tableAccount: tableAccount) {
+        guard let content = bestAttemptContent else { return }
+        let account = tableAccount.account
+
+        // account whose plan has no Conversas (result of the plan gate, same app group): nothing to show
+        if M9TalkPush.isKnownUnavailable(account: account, defaults: M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup)) {
+            M9TalkPush.silence(content)
+            contentHandler?(content)
+            contentHandler = nil
+            return
+        }
+
+        pendingTalk = (talk, account)
+        // the exact conversation / sender names come from the server notification; the push subject is the fallback
+        let urlBase = tableAccount.urlBase
+        let user = tableAccount.user
+        let password = NCPreferences().getPassword(account: account)
+        guard talk.nid > 0, !urlBase.isEmpty, !password.isEmpty,
+              let url = URL(string: urlBase + "/ocs/v2.php/apps/notifications/api/v2/notifications/\(talk.nid)?format=json"),
+              let token = "\(user):\(password)".data(using: .utf8)?.base64EncodedString() else {
+            finishTalk(names: (nil, nil))
+            return
+        }
+        var request = URLRequest(url: url, timeoutInterval: 6)
+        request.setValue("Basic \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("true", forHTTPHeaderField: "OCS-APIRequest")
+        request.setValue(M9TalkUserAgent.value, forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
+            var names: (conversation: String?, sender: String?) = (nil, nil)
+            if let data, let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+               let body = (root["ocs"] as? [String: Any])?["data"] as? [String: Any] {
+                names = M9TalkPush.richNames(fromNotification: body)
+            }
+            self?.finishTalk(names: names)
+        }.resume()
+    }
+
+    private func finishTalk(names: (conversation: String?, sender: String?)) {
+        guard let pending = pendingTalk, let content = bestAttemptContent else { return }
+        pendingTalk = nil
+        M9TalkPush.present(pending.message, account: pending.account, names: names, into: content)
+        contentHandler?(content)
+        contentHandler = nil
+    }
+
     override func serviceExtensionTimeWillExpire() {
         // Called just before the extension will be terminated by the system.
         // Use this as an opportunity to deliver your "best attempt" at modified content, otherwise the original push payload will be used.
+        if pendingTalk != nil {
+            finishTalk(names: (nil, nil))
+            return
+        }
         if let contentHandler = contentHandler, let bestAttemptContent = bestAttemptContent {
             bestAttemptContent.title = ""
             bestAttemptContent.body = "M9 Box Notification Time Will Expire"

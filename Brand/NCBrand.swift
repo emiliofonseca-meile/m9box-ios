@@ -99,6 +99,9 @@ final class NCBrandOptions: @unchecked Sendable {
 
     // M9 Box: Conversas nativo (talk-ios compiled inside the app). false = the WebView of before.
     var talk_native_enabled: Bool = true
+    // M9 Box: native Conversas calls (upstream CallKit + WebRTC). false = call button and "Answer" open the call of the
+    // WebView, the ring stays M9BoxCallKit. Turn on only after a proven call between two devices (design 03/12, sec. 9).
+    var talk_native_calls_enabled: Bool = false
 
     var disable_intro: Bool = false
     var disable_request_login_url: Bool = false
