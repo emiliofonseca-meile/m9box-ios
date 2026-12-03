@@ -536,3 +536,24 @@ final class M9TalkPushSimTests: XCTestCase {
         try Data(summary.utf8).write(to: URL(fileURLWithPath: out + "/delivered-\(expected).txt"))
     }
 }
+
+final class M9TalkStringsTests: XCTestCase {
+    private func table(_ lang: String) -> [String: String] {
+        guard let path = Bundle.main.path(forResource: "Talk", ofType: "strings", inDirectory: nil, forLocalization: lang) else { return [:] }
+        return (NSDictionary(contentsOfFile: path) as? [String: String]) ?? [:]
+    }
+
+    func testNotificationActionsAndLeaveInEveryLanguage() {
+        let expected: [String: [String: String]] = [
+            "en": ["Leave conversation": "Leave conversation", "Reply": "Reply", "Mark as read": "Mark as read", "Send": "Send"],
+            "es": ["Leave conversation": "Abandonar conversación", "Reply": "Responder", "Mark as read": "Marcar como leído", "Send": "Enviar"],
+            "pt-BR": ["Leave conversation": "Sair da conversa", "Reply": "Responder", "Mark as read": "Marcar como lida", "Send": "Enviar"],
+            "pt-PT": ["Leave conversation": "Sair da conversa", "Reply": "Responder", "Mark as read": "Marcar como lida", "Send": "Enviar"]
+        ]
+        for (lang, pairs) in expected {
+            let t = table(lang)
+            XCTAssertFalse(t.isEmpty, "Talk.strings \(lang) loads")
+            for (key, value) in pairs { XCTAssertEqual(t[key], value, "\(lang) \(key)") }
+        }
+    }
+}
