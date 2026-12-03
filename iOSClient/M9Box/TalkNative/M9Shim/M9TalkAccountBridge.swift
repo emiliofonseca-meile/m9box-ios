@@ -24,7 +24,8 @@ enum M9TalkAccountBridge {
 
         // The app is the source of truth: the Talk never keeps an account the app does not have.
         for other in database.allAccounts() where other.accountId != talkAccountId {
-            removeTalkData(forAccountId: other.accountId)
+            // switching account is not removing it: its delivered notifications and the app icon badge stay as they are
+            removeTalkData(forAccountId: other.accountId, notifications: false)
         }
 
         if database.talkAccount(forAccountId: talkAccountId) == nil {
@@ -47,14 +48,14 @@ enum M9TalkAccountBridge {
         NCLog.removeAllLogfiles() // the log lines carry login, server and message data
     }
 
-    static func removeTalkData(forAccountId accountId: String) {
+    static func removeTalkData(forAccountId accountId: String, notifications: Bool = true) {
         let database = NCDatabaseManager.sharedInstance()
         if let account = database.talkAccount(forAccountId: accountId) {
             NCSettingsController.sharedInstance().externalSignalingController(forAccountId: accountId)?.disconnect()
             NCAPIController.sharedInstance().removeProfileImage(forAccount: account)
             NCAPIController.sharedInstance().removeAPISessionManager(forAccount: account)
             ChatBackgroundUploader.shared.removeJobs(forAccountId: accountId)
-            NCNotificationController.sharedInstance().removeAllNotifications(forAccountId: accountId)
+            if notifications { NCNotificationController.sharedInstance().removeAllNotifications(forAccountId: accountId) }
             NCChatFileController(account: account).deleteDownloadDirectory()
             database.removeAccount(withAccountId: accountId)
         }
