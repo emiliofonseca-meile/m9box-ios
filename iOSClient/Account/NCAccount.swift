@@ -97,6 +97,9 @@ class NCAccount: NSObject {
             }
             // Networking Certificate
             NCNetworking.shared.activeAccountCertificate(account: account)
+            // M9: Conversas follows the account (list reloads, or closes when the account has no Conversas)
+            M9TalkAccountBridge.hostAccountDidChange(to: account)
+            M9TalkPlanGate.shared.refreshIfStale(account: account)
             // Subscribing Push Notification
             await NCPushNotification.shared.subscribingNextcloudServerPushNotification(account: tblAccount.account, urlBase: tblAccount.urlBase)
             // Start the service
@@ -126,6 +129,12 @@ class NCAccount: NSObject {
     func deleteAccount(_ account: String, wipe: Bool = true) async {
         UIApplication.shared.allSceneSessionDestructionExceptFirst()
         let tblAccount = await database.getTableAccountAsync(predicate: NSPredicate(format: "account == %@", account))
+
+        // M9: the Conversas data of the account (Talk database rows, credential, images, caches) and its plan result
+        if let tblAccount {
+            M9TalkAccountBridge.removeTalkData(forUser: tblAccount.user, inServer: tblAccount.urlBase)
+        }
+        M9TalkPlanGate.shared.forget(account: account)
 
         // Unsubscribing Push Notification & Domain
         if let tblAccount {

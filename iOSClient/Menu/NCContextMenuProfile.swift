@@ -164,13 +164,8 @@ class NCContextMenuProfile: NSObject {
     }
 
     private func handleSpreedAction(_ action: NKHovercard.Action) {
-        guard let talkUrl = URL(string: "nextcloudtalk://open-conversation?server=\(session.urlBase)&user=\(session.userId)&withUser=\(userId)"),
-              UIApplication.shared.canOpenURL(talkUrl) else {
-            handleDefaultAction(action)
-            return
-        }
-
-        UIApplication.shared.open(talkUrl)
+        // M9: Conversas of the app (through the plan gate), never the official Talk app
+        M9TalkRoute.open(account: session.account, target: .user(id: userId))
     }
 
     private func handleDefaultAction(_ action: NKHovercard.Action) {

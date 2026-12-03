@@ -33,7 +33,9 @@ final class M9BoxTalkViewController: UIViewController, WKNavigationDelegate, WKU
 
     /// Tela de Conversas da conta; `url` abre direto uma conversa ou chamada do mesmo Box.
     static func make(account: String, url: URL? = nil) -> UIViewController? {
-        guard let creds = M9BoxSyncCredentials(account: account) else { return nil }
+        // M9: account without Conversas (plan gate, design 03/12 section 1) opens no Talk page at all
+        guard M9TalkPlanGate.shared.isAvailable(account: account),
+              let creds = M9BoxSyncCredentials(account: account) else { return nil }
         // link de fora do Box nunca recebe a credencial: cai na tela inicial das Conversas
         let home = creds.baseURL.appendingPathComponent("index.php/apps/spreed/")
         let start = url.flatMap { sameOrigin($0, creds.baseURL) ? $0 : nil } ?? home

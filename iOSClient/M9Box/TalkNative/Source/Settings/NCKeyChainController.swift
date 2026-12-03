@@ -86,6 +86,13 @@ class NCKeyChainController: NSObject {
         return "\(normalPushToken) \(pushKitToken)"
     }
 
+    /// M9: drops only the items of one account (token and push keys); the other accounts keep theirs.
+    func removeItems(forAccountId accountId: String) {
+        for key in [NCKeyChainController.tokenKey, NCKeyChainController.pushNotificationPublicKey, NCKeyChainController.pushNotificationPrivateKey] {
+            keychain.removeItem(forKey: "\(key)-\(accountId)")
+        }
+    }
+
     func removeAllItems() {
         keychain.removeAllItems() // M9: own service, no access group (see `keychain`)
     }

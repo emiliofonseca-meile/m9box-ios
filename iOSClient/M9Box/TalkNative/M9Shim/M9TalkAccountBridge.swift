@@ -38,15 +38,41 @@ enum M9TalkAccountBridge {
         return database.talkAccount(forAccountId: talkAccountId)
     }
 
-    /// Account removed in the app: drops database rows, credential, cache and downloads of the Talk for it.
+    /// Account removed in the app (called by `NCAccount.deleteAccount`, before the app forgets the session): drops the
+    /// Talk rows of that account, its credential and push keys, profile images, downloads and pending jobs.
+    /// Other accounts keep everything. Works whether or not Conversas was ever opened.
+    static func removeTalkData(forUser user: String, inServer urlBase: String) {
+        let server = urlBase.hasSuffix("/") ? String(urlBase.dropLast()) : urlBase
+        removeTalkData(forAccountId: NCDatabaseManager.sharedInstance().accountId(forUser: user, inServer: server))
+    }
+
     static func removeTalkData(forAccountId accountId: String) {
         let database = NCDatabaseManager.sharedInstance()
         if let account = database.talkAccount(forAccountId: accountId) {
+            NCSettingsController.sharedInstance().externalSignalingController(forAccountId: accountId)?.disconnect()
             NCAPIController.sharedInstance().removeProfileImage(forAccount: account)
             NCAPIController.sharedInstance().removeAPISessionManager(forAccount: account)
+            ChatBackgroundUploader.shared.removeJobs(forAccountId: accountId)
+            NCNotificationController.sharedInstance().removeAllNotifications(forAccountId: accountId)
             NCChatFileController(account: account).deleteDownloadDirectory()
+            database.removeAccount(withAccountId: accountId)
         }
-        database.removeAccount(withAccountId: accountId)
-        NCKeyChainController.sharedInstance().removeAllItems()
+        // only this account's items: the keychain is shared by every Talk account of the app
+        NCKeyChainController.sharedInstance().removeItems(forAccountId: accountId)
+    }
+
+    /// The app switched account. When Conversas is open it follows right away (no need to reopen it): the Talk list
+    /// reloads for the new account, or closes if that account has no Conversas.
+    @MainActor
+    static func hostAccountDidChange(to account: String) {
+        guard let host = M9TalkNativeHost.presented else { return }
+        Task { @MainActor in
+            guard await M9TalkPlanGate.shared.ensure(account: account),
+                  let talkAccount = prepare(hostAccount: account) else {
+                host.dismiss(animated: true)
+                return
+            }
+            NCSettingsController.sharedInstance().setActiveAccountWithAccountId(talkAccount.accountId)
+        }
     }
 }

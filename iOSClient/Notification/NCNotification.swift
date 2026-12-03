@@ -285,12 +285,12 @@ class NCNotification: UITableViewController, NCNotificationCellDelegate {
         let method = action["type"].stringValue
 
         if method == "WEB", var url = action["link"].url {
-            if notification.app == NCGlobal.shared.spreedName,
-               let roomToken = notification.objectId.split(separator: "/").first,
-               let talkUrl = URL(string: "nextcloudtalk://open-conversation?server=\(session.urlBase)&user=\(session.userId)&withRoomToken=\(roomToken)"),
-               UIApplication.shared.canOpenURL(talkUrl) {
-
-                url = talkUrl
+            // M9: Conversas of the app (through the plan gate), never the official Talk app
+            if notification.app == NCGlobal.shared.spreedName {
+                if let roomToken = notification.objectId.split(separator: "/").first {
+                    M9TalkRoute.open(account: session.account, target: .room(token: String(roomToken)))
+                }
+                return
             }
 
             UIApplication.shared.open(url)

@@ -85,4 +85,18 @@ final class M9BoxTalkUITests: XCTestCase {
         sleep(10)
         shot("ios-03-chat-open")
     }
+
+    // Update proof: runs on top of an install of the base build (already signed in). No login here: the app database
+    // (explicit Realm classes) must open with the old data, and the Conversas row must appear after the plan probe.
+    func testUpgradeKeepsData() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "tab bar without signing in again")
+        for _ in 0..<6 { dismissAlerts(); sleep(1) }
+        let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
+        files.tap(); sleep(15)
+        shot("ios-upg-2-new-files")
+        XCTAssertTrue(app.staticTexts["Fotos"].exists, "files of the old database are listed")
+        XCTAssertTrue(openConversas(), "Conversas row appears after the plan probe")
+        sleep(8)
+        shot("ios-upg-3-new-conversas")
+    }
 }

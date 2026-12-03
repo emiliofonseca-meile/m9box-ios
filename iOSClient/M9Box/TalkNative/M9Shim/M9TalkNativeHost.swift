@@ -3,6 +3,9 @@ import UIKit
 /// M9: entry point of the native Conversas (the Talk code compiled inside the app).
 enum M9TalkNativeHost {
 
+    /// The Talk split view while it is on screen (nil otherwise); lets the account switch follow live.
+    private(set) weak static var presented: UIViewController?
+
     /// Builds the Talk's split view (conversation list + chat) for the host account, ready to be presented full screen.
     /// Returns nil when the account has no credential or the storyboard is missing.
     static func makeViewController(account: String) -> UIViewController? {
@@ -21,6 +24,7 @@ enum M9TalkNativeHost {
         split.modalPresentationStyle = .fullScreen
 
         NCConnectionController.shared.checkAppState()
+        presented = split
         return split
     }
 }

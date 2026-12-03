@@ -53,7 +53,21 @@ final class NCMoreModel: ObservableObject {
 
     init(controller: NCMainTabBarController?) {
         self.controller = controller
+        // M9: the plan gate answered (first probe or a change of plan): rebuild the menu
+        gateObserver = NotificationCenter.default.addObserver(forName: M9TalkPlanGate.didChange, object: nil, queue: .main) { [weak self] note in
+            let changed = note.userInfo?["account"] as? String
+            Task { @MainActor [weak self] in
+                guard let self, changed == self.account else { return }
+                await self.loadItems()
+            }
+        }
     }
+
+    deinit {
+        if let gateObserver { NotificationCenter.default.removeObserver(gateObserver) }
+    }
+
+    private var gateObserver: NSObjectProtocol?
 
     /// A visible section in the More screen.
     ///
@@ -301,14 +315,18 @@ final class NCMoreModel: ObservableObject {
             )
         )
 
-        // M9 Box: Conversas (Talk do Box: chat e chamada). Todo Box tem o Talk (o chat é do produto).
-        functionItems.append(
-            Item(
-                titleKey: "_m9box_talk_",
-                image: "bubble.left.and.bubble.right",
-                destination: .m9boxTalk
+        // M9 Box: Conversas (Talk do Box: chat e chamada). Só com o plano que tem Conversas (portão por conta, desenho 03/12
+        // seção 1): conta nova espera a primeira sonda, e o resultado renova a cada 24 h em segundo plano.
+        M9TalkPlanGate.shared.refreshIfStale(account: account)
+        if M9TalkPlanGate.shared.isAvailable(account: account) {
+            functionItems.append(
+                Item(
+                    titleKey: "_m9box_talk_",
+                    image: "bubble.left.and.bubble.right",
+                    destination: .m9boxTalk
+                )
             )
-        )
+        }
 
         // M9 Box: device sync (Agenda + Contatos into the phone's native apps).
         functionItems.append(

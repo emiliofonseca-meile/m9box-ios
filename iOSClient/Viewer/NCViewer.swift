@@ -27,14 +27,17 @@ class NCViewer: NSObject {
                 if pathComponents.contains("call") {
                     let talkComponents = pathComponents.last?.components(separatedBy: "#")
                     if let roomToken = talkComponents?.first {
-                        let urlString = "nextcloudtalk://open-conversation?server=\(session.urlBase)&user=\(session.userId)&withRoomToken=\(roomToken)"
-                        if let url = URL(string: urlString), UIApplication.shared.canOpenURL(url) {
-                            await UIApplication.shared.open(url)
-                        }
+                        // M9: Conversas of the app (through the plan gate), never the official Talk app
+                        M9TalkRoute.open(account: session.account, target: .room(token: roomToken))
                     }
                 }
             } else if let url = URL(string: metadata.url) {
-                await UIApplication.shared.open(url)
+                // M9: a link to the Talk of the same Box goes to Conversas (or nowhere, without the plan)
+                if let target = M9TalkRoute.target(for: url, account: session.account) {
+                    M9TalkRoute.open(account: session.account, target: target)
+                } else {
+                    await UIApplication.shared.open(url)
+                }
             }
             return nil
         }

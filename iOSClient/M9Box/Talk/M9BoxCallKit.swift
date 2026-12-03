@@ -85,6 +85,13 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         }
 
         let account = info?["account"] as? String ?? ""
+        // M9: account whose plan has no Conversas (known from the gate): no ringing. iOS requires every VoIP push to
+        // be reported as a call, so it is reported and closed at once (same as a removal without a call).
+        if M9TalkPlanGate.shared.isKnownUnavailable(account: account) {
+            let uuid = UUID()
+            report(uuid: uuid, name: "M9 Box") { _ in self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
+            return completion()
+        }
         let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
         let name = info?["subject"] as? String ?? "M9 Box"
         var link = (info?["link"] as? String).flatMap(URL.init(string:))
@@ -159,6 +166,8 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         func present() {
             guard let tab = UIApplication.shared.mainAppWindow?.rootViewController as? NCMainTabBarController else { return }
             Task { @MainActor in
+                // M9: only for an account that has Conversas (plan gate)
+                guard await M9TalkPlanGate.shared.ensure(account: call.account) else { return }
                 if tab.account != call.account,
                    let tbl = NCManageDatabase.shared.getAllTableAccount().first(where: { $0.account == call.account }) {
                     await NCAccount().changeAccount(tbl.account, userProfile: nil, controller: tab)
