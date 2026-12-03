@@ -304,4 +304,40 @@ final class M9BoxTalkUITests: XCTestCase {
         }
         shot("ios-chat-cleanup-final")
     }
+
+    // Account removal and re-adding on the release build: Files > account menu > account settings > remove local
+    // account, then sign in again and open the Conversas list.
+    func testRemoveAndReadd() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
+        files.tap(); sleep(6)
+        shot("ios-rm-01-files")
+        let profile = app.navigationBars.buttons["accountSwitcher"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 15), "account button")
+        profile.tap(); sleep(2)
+        shot("ios-rm-02-account-menu")
+        let settings = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Configurações da conta' OR label CONTAINS[c] 'Account settings'")).firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "account settings entry")
+        settings.tap(); sleep(3)
+        shot("ios-rm-03-account-settings")
+        let remove = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Remover conta' OR label CONTAINS[c] 'Remove local' OR label CONTAINS[c] 'Remover'")).firstMatch
+        if !remove.waitForExistence(timeout: 6) { app.swipeUp() }
+        XCTAssertTrue(remove.waitForExistence(timeout: 10), "remove account button")
+        remove.tap(); sleep(2)
+        shot("ios-rm-04-confirm")
+        let confirm = app.alerts.firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Remover' OR label CONTAINS[c] 'Remove'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "confirm removal")
+        confirm.tap()
+        XCTAssertTrue(app.buttons["login"].waitForExistence(timeout: 60) || app.textFields["m9boxLoginEmail"].waitForExistence(timeout: 5), "back to login")
+        shot("ios-rm-05-logged-out")
+        login()
+        for _ in 0..<6 { dismissAlerts(); sleep(1) }
+        shot("ios-rm-06-readded")
+        XCTAssertTrue(openConversas(), "Conversas row after re-adding the account")
+        sleep(10)
+        let demo = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Equipe")).firstMatch
+        XCTAssertTrue(demo.waitForExistence(timeout: 40), "list of the account after re-adding")
+        shot("ios-rm-07-conversas-after-readd")
+    }
 }
