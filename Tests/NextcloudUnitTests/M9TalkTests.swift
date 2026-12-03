@@ -481,3 +481,58 @@ final class M9TalkPushActionsTests: XCTestCase {
         XCTAssertTrue(a === api.getHTTPCookieStorage(forAccountId: "ana@https://box1.example.test"))
     }
 }
+
+/// Run by tools/push-sim.sh only (it sets M9_PUSH_SIM_OUT): makes real encrypted pushes for the account that is logged in
+/// on the simulator, and later checks what the Notification Service Extension left in the notification center.
+/// Uses a made-up conversation token: nothing of the account is touched on the server except the notification
+/// lookup by a nid that does not exist.
+final class M9TalkPushSimTests: XCTestCase {
+
+    private var out: String { ProcessInfo.processInfo.environment["M9_PUSH_SIM_OUT"] ?? "" }
+    private let group = "m9sim" + "token1"
+
+    func testGeneratePushes() throws {
+        try XCTSkipIf(out.isEmpty)
+        let account = try XCTUnwrap(NCManageDatabase.shared.getAllTableAccount().first?.account, "no account logged in")
+        let pair = try XCTUnwrap(NCPushNotificationEncryption.shared().generatePushNotificationsKeyPair())
+        NCPreferences().setPushNotificationPrivateKey(account: account, data: pair.privateKey)
+        let pem = try XCTUnwrap(String(data: pair.publicKey, encoding: .utf8))
+        let der = try XCTUnwrap(Data(base64Encoded: pem.split(separator: "\n").filter { !$0.hasPrefix("-----") }.joined()))
+        let key = try XCTUnwrap(SecKeyCreateWithData(der.dropFirst(24) as CFData, [kSecAttrKeyType: kSecAttrKeyTypeRSA, kSecAttrKeyClass: kSecAttrKeyClassPublic] as CFDictionary, nil))
+
+        func write(_ name: String, _ payload: [String: Any]) throws {
+            let cipher = try XCTUnwrap(SecKeyCreateEncryptedData(key, .rsaEncryptionOAEPSHA1, try JSONSerialization.data(withJSONObject: payload) as CFData, nil)) as Data
+            let apns: [String: Any] = ["aps": ["alert": ["title": "x", "body": "y"], "mutable-content": 1, "sound": "default"],
+                                       "subject": cipher.base64EncodedString(), "signature": "x"]
+            try JSONSerialization.data(withJSONObject: apns).write(to: URL(fileURLWithPath: out + "/\(name).json"))
+        }
+        try write("chat", ["nid": 910001, "app": "spreed", "subject": "Ana in Sala de teste\nOi, tudo bem?", "type": "chat", "id": group])
+        try write("chat2", ["nid": 910002, "app": "spreed", "subject": "Ana in Sala de teste\nSegunda mensagem", "type": "chat", "id": group])
+        try write("delete", ["nid": 910001, "delete": true])
+        try write("deletemulti", ["delete-multiple": true, "nids": [910002]])
+        try write("deleteall", ["delete-all": true])
+        try Data(account.utf8).write(to: URL(fileURLWithPath: out + "/account.txt"))
+    }
+
+    func testDeliveredNotifications() throws {
+        try XCTSkipIf(out.isEmpty)
+        let expected = ProcessInfo.processInfo.environment["M9_PUSH_SIM_EXPECT"] ?? ""
+        let account = try XCTUnwrap(NCManageDatabase.shared.getAllTableAccount().first?.account)
+        let done = expectation(description: "delivered")
+        var summary = ""
+        UNUserNotificationCenter.current().getDeliveredNotifications { list in
+            let items = list.map { $0.request.content }.filter { $0.userInfo[M9TalkPush.keyToken] as? String == self.group }
+            summary = items.map { "title=\($0.title)|body=\($0.body)|thread=\($0.threadIdentifier)|category=\($0.categoryIdentifier)|nid=\($0.userInfo[M9TalkPush.keyNid] ?? "")" }.sorted().joined(separator: "\n")
+            if expected == "chat" {
+                XCTAssertEqual(items.count, 1)
+                XCTAssertEqual(items.first?.title, "Ana in Sala de teste")
+                XCTAssertEqual(items.first?.body, "Oi, tudo bem?")
+                XCTAssertEqual(items.first?.threadIdentifier, M9TalkPush.threadIdentifier(account: account, token: self.group))
+                XCTAssertEqual(items.first?.categoryIdentifier, M9TalkPush.categoryChat)
+            }
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 10)
+        try Data(summary.utf8).write(to: URL(fileURLWithPath: out + "/delivered-\(expected).txt"))
+    }
+}
