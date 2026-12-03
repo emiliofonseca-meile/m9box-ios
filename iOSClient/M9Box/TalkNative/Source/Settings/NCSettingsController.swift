@@ -141,20 +141,11 @@ public class NCSettingsController: NSObject {
         guard let accountId = notification.userInfo?["accountId"] as? String else { return }
         let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId)
 
-        // Always remove the account, whether the token has been revoked or marked for remote wipe
-        self.logoutAccount(withAccountId: accountId) { error in
-            guard error == nil, let account else { return }
-
-            NCUserInterfaceController.sharedInstance().presentConversationsList()
-            NCUserInterfaceController.sharedInstance().presentLoggedOutInvalidCredentialsAlert()
-            NCConnectionController.shared.checkAppState()
-
-            // If the token was marked for remote wipe, confirm the wipe
-            NCAPIController.sharedInstance().checkWipeStatus(forAccount: account) { wipe, _ in
-                if wipe {
-                    NCAPIController.sharedInstance().confirmWipe(forAccount: account, completionBlock: nil)
-                }
-            }
+        // M9: the credential is the app password of the host app: only the local Conversas data goes away and the host
+        // closes. No wipe confirmation to the server (that belongs to the host app).
+        guard account != nil else { return }
+        self.logoutAccount(withAccountId: accountId) { _ in
+            Task { @MainActor in M9TalkNativeHost.close() }
         }
     }
 
@@ -211,8 +202,9 @@ public class NCSettingsController: NSObject {
             alertController.addAction(switchAccountButton)
         }
 
-        let logoutButton = UIAlertAction(title: TalkLocalizedString("Log out", comment: ""), style: .destructive) { _ in
-            NCUserInterfaceController.sharedInstance().logOutAccount(withAccountId: accountId)
+        // M9: "Close", never a logout: the credential is shared with the rest of the app
+        let logoutButton = UIAlertAction(title: TalkLocalizedString("Close", comment: ""), style: .destructive) { _ in
+            Task { @MainActor in M9TalkNativeHost.close() }
             self.updateAlertControllerAccountId = nil
         }
 
@@ -377,39 +369,10 @@ public class NCSettingsController: NSObject {
             return
         }
 
-        // Both requests have to be started synchronously, the session manager and the account are removed right after
-        NCAPIController.sharedInstance().unregisterDevice(forAccount: removingAccount, completionBlock: { error in
-            if error == nil {
-                NSLog("Unsubscribed from NC server!!!")
-            } else {
-                NSLog("Error while unsubscribing from NC server.")
-            }
-        })
-
-        if let registration = PushDeviceRegistration(account: removingAccount) {
-            NCAPIController.sharedInstance().unregisterDevice(registration, fromPushProxyWithCompletionBlock: { error in
-                if error == nil {
-                    NSLog("Unsubscribed from Push Notification server!!!")
-                } else {
-                    NSLog("Error while unsubscribing from Push Notification server.")
-                }
-            })
-        }
-
-        let extSignalingController = self.externalSignalingController(forAccountId: removingAccount.accountId)
-        extSignalingController?.disconnect()
-        NCAPIController.sharedInstance().removeProfileImage(forAccount: removingAccount)
-        NCAPIController.sharedInstance().removeAPISessionManager(forAccount: removingAccount)
-        ChatBackgroundUploader.shared.removeJobs(forAccountId: removingAccount.accountId)
-        NCNotificationController.sharedInstance().removeAllNotifications(forAccountId: removingAccount.accountId)
-        NCDatabaseManager.sharedInstance().removeAccount(withAccountId: removingAccount.accountId)
-        NCChatFileController(account: removingAccount).deleteDownloadDirectory()
+        // M9: no unregisterDevice (server and push proxy): the push subscription belongs to the app password shared with
+        // the whole app. Only the local Conversas data of this account is removed.
         NCRoomsManager.shared.chatViewController?.leaveChat()
-        self.createAccountsFile()
-
-        // Activate any of the inactive accounts
-        self.switchToAnyInactiveAccount()
-
+        M9TalkAccountBridge.removeTalkData(forAccountId: removingAccount.accountId)
         block?(nil)
     }
 

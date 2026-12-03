@@ -1375,7 +1375,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         // M9: no profile / settings / account picker here (the account belongs to the host app): a close button instead
         let closeAction = UIAction { _ in
-            NCUserInterfaceController.sharedInstance().mainViewController.presentingViewController?.dismiss(animated: true)
+            Task { @MainActor in M9TalkNativeHost.close() }
         }
         let closeButton = UIBarButtonItem(image: UIImage(systemName: "xmark"), primaryAction: closeAction)
         closeButton.accessibilityLabel = TalkLocalizedString("Close", comment: "")

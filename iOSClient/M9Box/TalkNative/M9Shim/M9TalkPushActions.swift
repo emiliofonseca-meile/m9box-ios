@@ -90,7 +90,7 @@ enum M9TalkPushActions {
         let thread = response.notification.request.content.threadIdentifier
         var background = UIBackgroundTaskIdentifier.invalid
         background = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(background) }
-        URLSession.shared.dataTask(with: request) { _, urlResponse, _ in
+        M9TalkPush.isolatedSession.dataTask(with: request) { _, urlResponse, _ in
             if (urlResponse as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) == true {
                 let center = UNUserNotificationCenter.current()
                 if case .markRead = kind, !thread.isEmpty {

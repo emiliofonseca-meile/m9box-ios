@@ -27,4 +27,15 @@ enum M9TalkNativeHost {
         presented = split
         return split
     }
+
+    /// Closes the Conversas. The host is the split view itself, whose own `dismiss` is a no-op when nothing sits on top
+    /// of it, so it is the presenter that dismisses. Leaves the chat first (ends the long poll and the joined session).
+    @MainActor
+    static func close(animated: Bool = true, completion: (() -> Void)? = nil) {
+        guard let host = presented else { completion?(); return }
+        NCRoomsManager.shared.chatViewController?.leaveChat()
+        (host as? NCSplitViewController)?.getActiveChatViewController()?.leaveChat()
+        guard let presenter = host.presentingViewController else { completion?(); return }
+        presenter.dismiss(animated: animated, completion: completion)
+    }
 }

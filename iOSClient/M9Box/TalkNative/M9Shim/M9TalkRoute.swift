@@ -79,9 +79,16 @@ enum M9TalkRoute {
             go()
             return
         }
-        M9TalkNativeHost.presented?.dismiss(animated: false)
-        guard let native = M9TalkNativeHost.makeViewController(account: account) else { return }
-        top.present(native, animated: true) { go() }
+        // M9: close the host of the other account first (and only then present), the host itself ignores dismiss
+        M9TalkNativeHost.close(animated: false) {
+            guard let native = M9TalkNativeHost.makeViewController(account: account) else { return }
+            var presenter = top
+            if presenter === M9TalkNativeHost.presented || presenter.presentedViewController != nil {
+                presenter = UIApplication.shared.mainAppWindow?.rootViewController ?? top
+                while let next = presenter.presentedViewController, !next.isBeingDismissed { presenter = next }
+            }
+            presenter.present(native, animated: true) { go() }
+        }
     }
 
     private static func openWebView(account: String, target: Target, tab: NCMainTabBarController) {

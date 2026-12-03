@@ -15,7 +15,25 @@ import UserNotifications
 enum M9TalkPush {
 
     static let appId = "spreed"
-    static let fallbackTitle = "Conversas"
+    /// The extension does not have the app strings: the language is read from the preferred ones.
+    static var fallbackTitle: String {
+        switch Locale.preferredLanguages.first?.prefix(2) {
+        case "pt": return "Conversas"
+        case "es": return "Conversaciones"
+        default: return "Conversations"
+        }
+    }
+
+    /// One session for every request made with a Basic header by hand (plan probe, push actions, extension): no cookie
+    /// jar, no cache, so the credentials of one account never ride on the cookie of another.
+    static let isolatedSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
+    }()
     static let categoryChat = "M9_TALK_CHAT"
     static let actionReply = "M9_TALK_REPLY"
     static let actionRead = "M9_TALK_READ"
@@ -128,6 +146,9 @@ enum M9TalkPush {
         default: return []
         }
         return delivered.filter { item in
+            // delete-all also clears what is not Conversas (Files, Calendar...: they carry no account key and cannot be
+            // scoped), as the app always did; notifications of Conversas of other accounts stay
+            if nids == nil, item.userInfo[keyAccount] == nil { return true }
             guard item.userInfo[keyAccount] as? String == account else { return false }
             guard let nids else { return true }
             return nids.contains(item.userInfo[keyNid] as? Int ?? -1)

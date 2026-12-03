@@ -5,6 +5,8 @@
 import Foundation
 import UIKit
 import NextcloudKit
+import SDWebImage
+import UserNotifications
 
 @MainActor
 class NCAccount: NSObject {
@@ -135,6 +137,13 @@ class NCAccount: NSObject {
             M9TalkAccountBridge.removeTalkData(forUser: tblAccount.user, inServer: tblAccount.urlBase)
         }
         M9TalkPlanGate.shared.forget(account: account)
+        // M9: delivered Conversas notifications of this account (previews of messages) and the disk caches (avatars, previews)
+        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+            let ids = delivered.filter { $0.request.content.userInfo[M9TalkPush.keyAccount] as? String == account }.map(\.request.identifier)
+            if !ids.isEmpty { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
+        }
+        SDImageCache.shared.clearDisk(onCompletion: nil)
+        URLCache.shared.removeAllCachedResponses()
 
         // Unsubscribing Push Notification & Domain
         if let tblAccount {

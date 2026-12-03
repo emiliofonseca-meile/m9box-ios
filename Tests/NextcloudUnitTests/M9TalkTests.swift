@@ -349,7 +349,7 @@ final class M9TalkPushTests: XCTestCase {
     func testCallAndSingleLineSubjectsGetBrandTitleAndNoReplyActions() {
         let content = UNMutableNotificationContent()
         M9TalkPush.present(message(call), account: "a", into: content)
-        XCTAssertEqual(content.title, "Conversas")
+        XCTAssertEqual(content.title, M9TalkPush.fallbackTitle)
         XCTAssertEqual(content.body, "Ana is calling you")
         XCTAssertEqual(content.categoryIdentifier, "")
         for text in [content.title, content.body] {
@@ -383,7 +383,7 @@ final class M9TalkPushTests: XCTestCase {
         let delivered = [item("a1", "a", 1), item("a2", "a", 2), item("b1", "b", 1), item("legacy", nil, 1)]
         XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .delete(nid: 1), account: "a", delivered: delivered), ["a1"])
         XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .deleteMultiple(nids: [1, 2]), account: "a", delivered: delivered), ["a1", "a2"])
-        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .deleteAll, account: "a", delivered: delivered), ["a1", "a2"], "delete-all is all of that account, not of every account")
+        XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .deleteAll, account: "a", delivered: delivered), ["a1", "a2", "legacy"], "delete-all is all of that account plus what is not Conversas, never another account's Conversas")
         XCTAssertEqual(M9TalkPush.identifiersToRemove(for: .other, account: "a", delivered: delivered), [])
     }
 

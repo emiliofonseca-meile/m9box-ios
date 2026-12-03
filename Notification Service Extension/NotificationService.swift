@@ -129,7 +129,7 @@ class NotificationService: UNNotificationServiceExtension {
         request.setValue("Basic \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("true", forHTTPHeaderField: "OCS-APIRequest")
         request.setValue(M9TalkUserAgent.value, forHTTPHeaderField: "User-Agent")
-        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
+        M9TalkPush.isolatedSession.dataTask(with: request) { [weak self] data, _, _ in
             var names: (conversation: String?, sender: String?) = (nil, nil)
             if let data, let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
                let body = (root["ocs"] as? [String: Any])?["data"] as? [String: Any] {

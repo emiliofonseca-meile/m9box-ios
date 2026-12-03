@@ -1131,10 +1131,8 @@ import Toast
         items.append(ncFilesAction)
         items.append(filesAction)
 
-        let serverCapabilities = NCDatabaseManager.sharedInstance().serverCapabilities(forAccountId: self.account.accountId)
-        if serverCapabilities?.giphyEnabled == true, serverCapabilities?.giphyConfigured == true {
-            items.append(giphyAction)
-        }
+        // M9: no Giphy entry (third-party brand, outside the design); `giphyAction` stays unused.
+        _ = giphyAction
 
         items.append(photoLibraryAction)
 

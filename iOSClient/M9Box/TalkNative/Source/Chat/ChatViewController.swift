@@ -3105,13 +3105,8 @@ import SwiftUI
             })
         }
 
-        // Transcribe voice-message
-        if message.messageType == kMessageTypeVoiceMessage {
-            let transcribeTitle = TalkLocalizedString("Transcribe", comment: "TRANSLATORS this is for transcribing a voice message to text")
-            actions.append(UIAction(title: transcribeTitle, image: .init(systemName: "text.bubble")) { _ in
-                self.didPressTranscribeVoiceMessage(for: message)
-            })
-        }
+        // M9: no "Transcribe" action: the speech recognition permission (NSSpeechRecognitionUsageDescription) is not
+        // declared in the app, and asking for it without that key kills the app.
 
         var moreMenuActions: [UIMenuElement] = []
 

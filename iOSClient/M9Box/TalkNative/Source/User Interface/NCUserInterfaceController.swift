@@ -74,8 +74,9 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
                                       message: String(format: TalkLocalizedString("It seems that %@ is not installed in your server.", comment: "It seems that {app name} is not installed in your server."), talkAppName),
                                       preferredStyle: .alert)
 
-        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
-            self?.logOutCurrentUser()
+        // M9: informs and closes, no logout
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { _ in
+            Task { @MainActor in M9TalkNativeHost.close() }
         }
 
         alert.addAction(okButton)
@@ -87,8 +88,9 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
                                       message: String(format: TalkLocalizedString("Please update your server with the latest %@ version available.", comment: "Please update your server with the latest {app name} version available."), talkAppName),
                                       preferredStyle: .alert)
 
-        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
-            self?.logOutCurrentUser()
+        // M9: informs and closes, no logout
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { _ in
+            Task { @MainActor in M9TalkNativeHost.close() }
         }
 
         alert.addAction(okButton)
@@ -113,15 +115,10 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         }
     }
 
+    // M9: removes only the Conversas data of the account and closes the host (no server-side logout)
     func logOutAccount(withAccountId accountId: String) {
         NCSettingsController.sharedInstance().logoutAccount(withAccountId: accountId) { _ in
-            // Dismiss any presented view controller (e.g. settings) before checking the app state.
-            // Otherwise a login presentation triggered by checkAppState races the dismissal
-            // and is refused by UIKit
-            NCUserInterfaceController.sharedInstance().mainViewController.dismiss(animated: true) {
-                NCUserInterfaceController.sharedInstance().popToConversationsList()
-                NCConnectionController.shared.checkAppState()
-            }
+            Task { @MainActor in M9TalkNativeHost.close() }
         }
     }
 
@@ -334,6 +331,11 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentVoiceRoomJoinAlert(for room: NCRoom) {
+        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, no CallKit provider
+        guard NCBrandOptions.shared.talk_native_calls_enabled else {
+            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: room.token)
+            return
+        }
         let alert = UIAlertController(title: room.displayName,
                                       message: TalkLocalizedString("How do you want to join the call?", comment: ""),
                                       preferredStyle: .actionSheet)
@@ -359,6 +361,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     private func startCall(in room: NCRoom, withVideo video: Bool) {
+        guard NCBrandOptions.shared.talk_native_calls_enabled else { return } // M9: see presentVoiceRoomJoinAlert
         let startCall = {
             CallKitManager.sharedInstance().startCall(room.token, withVideoEnabled: video, andDisplayName: room.displayName, asInitiator: true, silently: true, recordingConsent: true, withAccountId: room.account?.accountId ?? "")
         }

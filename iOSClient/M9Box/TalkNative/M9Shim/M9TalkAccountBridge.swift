@@ -65,11 +65,11 @@ enum M9TalkAccountBridge {
     /// reloads for the new account, or closes if that account has no Conversas.
     @MainActor
     static func hostAccountDidChange(to account: String) {
-        guard let host = M9TalkNativeHost.presented else { return }
+        guard M9TalkNativeHost.presented != nil else { return }
         Task { @MainActor in
             guard await M9TalkPlanGate.shared.ensure(account: account),
                   let talkAccount = prepare(hostAccount: account) else {
-                host.dismiss(animated: true)
+                M9TalkNativeHost.close()
                 return
             }
             NCSettingsController.sharedInstance().setActiveAccountWithAccountId(talkAccount.accountId)

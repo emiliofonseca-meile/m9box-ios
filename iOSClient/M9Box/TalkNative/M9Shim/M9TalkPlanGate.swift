@@ -114,7 +114,7 @@ final class M9TalkPlanGate: @unchecked Sendable {
     // MARK: - Server
 
     /// Capability `spreed` present and the room list not refused by the plan.
-    static func probe(baseURL: URL, authHeader: String, session: URLSession = .shared) async -> Outcome {
+    static func probe(baseURL: URL, authHeader: String, session: URLSession = M9TalkPush.isolatedSession) async -> Outcome {
         func get(_ path: String) async -> (status: Int, body: Data)? {
             guard let url = URL(string: baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + path) else { return nil }
             var request = URLRequest(url: url, timeoutInterval: 20)
