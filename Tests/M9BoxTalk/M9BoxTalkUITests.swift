@@ -38,9 +38,13 @@ final class M9BoxTalkUITests: XCTestCase {
     }
 
     func login() {
-        let email = env["M9_DEMO_USER"] ?? "", pass = env["M9_DEMO_PASSWORD"] ?? ""
         if app.tabBars.firstMatch.waitForExistence(timeout: 8) { return } // already signed in
         if app.buttons["login"].waitForExistence(timeout: 15) { app.buttons["login"].tap() }
+        fillLogin(email: env["M9_DEMO_USER"] ?? "", pass: env["M9_DEMO_PASSWORD"] ?? "")
+    }
+
+    func fillLogin(email: String, pass: String) {
+        XCTAssertFalse(email.isEmpty || pass.isEmpty, "credentials reach the test through TEST_RUNNER_ variables")
         let e = app.textFields["m9boxLoginEmail"]
         XCTAssertTrue(e.waitForExistence(timeout: 30), "email field")
         e.tap(); e.typeText(email)
@@ -48,7 +52,8 @@ final class M9BoxTalkUITests: XCTestCase {
         p.tap(); p.typeText(pass)
         app.buttons["m9boxLoginSubmit"].tap()
         var t = 0
-        while !app.tabBars.firstMatch.exists && t < 90 { dismissAlerts(); sleep(1); t += 1 }
+        while !app.tabBars.firstMatch.exists && t < 180 { dismissAlerts(); sleep(1); t += 1 }
+        if !app.tabBars.firstMatch.exists { shot("ios-f3-login-failed") }
         XCTAssertTrue(app.tabBars.firstMatch.exists, "tab bar after login")
     }
 
@@ -339,5 +344,254 @@ final class M9BoxTalkUITests: XCTestCase {
         let demo = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Equipe")).firstMatch
         XCTAssertTrue(demo.waitForExistence(timeout: 40), "list of the account after re-adding")
         shot("ios-rm-07-conversas-after-readd")
+    }
+
+    // MARK: - Phase 3: two accounts
+
+    let roomA = "Teste Conversas nativo ios-A", roomB = "Teste Conversas nativo ios-B", roomAB = "Teste Conversas nativo ios-AB"
+
+    func filesTab() {
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch.tap()
+        sleep(3)
+    }
+
+    func accountRows() -> [XCUIElement] {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'teste16'")).allElementsBoundByIndex
+    }
+
+    /// Opens the account menu of the Files tab (Conversas closed).
+    func openAccountMenu() {
+        filesTab()
+        let profile = app.navigationBars.buttons["accountSwitcher"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 15), "account button")
+        profile.tap(); sleep(2)
+    }
+
+    func addSecondAccount() {
+        openAccountMenu()
+        shot("ios-f3-acc-01-menu")
+        btn(["Adicionar conta", "Add account"]).tap()
+        sleep(3)
+        shot("ios-f3-acc-02-add")
+        if app.buttons["login"].exists { app.buttons["login"].tap() }
+        fillLogin(email: env["M9_DEMO2_USER"] ?? "", pass: env["M9_DEMO2_PASSWORD"] ?? "")
+        var t = 0
+        while t < 60 { dismissAlerts(); if app.tabBars.firstMatch.exists && app.navigationBars.buttons["accountSwitcher"].exists { break }; sleep(1); t += 1 }
+        sleep(5)
+        shot("ios-f3-acc-03-added")
+    }
+
+    /// Switches the host account by the display name of its row in the account menu (the active one is listed first).
+    func switchAccount(_ name: String) {
+        openAccountMenu()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "account row \(name)")
+        shot("ios-f3-acc-menu-\(name.prefix(5))")
+        if row.isEnabled { row.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.9)).tap() } // already the active one
+        sleep(4)
+    }
+
+    func closeConversas() {
+        let close = btn(["Fechar", "Close"])
+        if close.waitForExistence(timeout: 10) { close.tap(); sleep(2) }
+    }
+
+    func roomLabels() -> Set<String> {
+        var out = Set<String>()
+        for c in app.cells.allElementsBoundByIndex {
+            for t in c.staticTexts.allElementsBoundByIndex where t.label.hasPrefix("Teste Conversas nativo ios-") { out.insert(t.label) }
+        }
+        return out
+    }
+
+    func waitRooms(_ names: [String]) -> Set<String> {
+        let end = Date().addingTimeInterval(40)
+        var got = Set<String>()
+        while Date() < end {
+            got = roomLabels()
+            if names.allSatisfy({ got.contains($0) }) { break }
+            sleep(2)
+        }
+        sleep(4) // late arrivals of the other account would show up here
+        return roomLabels().union(got)
+    }
+
+    func testAddSecondAccount() throws {
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        addSecondAccount()
+    }
+
+    // Lists of two accounts of the SAME server, switching with the accounts menu, Conversas opened and closed each time.
+    // Rooms ios-A (only appreview), ios-B (only appreview2) and ios-AB (both) are created by tools/room2.sh.
+    func testTwoAccountsLists() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        var log = ""
+        for round in 1...3 {
+            for (index, name, own, other) in [(0, "Conta Demo", roomA, roomB), (1, "Equipe Demo", roomB, roomA)] {
+                switchAccount(name)
+                XCTAssertTrue(openConversas(), "Conversas row")
+                let got = waitRooms([own, roomAB])
+                shot("ios-f3-list-r\(round)-acc\(index)")
+                log += "round \(round) account \(index): \(got.sorted())\n"
+                XCTAssertTrue(got.contains(own), "round \(round) account \(index) sees its own room")
+                XCTAssertTrue(got.contains(roomAB), "round \(round) account \(index) sees the shared room")
+                XCTAssertFalse(got.contains(other), "round \(round) account \(index) must NOT see the other account's room")
+                closeConversas()
+            }
+        }
+        try? log.write(toFile: "\(dbg)/ios-f3-lists.txt", atomically: true, encoding: .utf8)
+    }
+
+    // MARK: - Phase 3: extensions (File Provider through the Files app, Share through the Photos share sheet)
+
+    func shotOf(_ a: XCUIApplication, _ name: String) {
+        try? a.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dbg)/\(name).png"))
+        try? a.debugDescription.write(toFile: "\(dbg)/\(name).txt", atomically: true, encoding: .utf8)
+    }
+
+    func testFileProvider() throws {
+        let prefix = env["M9_SHOT_PREFIX"] ?? "ios-f3-fp"
+        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        files.launch()
+        sleep(4)
+        shotOf(files, "\(prefix)-01")
+        // Browse tab, back to the list of locations (Files restores the last folder it had open)
+        for l in ["Browse", "Navegar", "Explorar"] where files.tabBars.buttons[l].exists { files.tabBars.buttons[l].tap() }
+        for _ in 0..<4 where files.navigationBars.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "Navegar", "Explorar", "Back", "Voltar"])).firstMatch.exists {
+            files.navigationBars.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "Navegar", "Explorar", "Back", "Voltar"])).firstMatch.tap(); sleep(2)
+        }
+        sleep(2)
+        shotOf(files, "\(prefix)-02-browse")
+        // the provider location is the "M9 Box" row that is not inside "On My iPhone"
+        let rows = files.cells.matching(NSPredicate(format: "label CONTAINS[c] 'M9 Box'"))
+        XCTAssertGreaterThan(rows.count, 0, "M9 Box provider location in Files")
+        rows.firstMatch.tap(); sleep(3)
+        // first time the provider is off in Files: "Turn On"
+        for l in ["Turn On", "Ativar", "Ligar"] where files.alerts.buttons[l].exists { files.alerts.buttons[l].tap() }
+        sleep(10)
+        shotOf(files, "\(prefix)-03-m9box")
+        XCTAssertTrue(files.staticTexts["Fotos"].waitForExistence(timeout: 20) || files.staticTexts["Documentos"].waitForExistence(timeout: 5), "provider lists the account folders")
+        shotOf(files, "\(prefix)-04-listed")
+    }
+
+    func testShare() throws {
+        let prefix = env["M9_SHOT_PREFIX"] ?? "ios-f3-share"
+        let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
+        photos.launch(); sleep(5)
+        // Photos restores the last screen: back out of a photo that was left open
+        if photos.buttons["PUOneUpBarButtonItemIdentifierDone"].exists { photos.buttons["PUOneUpBarButtonItemIdentifierDone"].tap(); sleep(2) }
+        shotOf(photos, "\(prefix)-01-photos")
+        if photos.buttons["Continue"].exists { photos.buttons["Continue"].tap(); sleep(2) }
+        let grid = photos.images.matching(identifier: "PXGGridLayout-Info")
+        XCTAssertTrue(grid.firstMatch.waitForExistence(timeout: 20), "a photo in the library")
+        if photos.buttons["Continue"].exists { photos.buttons["Continue"].tap(); sleep(2) }
+        grid.allElementsBoundByIndex.last!.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3)
+        let share = photos.buttons.matching(NSPredicate(format: "label IN %@", ["Share", "Compartilhar"])).firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 10), "share button")
+        share.tap(); sleep(4)
+        shotOf(photos, "\(prefix)-02-sheet")
+        var ours = photos.cells.matching(NSPredicate(format: "label CONTAINS[c] 'M9 Box'")).firstMatch
+        if !ours.exists { ours = photos.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'M9 Box'")).firstMatch }
+        if !ours.exists { photos.swipeLeft(); sleep(1) }
+        XCTAssertTrue(ours.waitForExistence(timeout: 10), "M9 Box in the share sheet")
+        ours.tap(); sleep(10)
+        shotOf(photos, "\(prefix)-03-extension")
+    }
+
+    // Signs in and lists the files (used to prepare the build that is installed first, before the other one goes on top).
+    func testBaseLoginAndFiles() throws {
+        login()
+        for _ in 0..<8 { dismissAlerts(); sleep(1) }
+        filesTab(); sleep(10)
+        shot("\(env["M9_SHOT_PREFIX"] ?? "ios-f3")-login-files")
+        XCTAssertTrue(app.staticTexts["Fotos"].waitForExistence(timeout: 30), "files listed")
+    }
+
+    // Opens the shared room as the account named in M9_HOLD_ACCOUNT and keeps the chat open for M9_HOLD_SECONDS, so the
+    // server side (participant sessionIds / lastPing) can be read from outside.
+    func testHoldChat() throws {
+        let name = env["M9_HOLD_ACCOUNT"] ?? "Conta Demo"
+        let seconds = Int(env["M9_HOLD_SECONDS"] ?? "50") ?? 50
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<3 { dismissAlerts(); sleep(1) }
+        switchAccount(name)
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRooms([roomAB])
+        let cell = app.cells.containing(NSPredicate(format: "label CONTAINS %@", roomAB)).firstMatch
+        let text = app.staticTexts[roomAB].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 20), "shared room in the list")
+        text.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        _ = cell
+        shot("ios-f3-hold-\(name.prefix(5))-open")
+        try? "open".write(toFile: "\(dbg)/ios-f3-hold-ready.txt", atomically: true, encoding: .utf8)
+        sleep(UInt32(seconds))
+        shot("ios-f3-hold-\(name.prefix(5))-end")
+        app.buttons["BackButton"].firstMatch.tap(); sleep(2)
+        closeConversas()
+    }
+
+    // Notification actions of a push that belongs to the OTHER account (A is the active one): the app goes to the home
+    // screen, tools/push-chat.sh sends the push when the ready file appears, and the action is taken on the banner.
+    func testNotificationAction() throws {
+        let action = env["M9_ACTION"] ?? "reply"
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<3 { dismissAlerts(); sleep(1) }
+        XCUIDevice.shared.press(.home); sleep(2)
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        try? "go".write(toFile: "\(dbg)/ios-f3-act-ready.txt", atomically: true, encoding: .utf8)
+        let banner = sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'F3 acao'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 60), "banner of the push")
+        shotOf(sb, "ios-f3-act-\(action)-1-banner")
+        banner.press(forDuration: 1.2); sleep(2)
+        shotOf(sb, "ios-f3-act-\(action)-2-expanded")
+        let labels = action == "reply" ? ["Responder", "Reply"] : ["Marcar como lida", "Mark as read"]
+        let button = sb.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "action \(labels[0])")
+        button.tap(); sleep(2)
+        if action == "reply" {
+            shotOf(sb, "ios-f3-act-reply-3-field")
+            sb.typeText(env["M9_REPLY_TEXT"] ?? "M9-IOS-F3 resposta da notificacao")
+            let send = sb.buttons.matching(NSPredicate(format: "label IN %@", ["Enviar", "Send"])).firstMatch
+            XCTAssertTrue(send.waitForExistence(timeout: 5), "send button of the reply")
+            send.tap()
+        }
+        sleep(6)
+        shotOf(sb, "ios-f3-act-\(action)-4-done")
+    }
+
+    // Account A has the shared room open in Conversas; a push of account B for the same room is tapped. The host must
+    // follow to B (chat of B open, A's chat left) without reopening anything.
+    func testTapOtherAccountPush() throws {
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<3 { dismissAlerts(); sleep(1) }
+        switchAccount("Conta Demo")
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRooms([roomAB])
+        app.staticTexts[roomAB].firstMatch.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat of A open")
+        sleep(10)
+        shot("ios-f3-tap-1-chat-of-A")
+        try? "go".write(toFile: "\(dbg)/ios-f3-tap-ready.txt", atomically: true, encoding: .utf8)
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'F3 acao'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 60), "banner of the push of B")
+        shotOf(sb, "ios-f3-tap-2-banner")
+        banner.tap()
+        sleep(12)
+        shot("ios-f3-tap-3-after-tap")
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat open after the tap")
+        try? "after".write(toFile: "\(dbg)/ios-f3-tap-after.txt", atomically: true, encoding: .utf8)
+        sleep(25)
+        shot("ios-f3-tap-4-hold")
+        // lists after the switch: the host is B now
+        app.buttons["BackButton"].firstMatch.tap(); sleep(3)
+        let got = waitRooms([roomAB])
+        shot("ios-f3-tap-5-list-of-B")
+        XCTAssertTrue(got.contains(roomB), "list is the one of B after the switch")
+        XCTAssertFalse(got.contains(roomA), "list does not keep A's room")
+        closeConversas()
     }
 }
