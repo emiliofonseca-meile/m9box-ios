@@ -64,6 +64,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         NCNetworking.shared.setupTransferDelegate()
 
         NextcloudKit.configureLogger(logLevel: (NCBrandOptions.shared.disable_log ? .disabled : NCPreferences().log))
+        if NCBrandOptions.shared.disable_log, let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            // M9: logs written by older versions are visible in the Files app, drop them
+            try? FileManager.default.removeItem(at: documents.appendingPathComponent("Logs", isDirectory: true))
+        }
 
         #if DEBUG
 //      For the tags look NCGlobal LOG TAG

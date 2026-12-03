@@ -109,7 +109,13 @@ final class NCBrandOptions: @unchecked Sendable {
     var disable_more_external_site: Bool = false
     var disable_openin_file: Bool = false                                                       // Don't touch me !!
     var disable_crash_service: Bool = false
+    // M9 Box: the file log (Documents/Logs/log.txt) has login, server and request lines and Documents is listed in the Files
+    // app (UIFileSharingEnabled), so release builds keep no file log. Debug builds keep it.
+    #if DEBUG
     var disable_log: Bool = false
+    #else
+    var disable_log: Bool = true
+    #endif
     var disable_mobileconfig: Bool = false  
     var disable_show_more_nextcloud_apps_in_settings: Bool = true
     var doNotAskPasscodeAtStartup: Bool = false
