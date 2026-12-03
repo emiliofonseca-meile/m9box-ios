@@ -137,11 +137,13 @@ final class M9BoxTalkUITests: XCTestCase {
     }
 
     func menu(of cell: XCUIElement, tap labels: [String]) {
-        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).press(forDuration: 2.0)
-        let b = btn(labels)
-        XCTAssertTrue(b.waitForExistence(timeout: 10), "context menu item \(labels)")
-        b.tap()
-        sleep(2)
+        for _ in 0..<3 {
+            cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).press(forDuration: 2.0)
+            let b = btn(labels)
+            if b.waitForExistence(timeout: 6) { b.tap(); sleep(2); return }
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap(); sleep(1)
+        }
+        XCTFail("context menu item \(labels)")
     }
 
     func sentCell(containing text: String) -> XCUIElement {
@@ -150,6 +152,7 @@ final class M9BoxTalkUITests: XCTestCase {
 
     // Deletes the open disposable room from its info screen (only after proving it holds our marker message)
     func deleteOpenRoom() {
+        shot("ios-chat-guard")
         XCTAssertTrue(app.textViews.matching(NSPredicate(format: "label CONTAINS 'M9-IOS-CHAT'")).firstMatch.exists, "open room is ours (marker message present)")
         app.navigationBars.firstMatch.staticTexts[roomName].firstMatch.tap()
         sleep(2)
@@ -214,6 +217,55 @@ final class M9BoxTalkUITests: XCTestCase {
         let target = c2.element(boundBy: c2.count - 1)
         menu(of: target, tap: ["Excluir", "Delete"])
         shot("ios-chat-w13-delete-prompt")
+
+        // attach menu
+        app.buttons["shareButton"].tap(); sleep(2)
+        shot("ios-chat-w14-attach-menu")
+        btn(["Biblioteca de fotos", "Photo Library"]).tap(); sleep(4)
+        shot("ios-chat-w15-photo-picker")
+        let photo = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' AND label CONTAINS 'December'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 10), "photo added to the simulator gallery")
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1)
+        btn(["OK", "Adicionar", "Add"]).tap(); sleep(6)
+        shot("ios-chat-w16-share-confirmation")
+        let sendImg = btn(["Enviar mensagem", "Send message"], in: app.otherElements["ShareConfirmationView"])
+        XCTAssertTrue(sendImg.waitForExistence(timeout: 10), "send image button")
+        sendImg.tap()
+        let preview = app.cells["CellMessageSent"].images["filePreviewImageView"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 90), "image message sent")
+        sleep(2)
+        shot("ios-chat-w17-image-sent")
+
+        // file
+        app.buttons["shareButton"].tap(); sleep(2)
+        btn(["Arquivos", "Files"]).tap(); sleep(5)
+        shot("ios-chat-w18-file-picker")
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["Explorar", "Browse"])).firstMatch.tap(); sleep(3)
+        shot("ios-chat-w19-file-browse")
+        let local = app.cells["DOC.sidebar.item.No Meu iPhone"]
+        if local.waitForExistence(timeout: 3) { local.tap(); sleep(3) }
+        shot("ios-chat-w19a-local")
+        let appFolder = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'M9 Box'")).firstMatch
+        if appFolder.waitForExistence(timeout: 3) { appFolder.tap(); sleep(3) }
+        shot("ios-chat-w19b-file-folder")
+        let file = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'm9-teste-conversas'")).firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 10), "test file in the picker")
+        file.tap(); sleep(6)
+        shot("ios-chat-w20-file-confirmation")
+        let sendFile = btn(["Enviar mensagem", "Send message"], in: app.otherElements["ShareConfirmationView"])
+        XCTAssertTrue(sendFile.waitForExistence(timeout: 10), "send file button")
+        sendFile.tap(); sleep(10)
+        let fileMsg = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'm9-teste-conversas'")).firstMatch
+        XCTAssertTrue(fileMsg.waitForExistence(timeout: 60), "file message in the chat")
+        shot("ios-chat-w21-file-sent")
+
+        // delete the disposable room and prove it is gone from the list
+        deleteOpenRoom()
+        shot("ios-chat-w22-room-deleted")
+        if !app.buttons["Criar ou entrar em uma conversa"].waitForExistence(timeout: 8) { _ = openConversas() }
+        sleep(5)
+        XCTAssertFalse(app.cells.containing(NSPredicate(format: "label CONTAINS 'm9-teste-conversas'")).firstMatch.exists, "disposable room is gone from the list")
+        shot("ios-chat-w23-list-after-delete")
     }
 
     // Removes the disposable rooms this suite created (identified by the marker in their last message, never by name alone)
@@ -223,15 +275,30 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(openConversas(), "Conversas row")
         sleep(8)
         var n = 0
-        while n < 6 {
-            let c = app.cells.containing(NSPredicate(format: "label CONTAINS 'M9-IOS-CHAT'")).firstMatch
-            if !c.waitForExistence(timeout: 5) { break }
+        // The account is shared with other test sessions that create rooms with the same name: a room is deleted
+        // only after it is opened and proven to hold OUR marker message; any other room is left alone.
+        var skipped = Set<String>()
+        func key(_ c: XCUIElement) -> String { c.staticTexts.allElementsBoundByIndex.map { $0.label }.joined(separator: "|") }
+        func candidate() -> XCUIElement? {
+            for c in app.cells.allElementsBoundByIndex where c.exists && c.isHittable {
+                if c.staticTexts[roomName].exists && !key(c).contains("R8") && !skipped.contains(key(c)) { return c }
+            }
+            return nil
+        }
+        func isOurs() -> Bool { app.textViews.matching(NSPredicate(format: "label CONTAINS 'M9-IOS-CHAT'")).firstMatch.exists }
+        while n < 25, let c = candidate() {
+            let k = key(c)
             c.tap()
             XCTAssertTrue(textInput.waitForExistence(timeout: 30))
-            sleep(3)
-            deleteOpenRoom()
-            shot("ios-chat-cleanup-\(n)")
-            n += 1
+            sleep(4)
+            if isOurs() {
+                deleteOpenRoom()
+                shot("ios-chat-cleanup-\(n)")
+                n += 1
+            } else {
+                skipped.insert(k)
+                app.buttons["BackButton"].firstMatch.tap()
+            }
             if !app.buttons["Criar ou entrar em uma conversa"].waitForExistence(timeout: 8) { _ = openConversas() }
             sleep(4)
         }
