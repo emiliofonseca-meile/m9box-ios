@@ -1,0 +1,46 @@
+/**
+ * SPDX-FileCopyrightText: 2020 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#ifndef NextcloudTalk_Bridging_Header_h
+#define NextcloudTalk_Bridging_Header_h
+
+#import "ARDSettingsModel.h"
+#import "NCAppBranding.h"
+#import "NCRoom.h"
+#import "TalkAccount.h"
+#import "TalkCapabilities.h"
+#import "ServerCapabilities.h"
+#import "FederatedCapabilities.h"
+#import "TOCroppedImageAttributes.h"
+#import "TOCropViewController.h"
+#import "TOCropViewControllerTransitioning.h"
+#import "TOActivityCroppedImageProvider.h"
+#import "UIImage+CropRotate.h"
+#import "MaterialActivityIndicator.h"
+#import "SLKTextViewController.h"
+
+#import "NCChatMessage.h"
+#import "NCChatBlock.h"
+#import "NCContact.h"
+#import "ABContact.h"
+#import "NCThread.h"
+#import "NCConversationTag.h"
+
+#import "JDStatusBarNotificationPresenter.h"
+#import "UIResponder+SLKAdditions.h"
+
+
+#import "ScreenCapturer.h"
+#import "ScreenCaptureController.h"
+
+#import "DRCellSlideGestureRecognizer.h"
+#import "NCTypes.h"
+
+#import "ARDCaptureController.h"
+#import "NCScreensharingController.h"
+
+#import "ARDSDPUtils.h"
+
+#endif /* NextcloudTalk_Bridging_Header_h */

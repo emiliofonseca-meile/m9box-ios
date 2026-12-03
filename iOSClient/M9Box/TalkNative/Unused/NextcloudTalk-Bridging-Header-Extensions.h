@@ -1,0 +1,26 @@
+/**
+ * SPDX-FileCopyrightText: 2023 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+#ifndef NextcloudTalk_Bridging_Header_Extensions_h
+#define NextcloudTalk_Bridging_Header_Extensions_h
+
+#import "NCAppBranding.h"
+#import "TalkCapabilities.h"
+#import "ServerCapabilities.h"
+#import "FederatedCapabilities.h"
+#import "NCRoom.h"
+#import "NCThread.h"
+#import "NCConversationTag.h"
+#import "NCChatMessage.h"
+#import "NCChatBlock.h"
+#import "NCContact.h"
+#import "ABContact.h"
+#import "TalkAccount.h"
+
+#import "SLKTextViewController.h"
+
+#import "NCTypes.h"
+
+#endif /* NextcloudTalk_Bridging_Header_h */
