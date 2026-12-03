@@ -88,6 +88,17 @@
         return false
     }
 
+    // M9: the host app presents this split view modally (upstream it is the window root). UIKit dismisses the
+    // receiver itself when it has nothing presented, and the upstream flows call dismiss() before showing a chat.
+    // Only what the split presents may be dismissed here, closing is the host's job (close button of the list).
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        guard presentedViewController != nil else {
+            completion?()
+            return
+        }
+        super.dismiss(animated: flag, completion: completion)
+    }
+
     override func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) {
         // Don't use internalExecuteAfterTransition here as that might interfere with presenting the CallViewController from CallKit/Background
         if !viewControllerToPresent.isBeingPresented {

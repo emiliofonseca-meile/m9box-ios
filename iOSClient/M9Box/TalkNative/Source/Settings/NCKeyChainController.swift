@@ -87,7 +87,7 @@ class NCKeyChainController: NSObject {
     }
 
     func removeAllItems() {
-        UICKeyChainStore.removeAllItems(forService: bundleIdentifier, accessGroup: groupIdentifier)
+        keychain.removeAllItems() // M9: own service, no access group (see `keychain`)
     }
 
     private func sha512(_ string: String) -> String {

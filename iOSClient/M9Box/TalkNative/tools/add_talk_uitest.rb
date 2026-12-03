@@ -16,6 +16,7 @@ t.build_configurations.each do |c|
   c.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.m9network.m9box.UITests.M9BoxTalk"
   c.build_settings["TEST_TARGET_NAME"] = "Nextcloud"
   c.build_settings["SWIFT_VERSION"] = "5.0"
+  c.build_settings["PRODUCT_NAME"] = "$(TARGET_NAME)"
   c.build_settings["CODE_SIGNING_ALLOWED"] = "NO"
 end
 scheme = Xcodeproj::XCScheme.new
