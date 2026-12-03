@@ -4,6 +4,7 @@
  */
 
 #import "NCAppBranding.h"
+#import "M9TalkLocalization.h"
 
 #import "TalkAccount.h"
 #import "TalkCapabilities.h"
@@ -21,17 +22,18 @@ typedef enum NCTextColorStyle {
 
 #pragma mark - App configuration
 
-NSString * const talkAppName = @"Nextcloud Talk";
-NSString * const filesAppName = @"Nextcloud";
-NSString * const copyright = @"© 2026 Nextcloud GmbH";
-NSString * const bundleIdentifier = @"com.nextcloud.Talk";
-NSString * const groupIdentifier = @"group.com.nextcloud.Talk";
-NSString * const appsGroupIdentifier = @"group.com.nextcloud.apps";
-NSString * const pushNotificationServer = @"https://push-notifications.nextcloud.com";
-NSString * const privacyURL = @"https://nextcloud.com/privacy";
+// M9: brand values of the M9 Box app (no upstream brand visible to the user)
+NSString * const talkAppName = @"Conversas";
+NSString * const filesAppName = @"M9 Box";
+NSString * const copyright = @"";
+NSString * const bundleIdentifier = @"com.m9network.m9box";
+NSString * const groupIdentifier = @"group.com.m9network.m9box";
+NSString * const appsGroupIdentifier = @"group.com.m9network.m9box.apps";
+NSString * const pushNotificationServer = @""; // M9: the app owns push registration (/m9push)
+NSString * const privacyURL = @"";
 BOOL const isBrandedApp = NO;
-BOOL const multiAccountEnabled = YES;
-BOOL const useAppsGroup = YES;
+BOOL const multiAccountEnabled = NO; // M9: the account switch belongs to the host app
+BOOL const useAppsGroup = NO;
 BOOL const forceDomain = NO;
 NSString * const domain = nil;
 NSString * const appAlternateVersion = @"";

@@ -738,11 +738,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             chatViewController.resumeChat()
         }
 
-        // Keep connection alive temporarily when a call was finished while the app in the background
-        if UIApplication.shared.applicationState == .background {
-            let appDelegate = UIApplication.shared.delegate as? AppDelegate
-            appDelegate?.keepExternalSignalingConnectionAliveTemporarily()
-        }
+        // M9: the upstream AppDelegate keep-alive of the signaling connection is not part of the host app (calls: next phase)
 
         // If this is an event room and we are a moderator, we allow direct deletion
         if room.canModerate, room.isEvent {

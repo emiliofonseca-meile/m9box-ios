@@ -97,6 +97,9 @@ final class NCBrandOptions: @unchecked Sendable {
     // M9 Box: log in with e-mail + password (server is box.<domain of the e-mail>), web login stays as fallback
     var use_email_login: Bool = true
 
+    // M9 Box: Conversas nativo (talk-ios compiled inside the app). false = the WebView of before.
+    var talk_native_enabled: Bool = true
+
     var disable_intro: Bool = false
     var disable_request_login_url: Bool = false
     var disable_multiaccount: Bool = false

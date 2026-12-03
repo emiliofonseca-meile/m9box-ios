@@ -54,7 +54,7 @@ extension RLMObject {
      - see `+ [RLMObject objectsWithPredicate:]`
      */
     public class func objects(where predicateFormat: String, _ args: CVarArg...) -> RLMResults<RLMObject> {
-        return objects(in: M9TalkRealm.default, with: NSPredicate(format: predicateFormat, arguments: getVaList(args))) as! RLMResults<RLMObject>
+        return objects(in: M9TalkRealm.default, with: NSPredicate(format: predicateFormat, arguments: getVaList(args))) as! RLMResults<RLMObject> // M9: Talk realm, never the app default
     }
 
     /**

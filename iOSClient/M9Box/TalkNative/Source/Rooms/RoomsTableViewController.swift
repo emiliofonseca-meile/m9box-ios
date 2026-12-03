@@ -228,12 +228,8 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     }
 
     private func setNavigationLogoButton() {
-        let logoImageView = UIImageView(image: NCAppBranding.navigationLogoImage())
-        if !customNavigationLogo.boolValue {
-            logoImageView.tintColor = .label
-        }
-        self.navigationItem.titleView = logoImageView
-        self.navigationItem.titleView?.accessibilityLabel = talkAppName
+        // M9: text title ("Conversas") instead of the upstream logo image
+        self.navigationItem.title = talkAppName
     }
 
     private func configureRightBarButtonItems() {
@@ -1384,7 +1380,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             }
         }
 
-        self.navigationItem.leftBarButtonItem = settingsButton
+        // M9: no profile / settings / account picker here (the account belongs to the host app): a close button instead
+        let closeAction = UIAction { _ in
+            NCUserInterfaceController.sharedInstance().mainViewController.presentingViewController?.dismiss(animated: true)
+        }
+        let closeButton = UIBarButtonItem(image: UIImage(systemName: "xmark"), primaryAction: closeAction)
+        closeButton.accessibilityLabel = TalkLocalizedString("Close", comment: "")
+        self.navigationItem.leftBarButtonItem = closeButton
 
         updateProfileButtonImage()
         updateAccountPickerMenu()

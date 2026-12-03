@@ -220,11 +220,12 @@ public class NCChatFileController: NSObject {
                 return
             }
 
-            NextcloudKit.shared.download(serverUrlFileName: serverUrlFileName, fileNameLocalPath: fileLocalPath, queue: .main) { request in
+            // M9: NextcloudKit 7.x (account + options instead of the queue parameter)
+            NextcloudKit.shared.download(serverUrlFileName: serverUrlFileName, fileNameLocalPath: fileLocalPath, account: M9TalkAccountBridge.hostAccount, options: NKRequestOptions(queue: .main), requestHandler: { request in
                 self.cancelDownloadHandler = { _ = request.cancel() }
-            } progressHandler: { progress in
+            }, progressHandler: { progress in
                 self.didChangeDownloadProgressNotification(progress: progress)
-            } completionHandler: { _, _, _, _, _, error in
+            }, completionHandler: { _, _, error in
                 self.cancelDownloadHandler = nil
 
                 guard !self.isCancelled else { return }
@@ -239,7 +240,7 @@ public class NCChatFileController: NSObject {
                     print("Error downloading file: \(error.errorCode) - \(error.errorDescription)")
                     self.finish(with: .failure(.downloadFailed(errorDescription: error.errorDescription)))
                 }
-            }
+            })
         }
     }
 

@@ -22,7 +22,7 @@ class NCKeyChainController: NSObject {
         return shared
     }
 
-    private let keychain = UICKeyChainStore(service: bundleIdentifier, accessGroup: groupIdentifier)
+    private let keychain = UICKeyChainStore(service: bundleIdentifier + ".conversas") // M9: no extra keychain access group; own service so it never mixes with the app items
 
     func setToken(_ token: String, forAccountId accountId: String) {
         keychain.setString(token, forKey: "\(NCKeyChainController.tokenKey)-\(accountId)")

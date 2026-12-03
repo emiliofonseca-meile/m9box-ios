@@ -147,6 +147,12 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
     // MARK: - Database
 
     private func openDatabase() -> RLMRealm? {
+        // M9: only the in-app flows (forward message) are brought; the Talk database is the one of M9TalkRealm
+        return M9TalkRealm.default
+    }
+
+    // M9: unused, kept as upstream. The share extension itself is not part of this phase.
+    private func openDatabaseUpstream() -> RLMRealm? {
         guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) else { return nil }
 
         let databaseURL = groupURL.appendingPathComponent(kTalkDatabaseFolder).appendingPathComponent(kTalkDatabaseFileName)
@@ -169,17 +175,12 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
             return nil
         }
 
-        let configuration = RLMRealmConfiguration.default()
+        let configuration = RLMRealmConfiguration()
         configuration.fileURL = databaseURL
         configuration.schemaVersion = kTalkDatabaseSchemaVersion
         configuration.objectClasses = [TalkAccount.self, NCRoom.self, ServerCapabilities.self, FederatedCapabilities.self]
         // An empty block is still needed to mark the schema as upgraded (automatically) by Realm
         configuration.migrationBlock = { _, _ in }
-
-        // When forwarding from the app, the app's default configuration must stay untouched
-        if Bundle.main.bundlePath.hasSuffix(".appex") {
-            RLMRealmConfiguration.setDefault(configuration)
-        }
 
         return try? RLMRealm(configuration: configuration)
     }

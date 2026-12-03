@@ -20,7 +20,6 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 }
 
 @objcMembers public class ShareConfirmationViewController: InputbarViewController,
-                                                           NKCommonDelegate,
                                                            ShareItemControllerDelegate,
                                                            UIImagePickerControllerDelegate,
                                                            UIDocumentPickerDelegate,
@@ -509,18 +508,9 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
         self.shareCollectionView.register(UINib(nibName: kShareConfirmationTableCellNibName, bundle: bundle), forCellWithReuseIdentifier: kShareConfirmationCellIdentifier)
         self.shareCollectionView.delegate = self
 
-        // Configure communication lib
-        guard let userToken = NCKeyChainController.sharedInstance().token(forAccountId: self.account.accountId) else { return }
-        let userAgent = "Mozilla/5.0 (iOS) Nextcloud-Talk v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "Unknown")"
-
-        NextcloudKit.shared.setup(account: self.account.accountId,
-                                  user: self.account.user,
-                                  userId: self.account.userId,
-                                  password: userToken,
-                                  urlBase: self.account.server,
-                                  userAgent: userAgent,
-                                  nextcloudVersion: self.serverCapabilities.versionMajor,
-                                  delegate: self)
+        // M9: no NextcloudKit setup, the host app owns the sessions (the ported calls pass M9TalkAccountBridge.hostAccount).
+        // The token guard below the upstream block is kept, it protected the rest of the setup.
+        guard NCKeyChainController.sharedInstance().token(forAccountId: self.account.accountId) != nil else { return }
 
         if #unavailable(iOS 26) {
             let localizedToString = TalkLocalizedString("To:", comment: "TRANSLATORS this is for sending something 'to' a user. E.g. 'To: John Doe'")
@@ -1286,15 +1276,6 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
         cropViewController.dismiss(animated: true)
     }
 
-    // MARK: - NKCommon Delegate
-
-    public func authenticationChallenge(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        // The pinning check
-        if NCCertificate.shared.checkTrustedChallenge(challenge) {
-            completionHandler(.useCredential, URLCredential(trust: challenge.protectionSpace.serverTrust!))
-        } else {
-            completionHandler(.performDefaultHandling, nil)
-        }
-    }
+    // M9: no NKCommon delegate (NextcloudKit 7.x sessions belong to the host app)
 
 }

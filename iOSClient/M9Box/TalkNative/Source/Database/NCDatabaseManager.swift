@@ -146,8 +146,12 @@ public extension Notification.Name {
     override private init() {
         super.init()
 
-        guard let path = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)?.appendingPathComponent(kTalkDatabaseFolder).path else {
-            return
+        // M9: the Talk database lives in the app's own group container (see NCAppBranding.m); without the group
+        // (unsigned simulator builds) it falls back to Application Support. Never to the Realm default file.
+        let baseURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)
+            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.deletingLastPathComponent().deletingLastPathComponent()
+        guard let path = baseURL?.appendingPathComponent(kTalkDatabaseFolder).path else {
+            fatalError("M9: no folder available for the Talk database")
         }
 
         // Create Talk database directory
@@ -157,7 +161,8 @@ public extension Notification.Name {
         try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: path)
 
         // Set Realm configuration
-        let configuration = RLMRealmConfiguration.default()
+        // M9: own configuration, never RLMRealmConfiguration.default(): the default belongs to the app (Files) database
+        let configuration = RLMRealmConfiguration()
         let databaseURL = URL(fileURLWithPath: path).appendingPathComponent(kTalkDatabaseFileName)
         configuration.fileURL = databaseURL
         configuration.schemaVersion = kTalkDatabaseSchemaVersion
@@ -170,8 +175,8 @@ public extension Notification.Name {
             // At the very minimum we need to update the version with an empty block to indicate that the schema has been upgraded (automatically) by Realm
         }
 
-        // Tell Realm to use this new configuration object for the default Realm
-        RLMRealmConfiguration.setDefault(configuration)
+        // M9: published for M9TalkRealm instead of being set as the default Realm
+        M9TalkRealm.configuration = configuration
 
         // Now that we've told Realm how to handle the schema change, opening the file
         // will automatically perform the migration

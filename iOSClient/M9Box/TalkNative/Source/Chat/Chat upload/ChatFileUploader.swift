@@ -197,9 +197,10 @@ enum ChatFileUploader {
         return try await withCheckedThrowingContinuation { continuation in
             NextcloudKit.shared.upload(serverUrlFileName: destination.serverURL,
                                        fileNameLocalPath: upload.localPath,
+                                       account: M9TalkAccountBridge.hostAccount, // M9: NextcloudKit 7.x
                                        progressHandler: { uploadProgress in
                 progress?(uploadProgress.fractionCompleted)
-            }, completionHandler: { _, _, _, _, _, _, error in
+            }, completionHandler: { _, _, error in
                 switch error.errorCode {
                 case 0:
                     continuation.resume()

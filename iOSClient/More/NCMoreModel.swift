@@ -593,6 +593,13 @@ final class NCMoreModel: ObservableObject {
 
     /// M9 Box: opens Conversas (the Box's own Talk) for the signed-in account.
     private func openM9BoxTalk() {
+        // M9: native Conversas (talk-ios inside the app) when the brand option is on, the WebView of before otherwise
+        if NCBrandOptions.shared.talk_native_enabled,
+           let controller,
+           let native = M9TalkNativeHost.makeViewController(account: controller.account) {
+            controller.present(native, animated: true)
+            return
+        }
         guard let controller,
               let navigationController = controller.currentNavigationController(),
               let talk = M9BoxTalkViewController.make(account: controller.account) else {

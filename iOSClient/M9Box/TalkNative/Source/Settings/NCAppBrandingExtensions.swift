@@ -26,7 +26,9 @@ extension NCAppBranding {
 
     @objc
     static func userAgent() -> String {
-        return "Mozilla/5.0 (iOS) Nextcloud-Talk v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "Unknown")"
+        // M9: the app's own user agent. The Talk one ("Nextcloud-Talk v<app version>") would be read by the server as an
+        // outdated official Talk app (HTTP 426), and must not be faked.
+        return "Mozilla/5.0 (iOS) \(NCBrandOptions.shared.brandUserAgent)/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "Unknown")"
     }
 
     @objc

@@ -46,6 +46,51 @@ final class NCManageDatabase: @unchecked Sendable {
 
     // MARK: -
 
+    /// M9: explicit list of ALL the app database classes (keep in sync, checked by check-talk-realm.sh).
+    /// Without it the default Realm schema would also discover every other `RLMObject` subclass of the process,
+    /// namely the Conversas (Talk) classes, which live in their own database file and must not touch this one.
+    var realmObjectTypes: [Object.Type] {
+        [
+            NCDBLayoutForView.self,
+            NCKeyValue.self,
+            TableDownloadLimit.self,
+            TableGroupfolders.self,
+            TableGroupfoldersGroups.self,
+            TableSecurityGuardDiagnostics.self,
+            tableAccount.self,
+            tableActivity.self,
+            tableActivityLatestId.self,
+            tableActivityPreview.self,
+            tableActivitySubjectRich.self,
+            tableAutoUploadTransfer.self,
+            tableAvatar.self,
+            tableCapabilities.self,
+            tableChunk.self,
+            tableComments.self,
+            tableDashboardWidget.self,
+            tableDashboardWidgetButton.self,
+            tableDirectory.self,
+            tableE2eCounter.self,
+            tableE2eEncryptionLock.self,
+            tableE2eEncryptionV4.self,
+            tableE2eMetadata12.self,
+            tableE2eMetadataV2.self,
+            tableE2eUsers.self,
+            tableExternalSites.self,
+            tableGPSV2.self,
+            tableLivePhoto.self,
+            tableLocalFile.self,
+            tableMetadata.self,
+            tableMetadataTag.self,
+            tableRecommendedFiles.self,
+            tableShareV2.self,
+            tableTag.self,
+            tableTip.self,
+            tableTrashV2.self,
+            tableVideoV4.self
+        ]
+    }
+
     func openRealm() {
         let dirGroup = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: NCBrandOptions.shared.capabilitiesGroup)
         let databaseFileUrl = dirGroup?.appendingPathComponent(NCGlobal.shared.appDatabaseNextcloud + "/" + databaseName)
@@ -53,7 +98,8 @@ final class NCManageDatabase: @unchecked Sendable {
                                                 schemaVersion: databaseSchemaVersion,
                                                 migrationBlock: { migration, oldSchemaVersion in
             self.core.migrationSchema(migration, oldSchemaVersion)
-        })
+        },
+                                                objectTypes: realmObjectTypes) // M9: keeps the Conversas classes out of this schema
         Realm.Configuration.defaultConfiguration = configuration
 
         do {
@@ -97,7 +143,8 @@ final class NCManageDatabase: @unchecked Sendable {
                                                 schemaVersion: databaseSchemaVersion,
                                                 migrationBlock: { migration, oldSchemaVersion in
             self.core.migrationSchema(migration, oldSchemaVersion)
-        })
+        },
+                                                objectTypes: realmObjectTypes) // M9: keeps the Conversas classes out of this schema
         Realm.Configuration.defaultConfiguration = configuration
 
         do {
@@ -435,7 +482,8 @@ final class NCManageDatabase: @unchecked Sendable {
                                                     schemaVersion: databaseSchemaVersion,
                                                     migrationBlock: { migration, oldSchemaVersion in
                 self.core.migrationSchema(migration, oldSchemaVersion)
-            })
+            },
+                                                    objectTypes: realmObjectTypes) // M9: keeps the Conversas classes out of this schema
             Realm.Configuration.defaultConfiguration = configuration
 
             // Writes a compacted copy of the Realm to the given destination

@@ -2671,9 +2671,8 @@ import Toast
     }
 
     func shouldLockInterfaceOrientation(lock: Bool) {
-        if let appDelegate = UIApplication.shared.delegate as? AppDelegate {
-            appDelegate.shouldLockInterfaceOrientation = lock
-        }
+        // M9: the host app does not lock the interface orientation; upstream AppDelegate.shouldLockInterfaceOrientation not used
+        _ = lock
     }
 
     func resetVoiceRecordingLockButton() {
