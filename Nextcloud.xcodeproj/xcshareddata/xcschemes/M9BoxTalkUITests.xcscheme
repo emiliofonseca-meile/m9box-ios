@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B7B11DA7CE8CCE659A9B56BE"
+               BlueprintIdentifier = "4B9BCB4D5D8E5AE1CFD1C166"
                BuildableName = "M9BoxTalkUITests.xctest"
                BlueprintName = "M9BoxTalkUITests"
                ReferencedContainer = "container:Nextcloud.xcodeproj">

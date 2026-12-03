@@ -117,6 +117,8 @@ target.build_configurations.each do |c|
   hs = Array(c.build_settings["HEADER_SEARCH_PATHS"] || ["$(inherited)"])
   ["$(SRCROOT)/iOSClient/M9Box/TalkNative/Source/**", "$(SRCROOT)/iOSClient/M9Box/TalkNative/ThirdParty/**"].each { |p| hs << p unless hs.include?(p) }
   c.build_settings["HEADER_SEARCH_PATHS"] = hs
+  # The WebRTC xcframework of talk-clients-webrtc has no x86_64 simulator slice (arm64 simulators only)
+  c.build_settings["EXCLUDED_ARCHS[sdk=iphonesimulator*]"] = "x86_64"
 end
 
 proj.save
