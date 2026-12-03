@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -73,13 +74,13 @@ struct RoomInfoParticipantsSection: View {
                 Button(action: addParticipants) {
                     if room.type == .oneToOne {
                         ImageSublabelView(image: Image(systemName: "person.badge.plus")) {
-                            Text("Add participants")
+                            Text("Add participants", tableName: "Talk")
                         } sublabel: {
-                            Text("Start a new group conversation")
+                            Text("Start a new group conversation", tableName: "Talk")
                         }
                     } else {
                         ImageSublabelView(image: Image(systemName: "person.badge.plus")) {
-                            Text("Add participants")
+                            Text("Add participants", tableName: "Talk")
                         }
                     }
                 }
@@ -131,9 +132,9 @@ struct RoomInfoParticipantsSection: View {
             }
             .disabled(trimmedInternalNote.count > 4000)
 
-            Button("Cancel", role: .cancel) {}
+            Button(TalkLocalizedString("Cancel", comment: ""), role: .cancel) {}
         } message: {
-            Text("Add an internal note about this ban", comment: "")
+            Text("Add an internal note about this ban", tableName: "Talk", comment: "")
         }
         // .listSectionSpacing() is only available on iOS 17, but could be an alternative
     }

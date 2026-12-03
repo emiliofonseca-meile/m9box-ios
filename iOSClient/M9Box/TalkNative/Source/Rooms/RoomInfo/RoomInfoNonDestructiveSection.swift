@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -25,9 +26,9 @@ struct RoomInfoNonDestructiveSection: View {
             }.foregroundStyle(.primary)
         } footer: {
             if room.isArchived {
-                Text("Once a conversation is unarchived, it will be shown by default again.")
+                Text("Once a conversation is unarchived, it will be shown by default again.", tableName: "Talk")
             } else {
-                Text("Archived conversations are hidden from the conversation list by default. They will only be shown when you open archived conversations list.")
+                Text("Archived conversations are hidden from the conversation list by default. They will only be shown when you open archived conversations list.", tableName: "Talk")
             }
         }
     }

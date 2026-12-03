@@ -676,14 +676,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             optionItems.append(addAccountOption)
         }
 
-        let openSettingsOption = UIAction(title: TalkLocalizedString("Settings", comment: ""), image: UIImage(systemName: "gear")?.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal), identifier: nil) { _ in
-            NCDatabaseManager.sharedInstance().removeUnreadNotificationForInactiveAccounts()
-            self.setUnreadMessageForInactiveAccountsIndicator()
-            AppStoreReviewController.recordAction(AppStoreReviewController.visitAppSettings)
-            NCUserInterfaceController.sharedInstance().presentSettingsViewController()
-        }
-
-        optionItems.append(openSettingsOption)
+        // M9: the upstream Settings screen (status, privacy, diagnostics, upstream branding) is not offered; the host app owns settings
 
         let optionMenu = UIMenu(title: "", image: nil, identifier: nil, options: .displayInline, children: optionItems)
 

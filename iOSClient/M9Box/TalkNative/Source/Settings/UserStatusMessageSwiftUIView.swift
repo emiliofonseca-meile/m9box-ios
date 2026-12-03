@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -116,33 +117,33 @@ struct UserStatusMessageSwiftUIView: View {
         .onAppear {
             getStatus()
         }
-        .confirmationDialog("Clear status message after", isPresented: $showClearAtAlert, titleVisibility: .visible) {
-            Button("Don't clear") {
+        .confirmationDialog(TalkLocalizedString("Clear status message after", comment: ""), isPresented: $showClearAtAlert, titleVisibility: .visible) {
+            Button(TalkLocalizedString("Don't clear", comment: "")) {
                 selectedClearAtString = "Don't clear"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("Don't clear", comment: ""))
             }
-            Button("30 minutes") {
+            Button(TalkLocalizedString("30 minutes", comment: "")) {
                 selectedClearAtString = "30 minutes"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("30 minutes", comment: ""))
             }
-            Button("1 hour") {
+            Button(TalkLocalizedString("1 hour", comment: "")) {
                 selectedClearAtString = "1 hour"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("1 hour", comment: ""))
             }
-            Button("4 hours") {
+            Button(TalkLocalizedString("4 hours", comment: "")) {
                 selectedClearAtString = "4 hours"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("4 hours", comment: ""))
             }
-            Button("Today") {
+            Button(TalkLocalizedString("Today", comment: "")) {
                 selectedClearAtString = "Today"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("Today", comment: ""))
             }
-            Button("This week") {
+            Button(TalkLocalizedString("This week", comment: "")) {
                 selectedClearAtString = "This week"
                 showClearAtAlert = false
                 setClearAt(clearAt: TalkLocalizedString("This week", comment: ""))

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -25,7 +26,7 @@ struct RoomInfoDestructiveSection: View {
                     self.showLeaveConfirmation = true
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "arrow.right.square")) {
-                        Text("Leave conversation")
+                        Text("Leave conversation", tableName: "Talk")
                     }
                 })
                 .alert(leaveTitle, isPresented: $showLeaveConfirmation, actions: {
@@ -34,12 +35,12 @@ struct RoomInfoDestructiveSection: View {
                             await leaveRoom()
                         }
                     }, label: {
-                        Text("Leave")
+                        Text("Leave", tableName: "Talk")
                     })
 
-                    Button("Cancel", role: .cancel) {}
+                    Button(TalkLocalizedString("Cancel", comment: ""), role: .cancel) {}
                 }, message: {
-                    Text("Once a conversation is left, to rejoin a closed conversation, an invite is needed. An open conversation can be rejoined at any time.")
+                    Text("Once a conversation is left, to rejoin a closed conversation, an invite is needed. An open conversation can be rejoined at any time.", tableName: "Talk")
                 })
             }
 
@@ -49,25 +50,25 @@ struct RoomInfoDestructiveSection: View {
                         showClearConfirmation = true
                     }, label: {
                         ImageSublabelView(image: Image(systemName: "eraser")) {
-                            Text("Delete all messages")
+                            Text("Delete all messages", tableName: "Talk")
                         }
                     })
                     .alert(TalkLocalizedString("Delete all messages", comment: ""), isPresented: $showClearConfirmation, actions: {
                         Button(role: .destructive, action: {
                             clearHistory()
                         }, label: {
-                            Text("Delete all", comment: "Short version for confirmation button. Complete text is 'Delete all messages'.")
+                            Text("Delete all", tableName: "Talk", comment: "Short version for confirmation button. Complete text is 'Delete all messages'.")
                         })
 
-                        Button("Cancel", role: .cancel) {}
+                        Button(TalkLocalizedString("Cancel", comment: ""), role: .cancel) {}
                     }, message: {
-                        Text("Do you really want to delete all messages in this conversation?")
+                        Text("Do you really want to delete all messages in this conversation?", tableName: "Talk")
                     })
                 }
 
                 Button(role: .destructive, action: deleteRoomWithConfirmation) {
                     ImageSublabelView(image: Image(systemName: "trash")) {
-                        Text("Delete conversation")
+                        Text("Delete conversation", tableName: "Talk")
                     }
                 }
             }

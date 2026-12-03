@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -64,7 +65,7 @@ struct RoomInfoSwiftUIView: View {
         .quickLookPreview($quickLookUrl)
         .environment(\.defaultMinListHeaderHeight, 1)
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationBarTitle(Text("Conversation settings"), displayMode: .inline)
+        .navigationBarTitle(Text("Conversation settings", tableName: "Talk"), displayMode: .inline)
         .navigationBarHidden(false)
         .navigationTitle("")
         .onReceive(NotificationCenter.default.publisher(for: .NCRoomsManagerDidUpdateRoom)) { output in

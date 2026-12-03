@@ -1695,7 +1695,7 @@
 "Next week" = "Next week";
 
 /* No comment provided by engineer. */
-"Nextcloud server not found" = "Nextcloud server not found";
+"Nextcloud server not found" = "Server not found";
 
 /* No comment provided by engineer. */
 "No" = "No";
@@ -1951,7 +1951,7 @@
 "Please check that you entered a valid server address." = "Please check that you entered a valid server address.";
 
 /* No comment provided by engineer. */
-"Please check that you entered the correct Nextcloud server address." = "Please check that you entered the correct Nextcloud server address.";
+"Please check that you entered the correct Nextcloud server address." = "Please check that you entered the correct server address.";
 
 /* No comment provided by engineer. */
 "Please check that you entered the correct server address." = "Please check that you entered the correct server address.";
@@ -2270,7 +2270,7 @@
 "Share" = "Share";
 
 /* No comment provided by engineer. */
-"Share a file from your Nextcloud" = "Share a file from your Nextcloud";
+"Share a file from your Nextcloud" = "Share a file from your files";
 
 /* No comment provided by engineer. */
 "Share current location" = "Share current location";
@@ -2426,7 +2426,7 @@
 "Tags" = "Tags";
 
 /* 'Talk to Alice' - start a conversation with a user */
-"Talk to %@" = "Talk to %@";
+"Talk to %@" = "Chat with %@";
 
 /* No comment provided by engineer. */
 "Tap and hold to record a voice message" = "Tap and hold to record a voice message";
@@ -2962,3 +2962,5 @@
 /* No comment provided by engineer. */
 "↓ New messages" = "↓ New messages";
 
+/* M9: key used by the absence replacement picker */
+"Search for a user" = "Search for a user";

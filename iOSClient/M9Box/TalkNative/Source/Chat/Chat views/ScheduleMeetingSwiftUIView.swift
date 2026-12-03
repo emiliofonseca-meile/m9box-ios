@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import SwiftUIIntrospect
 @_spi(Advanced) import SwiftUIIntrospect
@@ -42,21 +43,21 @@ struct ScheduleMeetingSwiftUIView: View {
         NavigationView {
             VStack(alignment: .center) {
                 List {
-                    Section(header: Text("Title")) {
-                        TextField("Title", text: $title)
+                    Section(header: Text("Title", tableName: "Talk")) {
+                        TextField(TalkLocalizedString("Title", comment: ""), text: $title)
                     }
 
-                    Section(header: Text("Description")) {
-                        TextField("Description", text: $description, axis: .vertical)
+                    Section(header: Text("Description", tableName: "Talk")) {
+                        TextField(TalkLocalizedString("Description", comment: ""), text: $description, axis: .vertical)
                     }
 
-                    Section(header: Text("Schedule", comment: "Noun. 'Schedule' of a meeting")) {
-                        DatePicker("From", selection: $start, in: Date()..., displayedComponents: [.date, .hourAndMinute])
-                        DatePicker("To", selection: $end, in: start.addingTimeInterval(60 * 15)..., displayedComponents: [.date, .hourAndMinute])
+                    Section(header: Text("Schedule", tableName: "Talk", comment: "Noun. 'Schedule' of a meeting")) {
+                        DatePicker(TalkLocalizedString("From", comment: ""), selection: $start, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                        DatePicker(TalkLocalizedString("To", comment: ""), selection: $end, in: start.addingTimeInterval(60 * 15)..., displayedComponents: [.date, .hourAndMinute])
                     }
                     .tint(Color(NCAppBranding.themeColor()))
 
-                    Section(header: Text("Calendar")) {
+                    Section(header: Text("Calendar", tableName: "Talk")) {
                         DisclosureGroup(
                             selectedCalendar?.displayName ?? "Select an option",
                             isExpanded: $isCalendarPickerExpanded
@@ -73,7 +74,7 @@ struct ScheduleMeetingSwiftUIView: View {
                     }
 
                     Section(
-                        header: Text("Attendees"),
+                        header: Text("Attendees", tableName: "Talk"),
                         footer: Text(footerString())
                     ) {
                         Toggle(TalkLocalizedString("Invite all users and emails", comment: "Invitation for a meeting"), isOn: $isSwitchEnabled)
@@ -98,24 +99,24 @@ struct ScheduleMeetingSwiftUIView: View {
                         )) {
                             if areAllParticipantsSelected {
                                 Image(systemName: "pencil")
-                                Text("Edit attendees")
+                                Text("Edit attendees", tableName: "Talk")
                             } else {
                                 Image(systemName: "person.badge.plus")
-                                Text("Add attendees")
+                                Text("Add attendees", tableName: "Talk")
                             }
                         }
                     }
                 }
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationBarTitle(Text("Schedule a meeting"), displayMode: .inline)
+            .navigationBarTitle(Text("Schedule a meeting", tableName: "Talk"), displayMode: .inline)
             .navigationBarHidden(false)
             .toolbar(content: {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: {
                         dismiss()
                     }) {
-                        Text("Close")
+                        Text("Close", tableName: "Talk")
                             .foregroundColor(Color(getTintColor()))
                     }
                 }
@@ -125,7 +126,7 @@ struct ScheduleMeetingSwiftUIView: View {
                         ProgressView()
                     } else {
                         Button(action: createMeeting) {
-                            Text("Create")
+                            Text("Create", tableName: "Talk")
                         }
                         .disabled(!canCreateMeeting)
                     }
@@ -289,10 +290,10 @@ struct SelectParticipantsView: View {
                 }
             }
         }
-        .navigationTitle("Meeting attendees")
+        .navigationTitle(TalkLocalizedString("Meeting attendees", comment: ""))
         .overlay {
             if selectedParticipants.isEmpty {
-                Text("No participants found").foregroundStyle(.secondary)
+                Text("No participants found", tableName: "Talk").foregroundStyle(.secondary)
             }
         }
     }

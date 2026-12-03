@@ -2298,7 +2298,8 @@ import Toast
             roomString = regex.stringByReplacingMatches(in: roomString, range: .init(location: 0, length: roomString.count), withTemplate: " ")
         }
 
-        var audioFileName = "Talk recording from \(dateString) (\(roomString))"
+        // M9: no upstream brand in the file name the other participants see
+        var audioFileName = "Mensagem de voz de \(dateString) (\(roomString))"
 
         // Trim the file name if too long
         if audioFileName.count > 146 {

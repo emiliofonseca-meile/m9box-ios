@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -17,18 +18,18 @@ struct UserStatusAbsenceSwiftUIView: View {
     var body: some View {
         VStack(alignment: .center) {
             List {
-                Section(header: Text("Details")) {
+                Section(header: Text("Details", tableName: "Talk")) {
                     DatePicker(selection: $absenceStatus.firstDay, displayedComponents: .date) {
-                        Text("First day", comment: "First day of the absence")
+                        Text("First day", tableName: "Talk", comment: "First day of the absence")
                     }
 
                     DatePicker(selection: $absenceStatus.lastDay, in: absenceStatus.firstDay..., displayedComponents: .date) {
-                        Text("Last day (inclusive)", comment: "Last day of the absence, the user is still absent on this day")
+                        Text("Last day (inclusive)", tableName: "Talk", comment: "Last day of the absence, the user is still absent on this day")
                     }
                 }
 
                 if replacementSupported {
-                    Section(header: Text("Replacement (optional)", comment: "Section header: the person who takes over while the user is out of office")) {
+                    Section(header: Text("Replacement (optional)", tableName: "Talk", comment: "Section header: the person who takes over while the user is out of office")) {
                         NavigationLink(destination: {
                             UserSelectionSwiftUIView(selectedUserId: $absenceStatus.replacementUserId, selectedUserDisplayName: $absenceStatus.replacementUserDisplayName)
                         }, label: {
@@ -40,7 +41,7 @@ struct UserStatusAbsenceSwiftUIView: View {
 
                                     Text(absenceStatus.replacementName)
                                 } else {
-                                    Text("Select a replacement", comment: "Opens a user picker to choose the person who takes over during the absence")
+                                    Text("Select a replacement", tableName: "Talk", comment: "Opens a user picker to choose the person who takes over during the absence")
                                         .foregroundStyle(.primary)
                                 }
                             }
@@ -51,19 +52,19 @@ struct UserStatusAbsenceSwiftUIView: View {
                                 absenceStatus.replacementUserId = nil
                                 absenceStatus.replacementUserDisplayName = nil
                             } label: {
-                                Text("Reset replacement", comment: "Button to clear the chosen replacement person again")
+                                Text("Reset replacement", tableName: "Talk", comment: "Button to clear the chosen replacement person again")
                             }
                             .foregroundStyle(.primary)
                         }
                     }
                 }
 
-                Section(header: Text("Short absence status")) {
-                    TextField("Status", text: $absenceStatus.status)
+                Section(header: Text("Short absence status", tableName: "Talk")) {
+                    TextField(TalkLocalizedString("Status", comment: ""), text: $absenceStatus.status)
                 }
 
-                Section(header: Text("Long absence message")) {
-                    TextField("Message", text: $absenceStatus.message, axis: .vertical)
+                Section(header: Text("Long absence message", tableName: "Talk")) {
+                    TextField(TalkLocalizedString("Message", comment: ""), text: $absenceStatus.message, axis: .vertical)
                 }
             }
             .tint(Color(NCAppBranding.themeColor()))
@@ -80,7 +81,7 @@ struct UserStatusAbsenceSwiftUIView: View {
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationBarTitle(Text("Absence"), displayMode: .inline)
+        .navigationBarTitle(Text("Absence", tableName: "Talk"), displayMode: .inline)
         .navigationBarHidden(false)
     }
 

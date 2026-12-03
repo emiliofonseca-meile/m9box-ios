@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -19,7 +20,7 @@ struct RoomInfoGuestPassword: View {
             }
         }, label: {
             ImageSublabelView(image: Image(systemName: "lock")) {
-                Text("Password protection")
+                Text("Password protection", tableName: "Talk")
             }
         })
         .onAppear {

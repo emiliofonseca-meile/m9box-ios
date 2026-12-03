@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -14,12 +15,12 @@ struct RoomInfoNotificationSection: View {
             return Body.none
         }
 
-        return Section(header: Text("Notifications")) {
+        return Section(header: Text("Notifications", tableName: "Talk")) {
             if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.notificationLevels) {
                 // TODO: Rework the layout into ActionPicker
                 ImageSublabelView(image: Image(systemName: "bell")) {
                     HStack {
-                        Text("Chat messages")
+                        Text("Chat messages", tableName: "Talk")
                         Spacer()
                         ActionPicker(selection: $room.notificationLevel, action: { newValue in
                             await setNotificationLevel(toLevel: newValue)
@@ -37,7 +38,7 @@ struct RoomInfoNotificationSection: View {
                     await setCallNotifications(toEnabled: newValue)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "phone")) {
-                        Text("Calls")
+                        Text("Calls", tableName: "Talk")
                     }
                 })
             }
@@ -47,9 +48,9 @@ struct RoomInfoNotificationSection: View {
                     await setImportantConversation(toEnabled: newValue)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "exclamationmark.bubble")) {
-                        Text("Important conversation")
+                        Text("Important conversation", tableName: "Talk")
                     } sublabel: {
-                        Text("'Do not disturb' user status is ignored for important conversations")
+                        Text("'Do not disturb' user status is ignored for important conversations", tableName: "Talk")
                     }
                 })
             }
@@ -59,9 +60,9 @@ struct RoomInfoNotificationSection: View {
                     await setSensitiveConversation(toEnabled: newValue)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "lock.shield")) {
-                        Text("Sensitive conversation")
+                        Text("Sensitive conversation", tableName: "Talk")
                     } sublabel: {
-                        Text("Message preview will be disabled in conversation list and notifications")
+                        Text("Message preview will be disabled in conversation list and notifications", tableName: "Talk")
                     }
                 })
                 // Classified conversations are always sensitive; the backend enforces this, so the toggle is locked on.

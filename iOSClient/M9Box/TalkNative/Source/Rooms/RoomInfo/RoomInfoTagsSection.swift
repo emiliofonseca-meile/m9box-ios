@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 
 struct RoomInfoTagsSection: View {
@@ -22,7 +23,7 @@ struct RoomInfoTagsSection: View {
             }, label: {
                 ImageSublabelView(image: Image(systemName: "tag")) {
                     HStack {
-                        Text("Tags")
+                        Text("Tags", tableName: "Talk")
                         Spacer()
                         Text(assignedTagNames())
                             .foregroundColor(.secondary)

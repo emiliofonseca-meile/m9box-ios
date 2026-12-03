@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -24,12 +25,12 @@ struct RoomInfoFileSection: View {
             return Body.none
         }
 
-        return Section(header: Text("Linked file")) {
+        return Section(header: Text("Linked file", tableName: "Talk")) {
             Button(action: previewFile) {
                 HStack {
                     ImageSublabelView(image: Image(systemName: "eye").renderingMode(.template)) {
                         HStack {
-                            Text("Preview")
+                            Text("Preview", tableName: "Talk")
 
                             if isDownloadingPreview {
                                 Spacer()

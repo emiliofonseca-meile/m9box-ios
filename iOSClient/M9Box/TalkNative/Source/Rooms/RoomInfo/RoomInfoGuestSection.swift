@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -16,7 +17,7 @@ struct RoomInfoGuestSection: View {
         // Guests / public access are not available in classified conversations.
         guard room.canModerate, !room.isClassified else { return Body.none }
 
-        return Section(header: Text("Guests access")) {
+        return Section(header: Text("Guests access", tableName: "Talk")) {
             let isPublic = Binding<Bool>(get: {
                 self.room.type == .public
             }, set: {
@@ -27,7 +28,7 @@ struct RoomInfoGuestSection: View {
                 setPublicPrivateState(to: makePublic)
             }, label: {
                 ImageSublabelView(image: Image("link").renderingMode(.template)) {
-                    Text("Allow guests to join this conversation via link")
+                    Text("Allow guests to join this conversation via link", tableName: "Talk")
                 }
             })
 
@@ -37,7 +38,7 @@ struct RoomInfoGuestSection: View {
                 if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.sipSupport) {
                     Button(action: resendInvitations) {
                         ImageSublabelView(image: Image(systemName: "envelope")) {
-                            Text("Resend invitations")
+                            Text("Resend invitations", tableName: "Talk")
                         }
                     }
                     .foregroundStyle(.primary)

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 
 struct RoomTagsAssignmentView: View {
@@ -52,7 +53,7 @@ struct RoomTagsAssignmentView: View {
                 }, label: {
                     HStack {
                         Image(systemName: "gearshape")
-                        Text("Manage tags")
+                        Text("Manage tags", tableName: "Talk")
                     }
                     .foregroundColor(.primary)
                 })
@@ -66,7 +67,7 @@ struct RoomTagsAssignmentView: View {
                     // Environment dismiss is not wired up to the UIKit modal presentation
                     hostingWrapper.dismissViewController(animated: true)
                 }, label: {
-                    Text("Close")
+                    Text("Close", tableName: "Talk")
                         .foregroundColor(Color(getTintColor()))
                 })
             }

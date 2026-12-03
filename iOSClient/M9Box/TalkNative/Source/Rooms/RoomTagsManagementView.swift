@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 
 extension NCAPIController.ConversationTagError {
@@ -84,7 +85,7 @@ struct RoomTagsManagementView: View {
                 }
             } footer: {
                 if !tags.isEmpty {
-                    Text("Swipe a tag to rename or delete it. Use edit to reorder the tags.")
+                    Text("Swipe a tag to rename or delete it. Use edit to reorder the tags.", tableName: "Talk")
                 }
             }
         }
@@ -96,7 +97,7 @@ struct RoomTagsManagementView: View {
                     // Environment dismiss is not wired up to the UIKit modal presentation
                     hostingWrapper.dismissViewController(animated: true)
                 }, label: {
-                    Text("Close")
+                    Text("Close", tableName: "Talk")
                         .foregroundColor(Color(getTintColor()))
                 })
             }
@@ -120,7 +121,7 @@ struct RoomTagsManagementView: View {
                 deleteTag()
             }
         } message: {
-            Text("This tag will be removed from all conversations it is assigned to.")
+            Text("This tag will be removed from all conversations it is assigned to.", tableName: "Talk")
         }
         .alert(errorMessage ?? TalkLocalizedString("An error occurred, please try again", comment: ""), isPresented: $showErrorAlert) {
             Button(TalkLocalizedString("OK", comment: ""), role: .cancel) {}

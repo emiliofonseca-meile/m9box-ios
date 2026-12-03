@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -16,7 +17,7 @@ struct RoomInfoWebinarSection: View {
     var body: (some View)? {
         guard room.canModerate else { return Body.none }
 
-        return Section(header: Text("Meeting settings")) {
+        return Section(header: Text("Meeting settings", tableName: "Talk")) {
             let isLobbyEnabled = Binding<Bool>(get: {
                 self.room.lobbyState == .moderatorsOnly
             }, set: {
@@ -27,14 +28,14 @@ struct RoomInfoWebinarSection: View {
                 await setLobbyState(withNewState: newValue ? .moderatorsOnly : .allParticipants, withTimer: 0)
             }, label: {
                 ImageSublabelView(image: Image("lobby").renderingMode(.template)) {
-                    Text("Lobby")
+                    Text("Lobby", tableName: "Talk")
                 }
             })
 
             if isLobbyEnabled.wrappedValue {
                 ImageSublabelView(image: Image(systemName: "calendar.badge.clock")) {
                     HStack {
-                        Text("Start time")
+                        Text("Start time", tableName: "Talk")
                         DatePickerTextFieldWrapper(placeholder: self.room.lobbyTimer == 0 ? manualStartTimeText : NCUtils.readableDateTime(fromDate: Date(timeIntervalSince1970: TimeInterval(self.room.lobbyTimer))),
                                                    minimumDate: minimumDate,
                                                    startingDate: startingDate,
@@ -63,7 +64,7 @@ struct RoomInfoWebinarSection: View {
                     await setSipState(withNewState: newValue ? .enabled : .disabled)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "phone")) {
-                        Text("SIP dial-in")
+                        Text("SIP dial-in", tableName: "Talk")
                     }
                 })
 
@@ -78,7 +79,7 @@ struct RoomInfoWebinarSection: View {
                         await setSipState(withNewState: newValue ? .enabledWithoutPIN : .enabled)
                     }, label: {
                         ImageSublabelView(image: Image(uiImage: UIImage())) {
-                            Text("Allow to dial-in without a pin")
+                            Text("Allow to dial-in without a pin", tableName: "Talk")
                         }
                     })
                 }

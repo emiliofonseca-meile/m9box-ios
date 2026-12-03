@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 import DebouncedOnChange
@@ -22,7 +23,7 @@ struct UserSelectionSwiftUIView: View {
     @FocusState private var textFieldIsFocused: Bool
 
     var searchInput: some View {
-        TextField("Search for a user", text: $searchQuery)
+        TextField(TalkLocalizedString("Search for a user", comment: ""), text: $searchQuery)
             .autocorrectionDisabled()
             .focused($textFieldIsFocused)
             .onChange(of: searchQuery, debounceTime: 0.5) { _ in
@@ -60,7 +61,7 @@ struct UserSelectionSwiftUIView: View {
                     if isSearching {
                         ProgressView()
                     } else {
-                        Text("No user found")
+                        Text("No user found", tableName: "Talk")
                     }
                 }
             }
@@ -73,7 +74,7 @@ struct UserSelectionSwiftUIView: View {
             userList.scrollContentBackground(.hidden)
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationBarTitle(Text("Absence"), displayMode: .inline)
+        .navigationBarTitle(Text("Absence", tableName: "Talk"), displayMode: .inline)
         .navigationBarHidden(false)
         .onAppear {
             self.textFieldIsFocused = true

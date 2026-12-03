@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import UIKit
 import SwiftUI
 import SwiftUIIntrospect
@@ -28,7 +29,7 @@ struct UserStatusSwiftUIView: View {
             VStack {
                 Form {
 
-                    Section(header: Text("Online status")) {
+                    Section(header: Text("Online status", tableName: "Talk")) {
                         NavigationLink(destination: {
                             UserStatusOptionsSwiftUI(changed: $changed, userStatus: $userStatus)
                         }, label: {
@@ -39,7 +40,7 @@ struct UserStatusSwiftUIView: View {
                         })
                     }
 
-                    Section(header: Text("Status message")) {
+                    Section(header: Text("Status message", tableName: "Talk")) {
                         NavigationLink(destination: {
                             UserStatusMessageSwiftUIView(changed: $changed)
                         }, label: {
@@ -48,7 +49,7 @@ struct UserStatusSwiftUIView: View {
                     }
 
                     if absenceSupported {
-                        Section(header: Text("Absence")) {
+                        Section(header: Text("Absence", tableName: "Talk")) {
                             if let absenceStatus {
                                 NavigationLink(destination: {
                                     UserStatusAbsenceSwiftUIView(changed: $changed, absenceStatus: absenceStatus)
@@ -69,7 +70,7 @@ struct UserStatusSwiftUIView: View {
                     Button(action: {
                                 dismiss()
                             }) {
-                                Text("Close")
+                                Text("Close", tableName: "Talk")
                                     .foregroundColor(Color(getTintColor()))
                             }
                 }

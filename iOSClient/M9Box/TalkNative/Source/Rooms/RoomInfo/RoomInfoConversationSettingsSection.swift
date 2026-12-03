@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+// M9: SwiftUI literals read the Talk table (Text tableName:, TalkLocalizedString); the default table has no Conversas strings.
 import SwiftUI
 import NextcloudKit
 
@@ -14,13 +15,13 @@ struct RoomInfoConversationSettingsSection: View {
     @State var bots: [Bot]?
 
     var body: (some View)? {
-        Section(header: Text("Conversation settings")) {
+        Section(header: Text("Conversation settings", tableName: "Talk")) {
             if room.supportsMessageExpirationModeration {
                 ActionPicker(selection: $room.messageExpiration, action: { newValue in
                     await setMessageExpiration(to: newValue)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "timer")) {
-                        Text("Message expiration")
+                        Text("Message expiration", tableName: "Talk")
                     }
                 }, content: {
                     Text(verbatim: NCRoom.stringFor(messageExpiration: .expirationOff)).tag(NCMessageExpiration.expirationOff)
@@ -33,7 +34,7 @@ struct RoomInfoConversationSettingsSection: View {
                     // Fallback in case a value was set, that is not a default value
                     if NCRoom.stringFor(messageExpiration: room.messageExpiration).isEmpty {
                         Button(action: {}, label: {
-                            Text("Custom", comment: "Custom message expiration")
+                            Text("Custom", tableName: "Talk", comment: "Custom message expiration")
                             Text(verbatim: "\(room.messageExpiration.rawValue)s")
                         }).tag(room.messageExpiration)
                     }
@@ -47,7 +48,7 @@ struct RoomInfoConversationSettingsSection: View {
                     // Add disclosure chevron on button
                     NavigationLink(destination: EmptyView(), label: {
                         ImageSublabelView(image: Image(systemName: "person.badge.minus")) {
-                            Text("Banned users and guests")
+                            Text("Banned users and guests", tableName: "Talk")
                         }
                     })
                 }).foregroundStyle(.primary)
@@ -62,12 +63,12 @@ struct RoomInfoConversationSettingsSection: View {
                         NavigationLink(destination: UserStatusSwiftUIView(userStatus: NCUserStatus()), label: {
                             ImageSublabelView(image: Image("custom.laptopcomputer.badge.person.crop")) {
                                 HStack {
-                                    Text("Bots")
+                                    Text("Bots", tableName: "Talk")
                                     Spacer()
                                     let activeBots = bots.count(where: { $0.state != .disabled })
 
                                     if activeBots == 0 {
-                                        Text("No active bots").foregroundStyle(.secondary)
+                                        Text("No active bots", tableName: "Talk").foregroundStyle(.secondary)
                                     } else {
                                         let sublabelText = String.localizedStringWithFormat(TalkLocalizedString("%ld active bots", comment: "'5 active bots' in this conversation"), activeBots)
                                         Text(sublabelText).foregroundStyle(.secondary)
@@ -78,7 +79,7 @@ struct RoomInfoConversationSettingsSection: View {
                     } else {
                         ImageSublabelView(image: Image("custom.laptopcomputer.badge.person.crop")) {
                             HStack {
-                                Text("Bots")
+                                Text("Bots", tableName: "Talk")
                                 Spacer()
                                 ProgressView()
                             }
@@ -104,7 +105,7 @@ struct RoomInfoConversationSettingsSection: View {
                         await setListableScope(to: newValue ? .regularUsersOnly : .participantsOnly)
                     }, label: {
                         ImageSublabelView(image: Image(systemName: "list.bullet")) {
-                            Text("Open conversation to registered users")
+                            Text("Open conversation to registered users", tableName: "Talk")
                         }
                     })
 
@@ -119,7 +120,7 @@ struct RoomInfoConversationSettingsSection: View {
                             await setListableScope(to: newValue ? .everyone : .regularUsersOnly)
                         }, label: {
                             ImageSublabelView(image: Image(uiImage: UIImage())) {
-                                Text("Also open to guest app users")
+                                Text("Also open to guest app users", tableName: "Talk")
                             }
                         })
                     }
@@ -136,7 +137,7 @@ struct RoomInfoConversationSettingsSection: View {
                         setMentionPermissions(to: newValue ? .everyone : .moderatorsOnly)
                     }, label: {
                         ImageSublabelView(image: Image(systemName: "at.circle")) {
-                            Text("Allow participants to mention @all", comment: "'@all' should not be translated")
+                            Text("Allow participants to mention @all", tableName: "Talk", comment: "'@all' should not be translated")
                         }
                     })
                 }
@@ -152,7 +153,7 @@ struct RoomInfoConversationSettingsSection: View {
                         await setReadOnlyState(to: newValue ? .readOnly : .readWrite)
                     }, label: {
                         ImageSublabelView(image: Image(systemName: "lock.square")) {
-                            Text("Lock conversation")
+                            Text("Lock conversation", tableName: "Talk")
                         }
                     })
                 }
@@ -163,7 +164,7 @@ struct RoomInfoConversationSettingsSection: View {
                     NCUserInterfaceController.sharedInstance().presentShareLinkDialog(for: room, inViewContoller: nil, for: nil)
                 }, label: {
                     ImageSublabelView(image: Image(systemName: "square.and.arrow.up")) {
-                        Text("Share link")
+                        Text("Share link", tableName: "Talk")
                     }
                 }).foregroundStyle(.primary)
             }

@@ -50,10 +50,11 @@ NSString * const appAlternateVersion = @"";
 
 #pragma mark - Theming
 
-NSString * const brandColorHex = @"#0082C9";
+// M9: the app color (#116DF0), not the upstream blue, and never the server theme color
+NSString * const brandColorHex = @"#116DF0";
 NSString * const brandTextColorHex = @"#FFFFFF";
 BOOL const customNavigationLogo = NO;
-BOOL const useServerThemimg = YES;
+BOOL const useServerThemimg = NO;
 
 + (UIColor *)brandColor
 {
@@ -99,24 +100,7 @@ BOOL const useServerThemimg = YES;
 
 + (UIColor *)elementColor
 {
-    // Do not check if using server theming or not for now
-    // We could check it once we calculate color element locally
-    TalkAccount *activeAccount = [[NCDatabaseManager sharedInstance] activeAccount];
-    ServerCapabilities *serverCapabilities = [[NCDatabaseManager sharedInstance] serverCapabilitiesForAccountId:activeAccount.accountId];
-    if (serverCapabilities) {
-        UIColor *elementColorBright = [NCUtils colorFromHexString:serverCapabilities.colorElementBright];
-        UIColor *elementColorDark = [NCUtils colorFromHexString:serverCapabilities.colorElementDark];
-
-        if (elementColorBright && elementColorDark) {
-            return [self getDynamicColor:elementColorBright withDarkMode:elementColorDark];
-        }
-
-        UIColor *color = [NCUtils colorFromHexString:serverCapabilities.colorElement];
-        if (color) {
-            return color;
-        }
-    }
-    
+    // M9: ignore the server element colors, the app color is used everywhere
     UIColor *elementColor = [NCUtils colorFromHexString:brandColorHex];
     return elementColor;
 }
