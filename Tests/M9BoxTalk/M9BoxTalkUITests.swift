@@ -19,6 +19,7 @@ final class M9BoxTalkUITests: XCTestCase {
                 return false
             }
         }
+        app.launchArguments += ["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
         app.launch()
     }
 
@@ -98,5 +99,142 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(openConversas(), "Conversas row appears after the plan probe")
         sleep(8)
         shot("ios-upg-3-new-conversas")
+    }
+
+    var inputBar: XCUIElement { app.otherElements["SLKTextInputbar"] }
+    var textInput: XCUIElement { inputBar.textViews.firstMatch }
+    let roomName = "Teste Conversas nativo"
+
+    func createDisposableRoom() {
+        XCTAssertTrue(openConversas(), "Conversas row")
+        sleep(8)
+        app.buttons["Criar ou entrar em uma conversa"].tap()
+        app.staticTexts["Criar uma nova conversa"].tap()
+        let nav = app.navigationBars["Nova conversa"].firstMatch
+        XCTAssertTrue(nav.waitForExistence(timeout: 10))
+        sleep(1)
+        app.typeText(roomName)
+        shot("ios-chat-w01-create-form")
+        let create = app.navigationBars["Nova conversa"].buttons["Criar"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        create.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 40), "chat input after creating the room")
+        sleep(3)
+        shot("ios-chat-w02-room-created")
+    }
+
+    func send(_ text: String) {
+        textInput.tap()
+        app.typeText(text)
+        let b = inputBar.buttons.matching(NSPredicate(format: "label IN %@", ["Enviar mensagem", "Send message"])).firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 5), "send button")
+        b.tap()
+        sleep(3)
+    }
+
+    func btn(_ labels: [String], in root: XCUIElement? = nil) -> XCUIElement {
+        (root ?? app).buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+    }
+
+    func menu(of cell: XCUIElement, tap labels: [String]) {
+        cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).press(forDuration: 2.0)
+        let b = btn(labels)
+        XCTAssertTrue(b.waitForExistence(timeout: 10), "context menu item \(labels)")
+        b.tap()
+        sleep(2)
+    }
+
+    func sentCell(containing text: String) -> XCUIElement {
+        app.cells.matching(identifier: "CellMessageSent").containing(NSPredicate(format: "label CONTAINS %@ OR identifier == 'x'", text)).firstMatch
+    }
+
+    // Deletes the open disposable room from its info screen (only after proving it holds our marker message)
+    func deleteOpenRoom() {
+        XCTAssertTrue(app.textViews.matching(NSPredicate(format: "label CONTAINS 'M9-IOS-CHAT'")).firstMatch.exists, "open room is ours (marker message present)")
+        app.navigationBars.firstMatch.staticTexts[roomName].firstMatch.tap()
+        sleep(2)
+        shot("ios-chat-w90-room-info")
+        let del = app.buttons["Excluir conversa"]
+        for _ in 0..<10 where !del.isHittable { app.swipeUp() }
+        app.swipeUp()
+        del.tap()
+        sleep(1)
+        shot("ios-chat-w91-delete-confirm")
+        app.alerts.buttons["Excluir"].firstMatch.tap()
+        sleep(5)
+    }
+
+    func testChatWrites() throws {
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        createDisposableRoom()
+        send("M9-IOS-CHAT texto de teste")
+        shot("ios-chat-w03-text-sent")
+        let first = app.cells["CellMessageSent"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 20), "sent message cell")
+
+        // reaction
+        first.press(forDuration: 2.0)
+        let thumb = app.buttons["👍"].firstMatch
+        XCTAssertTrue(thumb.waitForExistence(timeout: 10)); thumb.tap(); sleep(3)
+        shot("ios-chat-w05-reaction")
+        XCTAssertTrue(app.staticTexts["👍 1"].waitForExistence(timeout: 15), "reaction visible")
+
+        // reply
+        menu(of: first, tap: ["Responder", "Reply"])
+        shot("ios-chat-w06-reply-composing")
+        send("M9-IOS-CHAT resposta")
+        shot("ios-chat-w07-reply-sent")
+
+        // mention
+        textInput.tap()
+        app.typeText("@Te")
+        let ac = app.tables.cells["AutoCompletionCellIdentifier"].firstMatch
+        XCTAssertTrue(ac.waitForExistence(timeout: 15), "mention suggestions")
+        shot("ios-chat-w08-mention-suggestions")
+        ac.tap(); sleep(1)
+        shot("ios-chat-w09-mention-inserted")
+        let sendB = btn(["Enviar mensagem", "Send message"], in: inputBar)
+        sendB.tap(); sleep(4)
+        shot("ios-chat-w10-mention-sent")
+
+        // edit own message (the last one)
+        let cells = app.cells.matching(identifier: "CellMessageSent")
+        let last = cells.element(boundBy: cells.count - 1)
+        menu(of: last, tap: ["Editar", "Edit"])
+        shot("ios-chat-w11-edit-composing")
+        app.typeText(" editado")
+        let save = btn(["Salvar alterações", "Save changes"], in: inputBar)
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "save edit button")
+        save.tap(); sleep(4)
+        shot("ios-chat-w12-edited")
+
+        // delete own message (the reply)
+        let c2 = app.cells.matching(identifier: "CellMessageSent")
+        let target = c2.element(boundBy: c2.count - 1)
+        menu(of: target, tap: ["Excluir", "Delete"])
+        shot("ios-chat-w13-delete-prompt")
+    }
+
+    // Removes the disposable rooms this suite created (identified by the marker in their last message, never by name alone)
+    func testCleanupDisposableRooms() throws {
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        XCTAssertTrue(openConversas(), "Conversas row")
+        sleep(8)
+        var n = 0
+        while n < 6 {
+            let c = app.cells.containing(NSPredicate(format: "label CONTAINS 'M9-IOS-CHAT'")).firstMatch
+            if !c.waitForExistence(timeout: 5) { break }
+            c.tap()
+            XCTAssertTrue(textInput.waitForExistence(timeout: 30))
+            sleep(3)
+            deleteOpenRoom()
+            shot("ios-chat-cleanup-\(n)")
+            n += 1
+            if !app.buttons["Criar ou entrar em uma conversa"].waitForExistence(timeout: 8) { _ = openConversas() }
+            sleep(4)
+        }
+        shot("ios-chat-cleanup-final")
     }
 }
