@@ -44,6 +44,7 @@ enum M9TalkAccountBridge {
     static func removeTalkData(forUser user: String, inServer urlBase: String) {
         let server = urlBase.hasSuffix("/") ? String(urlBase.dropLast()) : urlBase
         removeTalkData(forAccountId: NCDatabaseManager.sharedInstance().accountId(forUser: user, inServer: server))
+        NCLog.removeAllLogfiles() // the log lines carry login, server and message data
     }
 
     static func removeTalkData(forAccountId accountId: String) {

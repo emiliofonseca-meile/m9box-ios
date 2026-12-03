@@ -203,6 +203,9 @@ public extension Notification.Name {
             try? FileManager.default.removeItem(at: dbCopyURL)
             try? FileManager.default.copyItem(at: databaseURL, to: dbCopyURL)
         }
+#else
+        // M9: release builds never keep logs (older versions wrote them in Documents, visible in the Files app)
+        DispatchQueue.global(qos: .utility).async { NCLog.removeAllLogfiles() }
 #endif
     }
 

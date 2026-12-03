@@ -22,11 +22,13 @@
     }()
 
     private static var logfilePath: URL? = {
-        guard let documentDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        // M9: Library/Caches, not Documents: Documents is listed in the Files app (UIFileSharingEnabled) and the
+        // log lines carry the login, server and message data.
+        guard let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
         else { return nil }
 
         let fileManager = FileManager.default
-        let logDir = documentDir.appendingPathComponent("logs")
+        let logDir = cachesDir.appendingPathComponent("logs")
         let logPath = logDir.path
 
         // Allow writing to files while the app is in the background
@@ -38,6 +40,8 @@
     }()
 
     public static func log(_ message: String) {
+        // M9: release builds keep no log at all (neither the file nor the unified log line)
+        #if DEBUG
         guard let logfilePath else { return }
 
         // Determine the queue here, as otherwise it will be always the backgroundQueue
@@ -67,6 +71,24 @@
             } catch {
                 NSLog("Exception in NCLog.log: %@", error.localizedDescription)
                 NSLog("Message: %@", message)
+            }
+        }
+        #endif
+    }
+
+    /// M9: removes every log file, the current ones and the ones older versions wrote in Documents. Called when an
+    /// account is removed and at launch of release builds.
+    public static func removeAllLogfiles() {
+        let fileManager = FileManager.default
+        var dirs: [URL] = []
+        if let logfilePath { dirs.append(logfilePath) }
+        if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
+            dirs.append(documents.appendingPathComponent("logs"))
+        }
+        for dir in dirs {
+            for file in (try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+            where file.lastPathComponent.hasPrefix("debug-") && file.lastPathComponent.hasSuffix(".log") {
+                try? fileManager.removeItem(at: file)
             }
         }
     }

@@ -2070,8 +2070,8 @@ import Toast
             vcString = vcString?.replacingOccurrences(of: "END:VCARD", with: vcardImageString + "END:VCARD")
         }
 
-        let paths = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true)
-        let folderPath = paths[0]
+        // M9: temporary directory, Documents is listed in the Files app
+        let folderPath = NSTemporaryDirectory()
         let filePath = (folderPath as NSString).appendingPathComponent(UUID().uuidString + ".vcf")
 
         do {
@@ -2216,8 +2216,9 @@ import Toast
     }
 
     func setupAudioRecorder() {
-        guard let userDocumentDirectory = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).last,
-              let outputFileURL = NSURL.fileURL(withPathComponents: [userDocumentDirectory, "voice-message-recording.m4a"])
+        // M9: temporary directory, Documents is listed in the Files app
+        let userDocumentDirectory = NSTemporaryDirectory()
+        guard let outputFileURL = NSURL.fileURL(withPathComponents: [userDocumentDirectory, "voice-message-recording.m4a"])
         else { return }
 
         let session = AVAudioSession.sharedInstance()
