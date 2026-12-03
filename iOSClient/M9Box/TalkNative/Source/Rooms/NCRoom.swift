@@ -56,13 +56,13 @@ extension NCRoom {
 
         switch level {
         case .always:
-            levelString = NSLocalizedString("All messages", comment: "")
+            levelString = TalkLocalizedString("All messages", comment: "")
         case .mention:
-            levelString = NSLocalizedString("@-mentions only", comment: "")
+            levelString = TalkLocalizedString("@-mentions only", comment: "")
         case .never:
-            levelString = NSLocalizedString("Off", comment: "'Off' as the value of a setting, e.g. the notification level or message expiration")
+            levelString = TalkLocalizedString("Off", comment: "'Off' as the value of a setting, e.g. the notification level or message expiration")
         default:
-            levelString = NSLocalizedString("Default", comment: "'Default' as a notification level, following the conversation setting")
+            levelString = TalkLocalizedString("Default", comment: "'Default' as a notification level, following the conversation setting")
         }
 
         return levelString
@@ -73,17 +73,17 @@ extension NCRoom {
 
         switch expiration {
         case .expiration4Weeks:
-            levelString = NSLocalizedString("4 weeks", comment: "")
+            levelString = TalkLocalizedString("4 weeks", comment: "")
         case .expiration1Week:
-            levelString = NSLocalizedString("1 week", comment: "")
+            levelString = TalkLocalizedString("1 week", comment: "")
         case .expiration1Day:
-            levelString = NSLocalizedString("1 day", comment: "")
+            levelString = TalkLocalizedString("1 day", comment: "")
         case .expiration8Hours:
-            levelString = NSLocalizedString("8 hours", comment: "")
+            levelString = TalkLocalizedString("8 hours", comment: "")
         case .expiration1Hour:
-            levelString = NSLocalizedString("1 hour", comment: "")
+            levelString = TalkLocalizedString("1 hour", comment: "")
         case .expirationOff:
-            levelString = NSLocalizedString("Off", comment: "")
+            levelString = TalkLocalizedString("Off", comment: "")
         default:
             break
         }
@@ -316,10 +316,10 @@ extension NCRoom {
     }
 
     public var deletionMessage: String {
-        var message = NSLocalizedString("Do you really want to delete this conversation for everyone?", comment: "")
+        var message = TalkLocalizedString("Do you really want to delete this conversation for everyone?", comment: "")
 
         if self.type == .oneToOne {
-            message = String(format: NSLocalizedString("If you delete the conversation, it will also be deleted for %@", comment: ""), self.displayName)
+            message = String(format: TalkLocalizedString("If you delete the conversation, it will also be deleted for %@", comment: ""), self.displayName)
         }
 
         return message
@@ -500,7 +500,7 @@ extension NCRoom {
         }
 
         return String.localizedStringWithFormat(
-            NSLocalizedString("This conversation will be automatically deleted for everyone in %ld days of no activity.", comment: ""),
+            TalkLocalizedString("This conversation will be automatically deleted for everyone in %ld days of no activity.", comment: ""),
             retentionEvent)
     }
 
@@ -521,7 +521,7 @@ extension NCRoom {
         let duration = formatter.string(from: TimeInterval(retentionClassified)) ?? ""
 
         return String.localizedStringWithFormat(
-            NSLocalizedString("This classified conversation will be automatically deleted for everyone %@ after a call.", comment: "e.g. '... deleted for everyone 1 hour after a call.'"),
+            TalkLocalizedString("This classified conversation will be automatically deleted for everyone %@ after a call.", comment: "e.g. '... deleted for everyone 1 hour after a call.'"),
             duration)
     }
 

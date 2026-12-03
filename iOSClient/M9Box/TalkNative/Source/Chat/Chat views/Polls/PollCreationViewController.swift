@@ -124,30 +124,30 @@ import UIKit
 
     func setNavigationBarTitle() {
         if let editingDraftId = self.editingDraftId {
-            self.navigationItem.title = NSLocalizedString("Editing poll draft", comment: "")
+            self.navigationItem.title = TalkLocalizedString("Editing poll draft", comment: "")
         } else {
-            self.navigationItem.title = NSLocalizedString("New poll", comment: "")
+            self.navigationItem.title = TalkLocalizedString("New poll", comment: "")
         }
     }
 
     func showCreationError() {
-        let alert = UIAlertController(title: NSLocalizedString("Creating poll failed", comment: ""),
-                                      message: NSLocalizedString("An error occurred while creating the poll", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Creating poll failed", comment: ""),
+                                      message: TalkLocalizedString("An error occurred while creating the poll", comment: ""),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
         self.present(alert, animated: true)
     }
 
     func showEditionError() {
-        let alert = UIAlertController(title: NSLocalizedString("Editing poll failed", comment: ""),
-                                      message: NSLocalizedString("An error occurred while editing the poll", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Editing poll failed", comment: ""),
+                                      message: TalkLocalizedString("An error occurred while editing the poll", comment: ""),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
         self.present(alert, animated: true)
     }
 
     func showDraftCreationSuccess() {
-        NotificationPresenter.shared().present(text: NSLocalizedString("Poll draft has been saved", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Poll draft has been saved", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
     }
 
     func showPollCreationUI() {
@@ -165,7 +165,7 @@ import UIKit
     func setMoreOptionsButton() {
         if draftsAvailable, editingDraftId == nil {
             let menuAction = UIAction(
-                title: NSLocalizedString("Browse poll drafts", comment: ""),
+                title: TalkLocalizedString("Browse poll drafts", comment: ""),
                 image: UIImage(systemName: "doc")) { _ in
                 self.presentPollDraftsView()
             }
@@ -196,10 +196,10 @@ import UIKit
 
     func configureFooterButtons() {
         if editingDraftId != nil {
-            footerView.primaryButton.setTitle(NSLocalizedString("Save", comment: ""), for: .normal)
+            footerView.primaryButton.setTitle(TalkLocalizedString("Save", comment: ""), for: .normal)
             footerView.primaryButton.setButtonAction(target: self, selector: #selector(saveEditedPollDraftButtonPressed))
         } else {
-            footerView.primaryButton.setTitle(NSLocalizedString("Create poll", comment: ""), for: .normal)
+            footerView.primaryButton.setTitle(TalkLocalizedString("Create poll", comment: ""), for: .normal)
             footerView.primaryButton.setButtonAction(target: self, selector: #selector(createPollButtonPressed))
         }
 
@@ -207,7 +207,7 @@ import UIKit
         footerView.secondaryButtonContainerView.isHidden = true
 
         if draftsAvailable, editingDraftId == nil {
-            footerView.secondaryButton.setTitle(NSLocalizedString("Save as draft", comment: ""), for: .normal)
+            footerView.secondaryButton.setTitle(TalkLocalizedString("Save as draft", comment: ""), for: .normal)
             footerView.secondaryButton.setButtonStyle(style: .tertiary)
             footerView.secondaryButton.setButtonAction(target: self, selector: #selector(createPollDraftButtonPressed))
 
@@ -340,11 +340,11 @@ import UIKit
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if section == PollCreationSection.kPollCreationSectionQuestion.rawValue {
-            return NSLocalizedString("Question", comment: "Section header for the question of a poll")
+            return TalkLocalizedString("Question", comment: "Section header for the question of a poll")
         } else if section == PollCreationSection.kPollCreationSectionOptions.rawValue {
-            return NSLocalizedString("Answers", comment: "Section header for the answers of a poll")
+            return TalkLocalizedString("Answers", comment: "Section header for the answers of a poll")
         } else if section == PollCreationSection.kPollCreationSectionSettings.rawValue {
-            return NSLocalizedString("Settings", comment: "")
+            return TalkLocalizedString("Settings", comment: "")
         }
         return nil
     }
@@ -353,19 +353,19 @@ import UIKit
         if indexPath.section == PollCreationSection.kPollCreationSectionQuestion.rawValue {
             let textInputCell: TextFieldTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: TextFieldTableViewCell.identifier)
             textInputCell.textField.delegate = self
-            textInputCell.textField.placeholder = NSLocalizedString("Ask a question", comment: "")
+            textInputCell.textField.placeholder = TalkLocalizedString("Ask a question", comment: "")
             textInputCell.textField.tag = kQuestionTextFieldTag
             textInputCell.textField.text = question
             return textInputCell
         } else if indexPath.section == PollCreationSection.kPollCreationSectionOptions.rawValue {
             if indexPath.row == options.count {
                 let actionCell = tableView.dequeueOrCreateCell(withIdentifier: "PollSettingCellIdentifier")
-                actionCell.textLabel?.text = NSLocalizedString("Add answer", comment: "")
+                actionCell.textLabel?.text = TalkLocalizedString("Add answer", comment: "")
                 return actionCell
             } else if indexPath.row < options.count {
                 let textInputCell: TextFieldTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: TextFieldTableViewCell.identifier)
                 textInputCell.textField.delegate = self
-                textInputCell.textField.placeholder = String(format: NSLocalizedString("Answer %ld", comment: "'Answer 1', 'Answer 2', … - placeholder numbering the answers of a poll"), indexPath.row + 1)
+                textInputCell.textField.placeholder = String(format: TalkLocalizedString("Answer %ld", comment: "'Answer 1', 'Answer 2', … - placeholder numbering the answers of a poll"), indexPath.row + 1)
                 textInputCell.textField.tag = indexPath.row
                 textInputCell.textField.text = options[indexPath.row]
                 return textInputCell
@@ -373,12 +373,12 @@ import UIKit
         } else if indexPath.section == PollCreationSection.kPollCreationSectionSettings.rawValue {
             if indexPath.row == PollSetting.kPollSettingPrivate.rawValue {
                 let actionCell = tableView.dequeueOrCreateCell(withIdentifier: "PollSettingCellIdentifier")
-                actionCell.textLabel?.text = NSLocalizedString("Anonymous poll", comment: "")
+                actionCell.textLabel?.text = TalkLocalizedString("Anonymous poll", comment: "")
                 actionCell.accessoryView = anonymousPollSwitch
                 return actionCell
             } else if indexPath.row == PollSetting.kPollSettingMultiple.rawValue {
                 let actionCell = tableView.dequeueOrCreateCell(withIdentifier: "PollSettingCellIdentifier")
-                actionCell.textLabel?.text = NSLocalizedString("Multiple answers", comment: "")
+                actionCell.textLabel?.text = TalkLocalizedString("Multiple answers", comment: "")
                 actionCell.accessoryView = multipleAnswersSwitch
                 return actionCell
             }

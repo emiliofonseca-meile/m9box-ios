@@ -9,7 +9,7 @@ import NextcloudKit
 struct RoomInfoWebinarSection: View {
     @Binding var room: NCRoom
 
-    private let manualStartTimeText = NSLocalizedString("Manual", comment: "TRANSLATORS this is used when no meeting start time is set and the meeting will be started manually")
+    private let manualStartTimeText = TalkLocalizedString("Manual", comment: "TRANSLATORS this is used when no meeting start time is set and the meeting will be started manually")
     private let startingDate = Calendar.current.date(byAdding: .hour, value: 1, to: Date())
     private let minimumDate = Calendar.current.date(byAdding: .minute, value: 15, to: Date())
 
@@ -90,7 +90,7 @@ struct RoomInfoWebinarSection: View {
         do {
             try await NCAPIController.sharedInstance().setLobbyState(state: newState, withTimer: timer, forRoom: room.token, forAccount: room.account!)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change lobby state of the conversation", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change lobby state of the conversation", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -100,7 +100,7 @@ struct RoomInfoWebinarSection: View {
         do {
             try await NCAPIController.sharedInstance().setSIPState(state: newState, forRoom: room.token, forAccount: room.account!)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change SIP state of the conversation", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change SIP state of the conversation", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)

@@ -10,9 +10,9 @@ import SwiftyAttributes
 @objcMembers class OutOfOfficeView: ChatOverlayView {
 
     public func setupAbsence(withData absenceData: CurrentUserAbsence, inRoom room: NCRoom) {
-        title.text = String.localizedStringWithFormat(NSLocalizedString("%@ is out of office", comment: "'%@' is the name of a user"), room.displayName)
+        title.text = String.localizedStringWithFormat(TalkLocalizedString("%@ is out of office", comment: "'%@' is the name of a user"), room.displayName)
 
-        let dismissAction = UIAction(title: NSLocalizedString("Hide", comment: "Context menu action to hide a banner, e.g. the out of office or pinned message banner"), image: UIImage(systemName: "eye.slash")) { [unowned self] _ in
+        let dismissAction = UIAction(title: TalkLocalizedString("Hide", comment: "Context menu action to hide a banner, e.g. the out of office or pinned message banner"), image: UIImage(systemName: "eye.slash")) { [unowned self] _ in
             self.removeFromSuperview()
         }
 
@@ -24,7 +24,7 @@ import SwiftyAttributes
 
             let isSameDay = Calendar.current.isDate(startDate, inSameDayAs: endDate)
             if isSameDay {
-                title.text = String.localizedStringWithFormat(NSLocalizedString("%@ is out of office today", comment: "'%@' is the name of a user"), room.displayName)
+                title.text = String.localizedStringWithFormat(TalkLocalizedString("%@ is out of office today", comment: "'%@' is the name of a user"), room.displayName)
                 subtitle.isHidden = true
             } else {
                 let dateFormatter = DateFormatter()
@@ -44,7 +44,7 @@ import SwiftyAttributes
         if let replacementUserId = absenceData.replacementUserId, let replacementUserDisplayname = absenceData.replacementUserDisplayName,
            !replacementUserId.isEmpty, !replacementUserDisplayname.isEmpty {
 
-            let replacementString = NSLocalizedString("Replacement", comment: "Replacement in case of out of office").withFont(.preferredFont(forTextStyle: .body))
+            let replacementString = TalkLocalizedString("Replacement", comment: "Replacement in case of out of office").withFont(.preferredFont(forTextStyle: .body))
             let separatorString = ": ".withFont(.preferredFont(forTextStyle: .body))
             let usernameString = replacementUserDisplayname.withFont(.preferredFont(for: .body, weight: .bold))
 
@@ -52,7 +52,7 @@ import SwiftyAttributes
 
             if let account = room.account, replacementUserId != account.userId, replacementUserId != absenceData.userId {
                 let talkIcon = UIImage(named: "talk-20")?.withRenderingMode(.alwaysTemplate)
-                menuActions.append(UIAction(title: String(format: NSLocalizedString("Talk to %@", comment: "'Talk to Alice' - start a conversation with a user"), replacementUserDisplayname), image: talkIcon) { [unowned self] _ in
+                menuActions.append(UIAction(title: String(format: TalkLocalizedString("Talk to %@", comment: "'Talk to Alice' - start a conversation with a user"), replacementUserDisplayname), image: talkIcon) { [unowned self] _ in
                     NotificationCenter.default.post(name: .NCChatViewControllerTalkToUserNotification, object: self, userInfo: ["actorId": replacementUserId])
                 })
             }

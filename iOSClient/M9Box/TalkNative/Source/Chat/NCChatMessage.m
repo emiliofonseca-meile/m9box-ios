@@ -7,7 +7,7 @@
 
 #import "NCAppBranding.h"
 
-#import "NextcloudTalk-Swift.h"
+#import "Nextcloud-Swift.h"
 
 NSInteger const kChatMessageGroupTimeDifference = 300;
 
@@ -549,10 +549,10 @@ NSString * const kSharedItemTypePinned      = @"pinned";
         self.file.previewImageWidth = size.width;
 
         // Save our changes to the database
-        RLMRealm *realm = [RLMRealm defaultRealm];
+        RLMRealm *realm = [M9TalkRealm defaultRealm];
 
         void (^update)(void) = ^void(){
-            NCChatMessage *managedMessage = [NCChatMessage objectsWhere:@"internalId = %@", self.internalId].firstObject;
+            NCChatMessage *managedMessage = [NCChatMessage objectsInRealm:[M9TalkRealm defaultRealm] where:@"internalId = %@", self.internalId].firstObject;
             [NCChatMessage updateChatMessage:managedMessage withChatMessage:self isRoomLastMessage:NO];
         };
 

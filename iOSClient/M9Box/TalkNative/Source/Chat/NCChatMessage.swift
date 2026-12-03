@@ -433,12 +433,12 @@ import SwiftyAttributes
 
         // For own messages
         if ownMessage {
-            actorName = NSLocalizedString("You", comment: "The user themselves as the author of a message")
+            actorName = TalkLocalizedString("You", comment: "The user themselves as the author of a message")
         }
 
         // For guests
         if self.actorDisplayName.isEmpty {
-            actorName = NSLocalizedString("Guest", comment: "")
+            actorName = TalkLocalizedString("Guest", comment: "")
         }
 
         // No actor name cases

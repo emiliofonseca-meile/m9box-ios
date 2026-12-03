@@ -14,8 +14,8 @@ import UIKit
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        titleLabel.text = NSLocalizedString("Join a conversation or start a new one", comment: "")
-        subtitleLabel.text = NSLocalizedString("Say hi to your friends and colleagues!", comment: "")
+        titleLabel.text = TalkLocalizedString("Join a conversation or start a new one", comment: "")
+        subtitleLabel.text = TalkLocalizedString("Say hi to your friends and colleagues!", comment: "")
         logoImage.image = UIImage(named: "app-logo-callkit")?.withTintColor(UIColor.systemGray)
 
         adjustTheming()

@@ -6,7 +6,7 @@
 #import "NCThread.h"
 
 #import "NCChatMessage.h"
-#import "NextcloudTalk-Swift.h"
+#import "Nextcloud-Swift.h"
 
 @interface NCThread () {
     NCChatMessage *firstMessageFromDict;
@@ -57,7 +57,7 @@
         return nil;
     }
 
-    NCThread *managedThread = [NCThread objectsWhere:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
+    NCThread *managedThread = [NCThread objectsInRealm:[M9TalkRealm defaultRealm] where:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
     if (managedThread) {
         return nil;
     }
@@ -88,7 +88,7 @@
 
 + (void)updateThreadWithThreadMessage:(NCChatMessage *)message
 {
-    NCThread *managedThread = [NCThread objectsWhere:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
+    NCThread *managedThread = [NCThread objectsInRealm:[M9TalkRealm defaultRealm] where:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
 
     // Do not update if there is no thread stored yet or the thread has been updated by a newer message
     if (!managedThread || managedThread.updatedWithMessageId > message.messageId) {
@@ -113,7 +113,7 @@
     }
 
     // Keep the thread's original message in sync with the same values
-    NCChatMessage *originalMessage = [NCChatMessage objectsWhere:@"accountId = %@ AND token = %@ AND messageId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
+    NCChatMessage *originalMessage = [NCChatMessage objectsInRealm:[M9TalkRealm defaultRealm] where:@"accountId = %@ AND token = %@ AND messageId = %ld", message.accountId, message.token, (long)message.threadId].firstObject;
     if (originalMessage) {
         if (hasTitle) {
             originalMessage.threadTitle = message.threadTitle;
@@ -126,7 +126,7 @@
 
 + (nullable instancetype)threadWithThreadId:(NSInteger)threadId inRoom:(NSString *)roomToken forAccountId:(NSString *)accountId
 {
-    NCThread *managedThread = [NCThread objectsWhere:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", accountId, roomToken, (long)threadId].firstObject;
+    NCThread *managedThread = [NCThread objectsInRealm:[M9TalkRealm defaultRealm] where:@"accountId = %@ AND roomToken = %@ AND threadId = %ld", accountId, roomToken, (long)threadId].firstObject;
     if (managedThread) {
         return [[NCThread alloc] initWithValue:managedThread];
     }
@@ -136,10 +136,10 @@
 + (void)storeOrUpdateThreads:(NSArray *)threads
 {
     BGTaskHelper *bgTask = [BGTaskHelper startBackgroundTaskWithName:@"storeOrUpdateThreadsx" expirationHandler:nil];
-    RLMRealm *realm = [RLMRealm defaultRealm];
+    RLMRealm *realm = [M9TalkRealm defaultRealm];
     [realm transactionWithBlock:^{
         for (NCThread *thread in threads) {
-            NCThread *managedThread = [NCThread objectsWhere:@"internalId = %@", thread.internalId].firstObject;
+            NCThread *managedThread = [NCThread objectsInRealm:[M9TalkRealm defaultRealm] where:@"internalId = %@", thread.internalId].firstObject;
             if (managedThread) {
                 [self updateThread:managedThread withThread:thread];
             } else {
@@ -153,7 +153,7 @@
 
 - (NCChatMessage *)firstMessage
 {
-    NCChatMessage *managedMessage = [NCChatMessage objectsWhere:@"internalId = %@", self.firstMessageId].firstObject;
+    NCChatMessage *managedMessage = [NCChatMessage objectsInRealm:[M9TalkRealm defaultRealm] where:@"internalId = %@", self.firstMessageId].firstObject;
     if (managedMessage) {
         return [[NCChatMessage alloc] initWithValue:managedMessage];
     }
@@ -163,7 +163,7 @@
 
 - (NCChatMessage *)lastMessage
 {
-    NCChatMessage *managedMessage = [NCChatMessage objectsWhere:@"internalId = %@", self.lastMessageId].firstObject;
+    NCChatMessage *managedMessage = [NCChatMessage objectsInRealm:[M9TalkRealm defaultRealm] where:@"internalId = %@", self.lastMessageId].firstObject;
     if (managedMessage) {
         return [[NCChatMessage alloc] initWithValue:managedMessage];
     }

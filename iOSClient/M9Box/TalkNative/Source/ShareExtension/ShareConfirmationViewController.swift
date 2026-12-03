@@ -32,7 +32,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 
     // MARK: - Public var
 
-    public var isModal: Bool = false
+    public var talkIsModal: Bool = false
     public var forwardingMessage: Bool = false
 
     public weak var delegate: ShareConfirmationViewControllerDelegate?
@@ -74,8 +74,8 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
     // MARK: - UI Controls
 
     private lazy var sendButton: UIBarButtonItem = {
-        let sendButton = UIBarButtonItem(title: NSLocalizedString("Send", comment: "Button to send the shared content to a conversation"), style: .done, target: self, action: #selector(sendButtonPressed))
-        sendButton.accessibilityHint = NSLocalizedString("Double tap to share with selected conversations", comment: "")
+        let sendButton = UIBarButtonItem(title: TalkLocalizedString("Send", comment: "Button to send the shared content to a conversation"), style: .done, target: self, action: #selector(sendButtonPressed))
+        sendButton.accessibilityHint = TalkLocalizedString("Double tap to share with selected conversations", comment: "")
         return sendButton
     }()
 
@@ -162,17 +162,17 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 
         var items: [UIAction] = []
 
-        let cameraAction = UIAction(title: NSLocalizedString("Camera", comment: ""), image: UIImage(systemName: "camera")) { [unowned self] _ in
+        let cameraAction = UIAction(title: TalkLocalizedString("Camera", comment: ""), image: UIImage(systemName: "camera")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.checkAndPresentCamera()
         }
 
-        let photoLibraryAction = UIAction(title: NSLocalizedString("Photo Library", comment: ""), image: UIImage(systemName: "photo")) { [unowned self] _ in
+        let photoLibraryAction = UIAction(title: TalkLocalizedString("Photo Library", comment: ""), image: UIImage(systemName: "photo")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentPhotoLibrary()
         }
 
-        let filesAction = UIAction(title: NSLocalizedString("Files", comment: ""), image: UIImage(systemName: "doc")) { [unowned self] _ in
+        let filesAction = UIAction(title: TalkLocalizedString("Files", comment: ""), image: UIImage(systemName: "doc")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentDocumentPicker()
         }
@@ -202,35 +202,35 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 
     // SF Symbols has no SD and HD badges, so they are drawn to match the title next to them
     private lazy var standardQualityOption = UploadOption(
-        title: NSLocalizedString("Standard quality", comment: "Upload images at a reduced size"),
-        subtitle: NSLocalizedString("Slightly reduced quality, uses less data", comment: ""),
+        title: TalkLocalizedString("Standard quality", comment: "Upload images at a reduced size"),
+        subtitle: TalkLocalizedString("Slightly reduced quality, uses less data", comment: ""),
         image: UIImage.badge(withText: "SD", matching: UIFont.preferredFont(forTextStyle: .footnote)))
 
     private lazy var originalQualityOption = UploadOption(
-        title: NSLocalizedString("Original quality", comment: "Upload images unchanged"),
-        subtitle: NSLocalizedString("Original resolution and quality are preserved", comment: ""),
+        title: TalkLocalizedString("Original quality", comment: "Upload images unchanged"),
+        subtitle: TalkLocalizedString("Original resolution and quality are preserved", comment: ""),
         image: UIImage.badge(withText: "HD", matching: UIFont.preferredFont(forTextStyle: .footnote)))
 
     private lazy var viewOnlyOption = UploadOption(
-        title: NSLocalizedString("View-only", comment: "Other participants can only view the shared files"),
-        subtitle: NSLocalizedString("Others can only view the files", comment: ""),
+        title: TalkLocalizedString("View-only", comment: "Other participants can only view the shared files"),
+        subtitle: TalkLocalizedString("Others can only view the files", comment: ""),
         image: UIImage(systemName: "pencil.slash"))
 
     private lazy var editableOption = UploadOption(
-        title: NSLocalizedString("Editable", comment: "Other participants can modify the shared files"),
-        subtitle: NSLocalizedString("Others can edit the files", comment: ""),
+        title: TalkLocalizedString("Editable", comment: "Other participants can modify the shared files"),
+        subtitle: TalkLocalizedString("Others can edit the files", comment: ""),
         image: UIImage(systemName: "pencil"))
 
     private lazy var imageQualityButton: UIButton = {
         let button = self.optionButton()
-        button.accessibilityHint = NSLocalizedString("Double tap to change the quality the images are sent in", comment: "")
+        button.accessibilityHint = TalkLocalizedString("Double tap to change the quality the images are sent in", comment: "")
 
         return button
     }()
 
     private lazy var sharePermissionButton: UIButton = {
         let button = self.optionButton()
-        button.accessibilityHint = NSLocalizedString("Double tap to change who can modify the shared files", comment: "")
+        button.accessibilityHint = TalkLocalizedString("Double tap to change who can modify the shared files", comment: "")
 
         return button
     }()
@@ -243,7 +243,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
         let isStandardQuality = self.imageQuality == .standard
         let quality = isStandardQuality ? self.standardQualityOption : self.originalQualityOption
         self.apply(quality, isDefault: isStandardQuality, to: self.imageQualityButton)
-        self.imageQualityButton.menu = UIMenu(title: NSLocalizedString("Image quality", comment: ""),
+        self.imageQualityButton.menu = UIMenu(title: TalkLocalizedString("Image quality", comment: ""),
                                               options: .singleSelection,
                                               children: [
                                                 self.action(for: self.standardQualityOption, isChosen: self.imageQuality == .standard) { self.imageQuality = .standard },
@@ -252,7 +252,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 
         let permission = self.allowUpdate ? self.editableOption : self.viewOnlyOption
         self.apply(permission, isDefault: !self.allowUpdate, to: self.sharePermissionButton)
-        self.sharePermissionButton.menu = UIMenu(title: NSLocalizedString("File permissions", comment: ""),
+        self.sharePermissionButton.menu = UIMenu(title: TalkLocalizedString("File permissions", comment: ""),
                                                  options: .singleSelection,
                                                  children: [
                                                     self.action(for: self.viewOnlyOption, isChosen: !self.allowUpdate) { self.allowUpdate = false },
@@ -523,7 +523,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
                                   delegate: self)
 
         if #unavailable(iOS 26) {
-            let localizedToString = NSLocalizedString("To:", comment: "TRANSLATORS this is for sending something 'to' a user. E.g. 'To: John Doe'")
+            let localizedToString = TalkLocalizedString("To:", comment: "TRANSLATORS this is for sending something 'to' a user. E.g. 'To: John Doe'")
             let toString = localizedToString.withFont(.boldSystemFont(ofSize: 15)).withTextColor(.tertiaryLabel)
             let roomString = self.room.displayName.withFont(.systemFont(ofSize: 15)).withTextColor(.label)
             self.toLabel.attributedText = toString + NSAttributedString(string: " ") + roomString
@@ -570,10 +570,10 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
     }
 
     public override func viewWillAppear(_ animated: Bool) {
-        // Add the cancel button in viewWillAppear, so that the caller can change the isModal property after initialization
-        if self.isModal {
+        // Add the cancel button in viewWillAppear, so that the caller can change the talkIsModal property after initialization
+        if self.talkIsModal {
             let cancelButton = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(self.cancelButtonPressed))
-            cancelButton.accessibilityHint = NSLocalizedString("Double tap to dismiss sharing options", comment: "")
+            cancelButton.accessibilityHint = TalkLocalizedString("Double tap to dismiss sharing options", comment: "")
 
             self.navigationItem.leftBarButtonItem = cancelButton
 
@@ -589,7 +589,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
             }
             self.setTextInputbarHidden(true, animated: false)
         } else {
-            let silentSendAction = UIAction(title: NSLocalizedString("Send without notification", comment: ""), image: UIImage(systemName: "bell.slash")) { [unowned self] _ in
+            let silentSendAction = UIAction(title: TalkLocalizedString("Send without notification", comment: ""), image: UIImage(systemName: "bell.slash")) { [unowned self] _ in
                 self.silentSendPressed()
             }
 
@@ -715,11 +715,11 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
             return
         }
 
-        let alert = UIAlertController(title: NSLocalizedString("Could not access camera", comment: ""),
-                                      message: NSLocalizedString("Camera access is not allowed. Check your settings.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Could not access camera", comment: ""),
+                                      message: TalkLocalizedString("Camera access is not allowed. Check your settings.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         self.present(alert, animated: true)
     }
 
@@ -813,13 +813,13 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
 
         NCIntentController.sharedInstance().donateSendMessageIntent(for: self.room)
 
-        let uploadingText = String.localizedStringWithFormat(NSLocalizedString("Uploading %ld elements", comment: ""), self.shareItemController.shareItems.count)
+        let uploadingText = String.localizedStringWithFormat(TalkLocalizedString("Uploading %ld elements", comment: ""), self.shareItemController.shareItems.count)
 
         self.hud = MBProgressHUD.showAdded(to: self.view, animated: true)
         // Compressing the images happens before there is any progress to report
         self.hud?.mode = .indeterminate
         // In the background, the upload itself happens after the sheet closed
-        self.hud?.label.text = self.room.supportsConversationSubfolders ? NSLocalizedString("Preparing upload", comment: "Files are prepared for being uploaded in the background") : uploadingText
+        self.hud?.label.text = self.room.supportsConversationSubfolders ? TalkLocalizedString("Preparing upload", comment: "Files are prepared for being uploaded in the background") : uploadingText
 
         // Add caption to last shareItem
         if let shareItem = self.shareItemController.shareItems.last {
@@ -866,7 +866,7 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
             } catch {
                 // Without a draft folder nothing was uploaded at all
                 NCLog.log("Could not prepare the upload folder. Error: \(error.localizedDescription)")
-                self.finishUploads(withErrors: [NSLocalizedString("Could not prepare upload folder", comment: "")], succeededItems: [])
+                self.finishUploads(withErrors: [TalkLocalizedString("Could not prepare upload folder", comment: "")], succeededItems: [])
                 return
             }
 
@@ -976,11 +976,11 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
         // We remove the successfully uploaded items, so only the failed ones are kept
         self.shareItemController.remove(succeededItems)
 
-        let alert = UIAlertController(title: NSLocalizedString("Upload failed", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Upload failed", comment: ""),
                                       message: errors.joined(separator: "\n"),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         self.present(alert, animated: true)
     }
@@ -988,13 +988,13 @@ private let kShareConfirmationOptionsViewHeight: CGFloat = 44
     private func message(for error: Error) -> String {
         switch error {
         case ChatFileUploadError.destinationUnavailable:
-            return NSLocalizedString("Could not prepare upload folder", comment: "")
+            return TalkLocalizedString("Could not prepare upload folder", comment: "")
         case ChatFileUploadError.attachmentFolderUnavailable:
-            return NSLocalizedString("Failed to check or create attachment folder", comment: "")
+            return TalkLocalizedString("Failed to check or create attachment folder", comment: "")
         case ChatFileUploadError.quotaExceeded:
-            return NSLocalizedString("User storage quota exceeded", comment: "")
+            return TalkLocalizedString("User storage quota exceeded", comment: "")
         case ChatFileUploadError.tooManyRequests:
-            return NSLocalizedString("Too many requests, please try again later", comment: "")
+            return TalkLocalizedString("Too many requests, please try again later", comment: "")
         case ChatFileUploadError.uploadFailed(_, let errorDescription):
             return errorDescription
         default:

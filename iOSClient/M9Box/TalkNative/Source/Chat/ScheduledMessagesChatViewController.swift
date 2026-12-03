@@ -18,7 +18,7 @@ import Foundation
         self.scrollChatToBottom(animated: false)
 
         let closeButton = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        closeButton.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        closeButton.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.rightBarButtonItems = [closeButton]
@@ -93,10 +93,10 @@ import Foundation
             self.insertMessages(messages: [updatedMessage.asChatMessage()])
             self.tableView?.reloadData()
 
-            NotificationPresenter.shared().present(text: NSLocalizedString("Message successfully rescheduled", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Message successfully rescheduled", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
         } catch {
             print(error)
-            NotificationPresenter.shared().present(text: NSLocalizedString("Message rescheduling failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Message rescheduling failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
         }
     }
 
@@ -130,7 +130,7 @@ import Foundation
         do {
             try await NCAPIController.sharedInstance().deleteScheduledMessage(String(message.messageId), inRoom: self.room.token, forAccount: self.account)
         } catch {
-            NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while deleting the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while deleting the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             return
         }
 
@@ -147,10 +147,10 @@ import Foundation
             let updatedMessage = try await NCAPIController.sharedInstance().editScheduledMessage(String(editingMessage.messageId), withMessage: editingMessage.sendingMessage, inRoom: self.room.token, sendAt: editingMessage.timestamp, silent: editingMessage.isSilent, forAccount: self.account)
             self.updateMessage(withMessageId: editingMessage.messageId, updatedMessage: updatedMessage.asChatMessage())
 
-            NotificationPresenter.shared().present(text: NSLocalizedString("Message successfully edited", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Message successfully edited", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
         } catch {
             print(error)
-            NotificationPresenter.shared().present(text: NSLocalizedString("Message editing failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Message editing failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
         }
     }
 
@@ -162,31 +162,31 @@ import Foundation
         var actions: [UIMenuElement] = []
 
         // Copy option
-        actions.append(UIAction(title: NSLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc")) { _ in
             self.didPressCopy(for: message)
         })
 
         // Copy Selection
-        actions.append(UIAction(title: NSLocalizedString("Copy message selection", comment: ""), image: .init(systemName: "text.viewfinder")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Copy message selection", comment: ""), image: .init(systemName: "text.viewfinder")) { _ in
             self.didPressCopySelection(for: message)
         })
 
         // Reschedule option
-        actions.append(UIAction(title: NSLocalizedString("Reschedule", comment: "Reschedule a message that is send later"), image: .init(systemName: "calendar.badge.clock")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Reschedule", comment: "Reschedule a message that is send later"), image: .init(systemName: "calendar.badge.clock")) { _ in
             Task {
                 await self.didPressReschedule(for: message, at: indexPath)
             }
         })
 
         if message.isSilent {
-            actions.append(UIAction(title: NSLocalizedString("Reschedule with notification", comment: "Reschedule a message that is send later with a notification"), image: .init(systemName: "bell")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Reschedule with notification", comment: "Reschedule a message that is send later with a notification"), image: .init(systemName: "bell")) { _ in
                 Task {
                     message.isSilent = !message.isSilent
                     await self.saveEditedMessage(message: message)
                 }
             })
         } else {
-            actions.append(UIAction(title: NSLocalizedString("Reschedule without notification", comment: "Reschedule a message that is send later without a notification"), image: .init(systemName: "bell.slash")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Reschedule without notification", comment: "Reschedule a message that is send later without a notification"), image: .init(systemName: "bell.slash")) { _ in
                 Task {
                     message.isSilent = !message.isSilent
                     await self.saveEditedMessage(message: message)
@@ -195,21 +195,21 @@ import Foundation
         }
 
         // Send now option
-        actions.append(UIAction(title: NSLocalizedString("Send now", comment: "Send a message now"), image: .init(systemName: "paperplane")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Send now", comment: "Send a message now"), image: .init(systemName: "paperplane")) { _ in
             self.didPressSendNow(for: message, at: indexPath)
         })
 
         var destructiveMenuActions: [UIMenuElement] = []
 
         // Edit option
-        destructiveMenuActions.append(UIAction(title: NSLocalizedString("Edit", comment: "Edit a message or room participants"), image: .init(systemName: "pencil")) { _ in
+        destructiveMenuActions.append(UIAction(title: TalkLocalizedString("Edit", comment: "Edit a message or room participants"), image: .init(systemName: "pencil")) { _ in
             self.setTextInputbarHidden(false, animated: true)
             self.textView.layer.cornerRadius = self.textView.frame.size.height / 2
             self.didPressEdit(for: message)
         })
 
         // Delete option
-        destructiveMenuActions.append(UIAction(title: NSLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
+        destructiveMenuActions.append(UIAction(title: TalkLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
             Task {
                 await self.didPressDeleteScheduled(for: message, at: indexPath)
             }

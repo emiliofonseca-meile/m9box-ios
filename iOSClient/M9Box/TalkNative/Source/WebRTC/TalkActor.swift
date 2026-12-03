@@ -19,9 +19,9 @@ import SwiftyAttributes
     public var displayName: String {
         if rawDisplayName.isEmpty {
             if isDeleted {
-                return NSLocalizedString("Deleted user", comment: "")
+                return TalkLocalizedString("Deleted user", comment: "")
             } else {
-                return NSLocalizedString("Guest", comment: "Display name used for an anonymous guest")
+                return TalkLocalizedString("Guest", comment: "Display name used for an anonymous guest")
             }
         }
 
@@ -44,7 +44,7 @@ import SwiftyAttributes
         if isGuest, !rawDisplayName.isEmpty {
             // Show guest indication only when we did not use the default "Guest" name
             // Highlight the name after formatting, a translation may put it anywhere
-            let guestName = String(format: NSLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), displayName)
+            let guestName = String(format: TalkLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), displayName)
             let titleLabel = guestName.withTextColor(.tertiaryLabel)
 
             if let nameRange = guestName.range(of: displayName) {

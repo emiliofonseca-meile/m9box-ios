@@ -26,7 +26,7 @@ import UIKit
         self.tableView.register(UINib(nibName: kContactsTableCellNibName, bundle: nil), forCellReuseIdentifier: kContactCellIdentifier)
 
         tableBackgroundView.setImage(UIImage(named: "contacts-placeholder"))
-        tableBackgroundView.placeholderTextView.text = NSLocalizedString("No results found", comment: "")
+        tableBackgroundView.placeholderTextView.text = TalkLocalizedString("No results found", comment: "")
         self.showSearchingUI()
         self.tableView.backgroundView = tableBackgroundView
 

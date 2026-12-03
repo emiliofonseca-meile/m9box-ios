@@ -138,7 +138,7 @@ import UIKit
 
     func setupNavigationBar() {
         let closeButton = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        closeButton.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        closeButton.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.rightBarButtonItems = [closeButton]
@@ -186,7 +186,7 @@ import UIKit
         guard let accountId = self.initialMessage.accountId else { return nil }
 
         let query = NSPredicate(format: "accountId = %@ AND token = %@ AND messageParametersJSONString contains[cd] %@", accountId, self.initialMessage.token, "\"file\":")
-        let messages = NCChatMessage.objects(with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
+        let messages = NCChatMessage.objects(in: M9TalkRealm.default, with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
 
         return messages
     }
@@ -298,11 +298,11 @@ import UIKit
     }
 
     private func showSharingFailedAlert() {
-        let alert = UIAlertController(title: NSLocalizedString("An error occurred downloading the picture", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("An error occurred downloading the picture", comment: ""),
                                       message: nil,
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         self.present(alert, animated: true)
     }

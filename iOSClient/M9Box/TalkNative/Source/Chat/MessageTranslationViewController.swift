@@ -51,10 +51,10 @@ import UIKit
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Translation", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Translation", comment: "")
 
-        self.fromLabel.text = (NSLocalizedString("From", comment: "'From' which language user wants to translate text") + ":")
-        self.toLabel.text = (NSLocalizedString("To", comment: "'To' which language user wants to translate text") + ":")
+        self.fromLabel.text = (TalkLocalizedString("From", comment: "'From' which language user wants to translate text") + ":")
+        self.toLabel.text = (TalkLocalizedString("To", comment: "'To' which language user wants to translate text") + ":")
 
         self.originalTextView.text = originalMessage
 
@@ -84,7 +84,7 @@ import UIKit
         if !didTriggerInitialTranslation {
             self.setTranslatingUI()
             self.didTriggerInitialTranslation = true
-            self.configureFromButton(title: NSLocalizedString("Detecting language", comment: ""), enabled: false)
+            self.configureFromButton(title: TalkLocalizedString("Detecting language", comment: ""), enabled: false)
             self.configureToButton(title: initialToLanguage(), enabled: false, fromLanguageCode: "")
             self.adjustOriginalTextViewSizeToViewSize(size: self.view.bounds.size)
 
@@ -100,7 +100,7 @@ import UIKit
                             self.removeTranslatingUI()
                         }
                     } else {
-                        self.showTranslationError(message: NSLocalizedString("Could not get available languages", comment: ""))
+                        self.showTranslationError(message: TalkLocalizedString("Could not get available languages", comment: ""))
                         self.removeTranslatingUI()
                     }
                 }
@@ -215,7 +215,7 @@ import UIKit
                     self.selectedToLanguageCode = translatedFrom
                     let languageLabel = self.fromLanguageLabel(languageCode: translatedFrom)
                     let title = from.isEmpty
-                        ? String(format: NSLocalizedString("%@ (detected)", comment: "'German (detected)' - the language of the original message was detected automatically"), languageLabel)
+                        ? String(format: TalkLocalizedString("%@ (detected)", comment: "'German (detected)' - the language of the original message was detected automatically"), languageLabel)
                         : languageLabel
                     self.configureFromButton(title: title, enabled: !from.isEmpty)
                     self.configureToButton(title: self.toButton.titleLabel?.text, enabled: true, fromLanguageCode: translatedFrom)
@@ -230,7 +230,7 @@ import UIKit
                     self.configureFromButton(title: nil, enabled: true)
                     self.configureToButton(title: nil, enabled: false, fromLanguageCode: "")
                 }
-                var errorMessage = NSLocalizedString("An error occurred trying to translate message", comment: "")
+                var errorMessage = TalkLocalizedString("An error occurred trying to translate message", comment: "")
                 if !self.translationErrorMessage.isEmpty {
                     errorMessage = self.translationErrorMessage
                 }
@@ -253,7 +253,7 @@ import UIKit
     }
 
     func configureFromButton(title: String?, enabled: Bool) {
-        let title = title ?? NSLocalizedString("Select language", comment: "")
+        let title = title ?? TalkLocalizedString("Select language", comment: "")
         self.fromButton.setTitle(title, for: .normal)
         var actions: [UIAction] = []
         for languageLabel in availableFromLanguagesLabels() {
@@ -274,7 +274,7 @@ import UIKit
     }
 
     func configureToButton(title: String?, enabled: Bool, fromLanguageCode: String) {
-        let title = title ?? NSLocalizedString("Select language", comment: "")
+        let title = title ?? TalkLocalizedString("Select language", comment: "")
         self.toButton.setTitle(title, for: .normal)
         var actions: [UIAction] = []
         for languageLabel in availableToLanguagesLabels(fromLanguageCode: fromLanguageCode) {
@@ -295,8 +295,8 @@ import UIKit
     }
 
     func showTranslationError(message: String) {
-        let errorDialog = UIAlertController(title: NSLocalizedString("Translation failed", comment: ""), message: message, preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default)
+        let errorDialog = UIAlertController(title: TalkLocalizedString("Translation failed", comment: ""), message: message, preferredStyle: .alert)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default)
         errorDialog.addAction(okAction)
         self.present(errorDialog, animated: true, completion: nil)
     }

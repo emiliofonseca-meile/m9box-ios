@@ -10,7 +10,7 @@ class ThreadCreationViewController: InputbarViewController, UITextFieldDelegate 
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = NSLocalizedString("Create a thread", comment: "")
+        label.text = TalkLocalizedString("Create a thread", comment: "")
         label.font = UIFont.preferredFont(forTextStyle: .headline)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -18,7 +18,7 @@ class ThreadCreationViewController: InputbarViewController, UITextFieldDelegate 
 
     private let titleTextField: UITextField = {
         let textField = UITextField()
-        textField.placeholder = NSLocalizedString("Thread title", comment: "")
+        textField.placeholder = TalkLocalizedString("Thread title", comment: "")
         textField.font = UIFont.preferredFont(forTextStyle: .body)
         textField.borderStyle = .roundedRect
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -98,7 +98,7 @@ class ThreadCreationViewController: InputbarViewController, UITextFieldDelegate 
                 NCDatabaseManager.sharedInstance().updateHasThreads(forAccountId: self.account.accountId, with: true)
                 self.dismiss(animated: true)
             } else {
-                NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while creating the thread", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while creating the thread", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
         }
     }

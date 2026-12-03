@@ -41,7 +41,7 @@
         <!--Split View Placeholder View Controller-->
         <scene sceneID="ss6-np-6pN">
             <objects>
-                <viewController storyboardIdentifier="placeholderChatViewController" id="Mvl-Nd-ZXL" customClass="NCSplitViewPlaceholderViewController" customModule="NextcloudTalk" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="placeholderChatViewController" id="Mvl-Nd-ZXL" customClass="NCSplitViewPlaceholderViewController" customModule="Nextcloud" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="ufw-Yg-V9l">
                         <rect key="frame" x="0.0" y="0.0" width="1366" height="1024"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -129,7 +129,7 @@
         <!--Split View Controller-->
         <scene sceneID="vSL-eq-3yh">
             <objects>
-                <splitViewController allowDoubleColumnStyle="YES" maximumPrimaryColumnWidth="600" minimumPrimaryColumnWidth="300" preferredDisplayMode="beside" behavior="tile" id="ecK-na-6ig" customClass="NCSplitViewController" customModule="NextcloudTalk" customModuleProvider="target" sceneMemberID="viewController">
+                <splitViewController allowDoubleColumnStyle="YES" maximumPrimaryColumnWidth="600" minimumPrimaryColumnWidth="300" preferredDisplayMode="beside" behavior="tile" id="ecK-na-6ig" customClass="NCSplitViewController" customModule="Nextcloud" customModuleProvider="target" sceneMemberID="viewController">
                     <navigationItem key="navigationItem" id="clo-lG-PAu"/>
                     <connections>
                         <segue destination="Zgl-h4-MON" kind="relationship" relationship="masterViewController" id="fXD-cN-fs0"/>
@@ -143,7 +143,7 @@
         <!--Settings Table View Controller-->
         <scene sceneID="ZbW-mC-4pI">
             <objects>
-                <tableViewController id="IZS-G3-LBe" customClass="SettingsTableViewController" customModule="NextcloudTalk" customModuleProvider="target" sceneMemberID="viewController">
+                <tableViewController id="IZS-G3-LBe" customClass="SettingsTableViewController" customModule="Nextcloud" customModuleProvider="target" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" sectionFooterHeight="18" id="b5X-rI-l6i">
                         <rect key="frame" x="0.0" y="0.0" width="1366" height="946"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>

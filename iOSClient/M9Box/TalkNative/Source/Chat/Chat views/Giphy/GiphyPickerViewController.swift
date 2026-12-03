@@ -48,7 +48,7 @@ class GiphyPickerViewController: UIViewController {
     private lazy var searchController: UISearchController = {
         let searchController = UISearchController(searchResultsController: nil)
         searchController.searchResultsUpdater = self
-        searchController.searchBar.placeholder = NSLocalizedString("Search GIFs", comment: "")
+        searchController.searchBar.placeholder = TalkLocalizedString("Search GIFs", comment: "")
         searchController.searchBar.autocapitalizationType = .none
         searchController.searchBar.autocorrectionType = .no
         searchController.searchBar.delegate = self
@@ -95,7 +95,7 @@ class GiphyPickerViewController: UIViewController {
 
     private lazy var emptyLabel: UILabel = {
         let label = UILabel()
-        label.text = NSLocalizedString("No results", comment: "")
+        label.text = TalkLocalizedString("No results", comment: "")
         label.textColor = .secondaryLabel
         label.textAlignment = .center
         label.isHidden = true

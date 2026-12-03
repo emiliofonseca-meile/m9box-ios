@@ -9,7 +9,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AiSummaryViewController" customModule="NextcloudTalk" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AiSummaryViewController" customModule="Nextcloud" customModuleProvider="target">
             <connections>
                 <outlet property="saveToNoteToSelf" destination="d2N-C7-sYL" id="gAs-3g-Nhb"/>
                 <outlet property="summaryTextView" destination="kWW-BG-TWM" id="KP2-kO-EM5"/>
@@ -63,7 +63,7 @@
                                 <constraint firstAttribute="bottom" secondItem="4zd-CF-bax" secondAttribute="bottom" id="tDg-eA-ama"/>
                             </constraints>
                         </view>
-                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="d2N-C7-sYL" userLabel="Save to note to self" customClass="NCButton" customModule="NextcloudTalk" customModuleProvider="target">
+                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="d2N-C7-sYL" userLabel="Save to note to self" customClass="NCButton" customModule="Nextcloud" customModuleProvider="target">
                             <rect key="frame" x="148" y="58" width="98" height="40"/>
                             <constraints>
                                 <constraint firstAttribute="width" relation="greaterThanOrEqual" id="3r9-cH-CLj"/>

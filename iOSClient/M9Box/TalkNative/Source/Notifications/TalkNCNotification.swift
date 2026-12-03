@@ -4,7 +4,7 @@
 //
 
 @objcMembers
-public class NCNotification: NSObject {
+public class TalkNCNotification: NSObject {
 
     public var notificationId: Int
     public var app: String?
@@ -62,10 +62,10 @@ public class NCNotification: NSObject {
         }
 
         if let guestDict = subjectRichParameters["guest"] as? [AnyHashable: Any], let guestName = guestDict["name"] as? String {
-            return String(format: NSLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), guestName)
+            return String(format: TalkLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), guestName)
         }
 
-        return NSLocalizedString("Guest", comment: "")
+        return TalkLocalizedString("Guest", comment: "")
     }
 
     public var chatMessageTitle: String {
@@ -83,7 +83,7 @@ public class NCNotification: NSObject {
                 let subjectDict = self.subjectRichParameters["call"] as? [AnyHashable: Any],
                 let callName = subjectDict["name"] as? String {
 
-                title = String(format: NSLocalizedString("%1$@ in %2$@", comment: "'Alice in Team meeting' - the author of a message and the conversation it was sent in"), title, callName)
+                title = String(format: TalkLocalizedString("%1$@ in %2$@", comment: "'Alice in Team meeting' - the author of a message and the conversation it was sent in"), title, callName)
             }
 
         }

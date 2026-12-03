@@ -37,11 +37,11 @@ struct RoomInfoParticipantsSection: View {
 
     private var participantCountText: String {
         guard let participants else { return "" }
-        return String.localizedStringWithFormat(NSLocalizedString("%ld participants", comment: ""), participants.count)
+        return String.localizedStringWithFormat(TalkLocalizedString("%ld participants", comment: ""), participants.count)
     }
 
     private var participantsInCallCountText: String {
-        return String.localizedStringWithFormat(NSLocalizedString("%ld participants in this call", comment: ""), participantsInCall.count)
+        return String.localizedStringWithFormat(TalkLocalizedString("%ld participants in this call", comment: ""), participantsInCall.count)
     }
 
     private var otherParticipansText: String {
@@ -49,7 +49,7 @@ struct RoomInfoParticipantsSection: View {
         if room.hasCall, !participantsInCall.isEmpty, participantsInCall.count == participants.count {
             return ""
         }
-        return String.localizedStringWithFormat(NSLocalizedString("Other participants", comment: ""))
+        return String.localizedStringWithFormat(TalkLocalizedString("Other participants", comment: ""))
     }
 
     private var participantsInCall: [NCRoomParticipant] {
@@ -69,7 +69,7 @@ struct RoomInfoParticipantsSection: View {
     @ViewBuilder
     private var participantSections: some View {
         if room.canAddParticipants {
-            Section(NSLocalizedString("Conversation participants", comment: "")) {
+            Section(TalkLocalizedString("Conversation participants", comment: "")) {
                 Button(action: addParticipants) {
                     if room.type == .oneToOne {
                         ImageSublabelView(image: Image(systemName: "person.badge.plus")) {
@@ -119,13 +119,13 @@ struct RoomInfoParticipantsSection: View {
         .task {
             getParticipants()
         }
-        .alert(String(format: NSLocalizedString("Ban %@", comment: "e.g. Ban John Doe"), participantToBan?.displayName ?? "Unknown"), isPresented: $banConfirmationShown) {
+        .alert(String(format: TalkLocalizedString("Ban %@", comment: "e.g. Ban John Doe"), participantToBan?.displayName ?? "Unknown"), isPresented: $banConfirmationShown) {
             // Can't move alert inside a menu element, it needs to be outside of the menu
 
-            let banText = NSLocalizedString("Internal note", comment: "Internal note about why a user/guest was banned")
+            let banText = TalkLocalizedString("Internal note", comment: "Internal note about why a user/guest was banned")
             TextField(banText, text: $internalNote)
 
-            Button(NSLocalizedString("Ban", comment: "Ban a user/guest")) {
+            Button(TalkLocalizedString("Ban", comment: "Ban a user/guest")) {
                 guard let participantToBan else { return }
                 banParticipant(participant: participantToBan, withInternalNote: trimmedInternalNote)
             }
@@ -154,12 +154,12 @@ struct RoomInfoParticipantsSection: View {
 
     func getRemoveLabel(forParticipant participant: NCRoomParticipant) -> String {
         if participant.isGroup {
-            return NSLocalizedString("Remove group and members", comment: "")
+            return TalkLocalizedString("Remove group and members", comment: "")
         } else if participant.isTeam {
-            return NSLocalizedString("Remove team and members", comment: "")
+            return TalkLocalizedString("Remove team and members", comment: "")
         }
 
-        return NSLocalizedString("Remove participant", comment: "")
+        return TalkLocalizedString("Remove participant", comment: "")
     }
 
     func changeModerationPermission(forParticipant participant: NCRoomParticipant, canModerate: Bool) {
@@ -168,7 +168,7 @@ struct RoomInfoParticipantsSection: View {
                 try await NCAPIController.sharedInstance().changeModerationPermission(forAttendeeId: participant.attendeeId, withType: canModerate ? .promoteToModerator : .demoteToParticipant, inRoom: room.token, forAccount: room.account!)
                 self.getParticipants()
             } catch {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change moderation permissions of the participant", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change moderation permissions of the participant", comment: ""), withMessage: nil)
             }
         }
     }
@@ -176,9 +176,9 @@ struct RoomInfoParticipantsSection: View {
     func sendCallNotification(forParticipant participant: NCRoomParticipant) {
         NCAPIController.sharedInstance().sendCallNotification(toAttendee: String(participant.attendeeId), inRoom: room.token, forAccount: room.account!) { error in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not send call notification", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not send call notification", comment: ""), withMessage: nil)
             } else {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Call notification sent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Call notification sent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
             }
 
             self.getParticipants()
@@ -189,10 +189,10 @@ struct RoomInfoParticipantsSection: View {
         Task {
             do {
                 try await NCAPIController.sharedInstance().resendInvitation(toParticipant: String(participant.attendeeId), inRoom: room.token, forAccount: room.account!)
-                NotificationPresenter.shared().present(text: NSLocalizedString("Invitation resent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Invitation resent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                 NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
             } catch {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not resend email invitations", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not resend email invitations", comment: ""), withMessage: nil)
             }
         }
     }
@@ -203,7 +203,7 @@ struct RoomInfoParticipantsSection: View {
         do {
             try await NCAPIController.sharedInstance().removeAttendee(participant.attendeeId, forRoom: room.token, forAccount: activeAccount)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not remove participant", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not remove participant", comment: ""), withMessage: nil)
         }
 
         self.getParticipants()
@@ -219,7 +219,7 @@ struct RoomInfoParticipantsSection: View {
             isBanActionRunning = false
 
             if !success {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not ban participant", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not ban participant", comment: ""), withMessage: nil)
             }
 
             self.getParticipants()
@@ -234,7 +234,7 @@ struct RoomInfoParticipantsSection: View {
                     Button {
                         self.changeModerationPermission(forParticipant: wrappedParticipant, canModerate: false)
                     } label: {
-                        Label(NSLocalizedString("Demote from moderator", comment: ""), systemImage: "person")
+                        Label(TalkLocalizedString("Demote from moderator", comment: ""), systemImage: "person")
                     }
                 }
 
@@ -242,7 +242,7 @@ struct RoomInfoParticipantsSection: View {
                     Button {
                         self.changeModerationPermission(forParticipant: wrappedParticipant, canModerate: true)
                     } label: {
-                        Label(NSLocalizedString("Promote to moderator", comment: ""), systemImage: "crown")
+                        Label(TalkLocalizedString("Promote to moderator", comment: ""), systemImage: "crown")
                     }
                 }
             }
@@ -251,7 +251,7 @@ struct RoomInfoParticipantsSection: View {
                 Button {
                     self.sendCallNotification(forParticipant: wrappedParticipant)
                 } label: {
-                    Label(NSLocalizedString("Send call notification", comment: ""), systemImage: "bell")
+                    Label(TalkLocalizedString("Send call notification", comment: ""), systemImage: "bell")
                 }
             }
 
@@ -260,7 +260,7 @@ struct RoomInfoParticipantsSection: View {
                     Button {
                         self.resendInvitation(forParticipant: wrappedParticipant)
                     } label: {
-                        Label(NSLocalizedString("Resend invitation", comment: ""), systemImage: "envelope")
+                        Label(TalkLocalizedString("Resend invitation", comment: ""), systemImage: "envelope")
                     }
                 }
 
@@ -269,7 +269,7 @@ struct RoomInfoParticipantsSection: View {
                         participantToBan = wrappedParticipant
                         banConfirmationShown = true
                     } label: {
-                        Label(NSLocalizedString("Ban participant", comment: ""), systemImage: "person.badge.minus")
+                        Label(TalkLocalizedString("Ban participant", comment: ""), systemImage: "person.badge.minus")
                     }
                     .foregroundStyle(.primary)
                     .disabled(isBanActionRunning)

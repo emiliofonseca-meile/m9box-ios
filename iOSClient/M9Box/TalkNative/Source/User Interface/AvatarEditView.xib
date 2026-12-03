@@ -9,7 +9,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AvatarEditView" customModule="NextcloudTalk" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AvatarEditView" customModule="Nextcloud" customModuleProvider="target">
             <connections>
                 <outlet property="avatarImageView" destination="P5c-gH-ijQ" id="jla-8k-Ttl"/>
                 <outlet property="cameraButton" destination="DOh-QQ-Zuc" id="541-2C-APt"/>
@@ -33,7 +33,7 @@
                         <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="toF-wm-Jvh">
                             <rect key="frame" x="0.0" y="0.0" width="459" height="110"/>
                             <subviews>
-                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="P5c-gH-ijQ" customClass="AvatarImageView" customModule="NextcloudTalk" customModuleProvider="target">
+                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="P5c-gH-ijQ" customClass="AvatarImageView" customModule="Nextcloud" customModuleProvider="target">
                                     <rect key="frame" x="189.5" y="20" width="80" height="80"/>
                                     <constraints>
                                         <constraint firstAttribute="width" constant="80" id="60X-el-yu8"/>

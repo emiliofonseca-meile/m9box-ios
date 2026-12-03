@@ -53,7 +53,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     private var pendingToStartCallAccountId: String?
     private var pendingToStartCallHasVideo: Bool = false
     private var highlightMessageDict: [AnyHashable: Any]?
-    private var showThreadPushNotification: NCPushNotification?
+    private var showThreadPushNotification: TalkNCPushNotification?
     private var pendingPrivateReplyInternalId: String?
     private var pendingFailedShareJobId: String?
 
@@ -169,7 +169,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
                 return
             }
 
-            let realm = RLMRealm.default()
+            let realm = M9TalkRealm.default
             var roomsWithNewMessages = [NCRoom]()
 
             let bgTask = BGTaskHelper.startBackgroundTask { _ in
@@ -205,7 +205,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
                 if !onlyLastModified {
                     // Delete old rooms
                     let roomsQuery = NSPredicate(format: "accountId = %@ AND lastUpdate != %ld", activeAccount.accountId, updateTimestamp)
-                    let managedRoomsToBeDeleted = NCRoom.objects(with: roomsQuery)
+                    let managedRoomsToBeDeleted = NCRoom.objects(in: M9TalkRealm.default, with: roomsQuery)
 
                     // Delete messages, chat blocks and threads from old rooms
                     for case let managedRoom as NCRoom in managedRoomsToBeDeleted {
@@ -216,15 +216,15 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
                         }
 
                         let messagesAndBlocksQuery = NSPredicate(format: "accountId = %@ AND token = %@", activeAccount.accountId, managedRoom.token)
-                        realm.deleteObjects(NCChatMessage.objects(with: messagesAndBlocksQuery))
-                        realm.deleteObjects(NCChatBlock.objects(with: messagesAndBlocksQuery))
+                        realm.deleteObjects(NCChatMessage.objects(in: M9TalkRealm.default, with: messagesAndBlocksQuery))
+                        realm.deleteObjects(NCChatBlock.objects(in: M9TalkRealm.default, with: messagesAndBlocksQuery))
 
                         let threadsQuery = NSPredicate(format: "accountId = %@ AND roomToken = %@", activeAccount.accountId, managedRoom.token)
-                        realm.deleteObjects(NCThread.objects(with: threadsQuery))
+                        realm.deleteObjects(NCThread.objects(in: M9TalkRealm.default, with: threadsQuery))
 
                         if managedRoom.isFederated {
                             let federatedCapabilities = NSPredicate(format: "accountId = %@ AND remoteServer = %@ AND roomToken = %@", activeAccount.accountId, managedRoom.remoteServer, managedRoom.token)
-                            realm.deleteObjects(FederatedCapabilities.objects(with: federatedCapabilities))
+                            realm.deleteObjects(FederatedCapabilities.objects(in: M9TalkRealm.default, with: federatedCapabilities))
                         }
                     }
 
@@ -351,19 +351,19 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     public func deleteRoom(withConfirmation room: NCRoom, withStartedBlock startedBlock: (() -> Void)? = nil, withFinishedBlock finishedBlock: ((_ success: Bool) -> Void)? = nil) {
-        self.deleteRoom(withConfirmation: room, withTitle: NSLocalizedString("Delete conversation", comment: ""), withMessage: room.deletionMessage, withKeepOption: false, withStartedBlock: startedBlock, withFinishedBlock: finishedBlock)
+        self.deleteRoom(withConfirmation: room, withTitle: TalkLocalizedString("Delete conversation", comment: ""), withMessage: room.deletionMessage, withKeepOption: false, withStartedBlock: startedBlock, withFinishedBlock: finishedBlock)
     }
 
     public func deleteEventRoomWithConfirmationAfterCall(_ room: NCRoom) {
-        var title = NSLocalizedString("Delete conversation", comment: "")
-        var message = NSLocalizedString("The call for this event ended. Do you want to delete this conversation for everyone?", comment: "")
+        var title = TalkLocalizedString("Delete conversation", comment: "")
+        var message = TalkLocalizedString("The call for this event ended. Do you want to delete this conversation for everyone?", comment: "")
 
         // A retention message is only returned when auto-deletion is enabled on the server
         let eventRetentionMessage = room.eventRetentionMessage
         let isRetentionEnabled = eventRetentionMessage != nil
 
         if let eventRetentionMessage {
-            title = NSLocalizedString("Do you want to delete this conversation?", comment: "")
+            title = TalkLocalizedString("Do you want to delete this conversation?", comment: "")
             message = eventRetentionMessage
         }
 
@@ -371,15 +371,15 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     public func deleteClassifiedRoomWithConfirmationAfterCall(_ room: NCRoom) {
-        var title = NSLocalizedString("Delete conversation", comment: "")
-        var message = NSLocalizedString("The call in this classified conversation ended. Do you want to delete this conversation for everyone?", comment: "")
+        var title = TalkLocalizedString("Delete conversation", comment: "")
+        var message = TalkLocalizedString("The call in this classified conversation ended. Do you want to delete this conversation for everyone?", comment: "")
 
         // A retention message is only returned when auto-deletion is enabled on the server
         let classifiedRetentionMessage = room.classifiedRetentionMessage
         let isRetentionEnabled = classifiedRetentionMessage != nil
 
         if let classifiedRetentionMessage {
-            title = NSLocalizedString("Do you want to delete this conversation?", comment: "")
+            title = TalkLocalizedString("Do you want to delete this conversation?", comment: "")
             message = classifiedRetentionMessage
         }
 
@@ -393,7 +393,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         let confirmDialog = UIAlertController(title: title, message: message, preferredStyle: .alert)
 
         if keepOption {
-            let keepAction = UIAlertAction(title: NSLocalizedString("Keep", comment: ""), style: .default) { _ in
+            let keepAction = UIAlertAction(title: TalkLocalizedString("Keep", comment: ""), style: .default) { _ in
                 startedBlock?()
 
                 NCAPIController.sharedInstance().unbindRoomFromObject(room.token, forAccount: account) { error in
@@ -410,8 +410,8 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
         // Delete option
         let deleteTitle = keepOption ?
-        NSLocalizedString("Delete now", comment: "Delete a conversation right now without waiting for auto-deletion") :
-        NSLocalizedString("Delete", comment: "")
+        TalkLocalizedString("Delete now", comment: "Delete a conversation right now without waiting for auto-deletion") :
+        TalkLocalizedString("Delete", comment: "")
 
         let confirmAction = UIAlertAction(title: deleteTitle, style: .destructive) { _ in
             NCUserInterfaceController.sharedInstance().presentConversationsList()
@@ -432,7 +432,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         confirmDialog.addAction(confirmAction)
 
         // Cancel option
-        let cancelTitle = keepOption ? NSLocalizedString("Dismiss", comment: "") : NSLocalizedString("Cancel", comment: "")
+        let cancelTitle = keepOption ? TalkLocalizedString("Dismiss", comment: "") : TalkLocalizedString("Cancel", comment: "")
 
         let cancelAction = UIAlertAction(title: cancelTitle, style: .cancel)
         confirmDialog.addAction(cancelAction)
@@ -813,7 +813,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     func joinAudioCallAccepted(notification: Notification) {
-        guard let pushNotification = notification.userInfo?["pushNotification"] as? NCPushNotification
+        guard let pushNotification = notification.userInfo?["pushNotification"] as? TalkNCPushNotification
         else { return }
 
         self.checkForAccountChange(pushNotification.accountId)
@@ -821,7 +821,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     func joinVideoCallAccepted(notification: Notification) {
-        guard let pushNotification = notification.userInfo?["pushNotification"] as? NCPushNotification
+        guard let pushNotification = notification.userInfo?["pushNotification"] as? TalkNCPushNotification
         else { return }
 
         self.checkForAccountChange(pushNotification.accountId)
@@ -829,7 +829,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     func joinChat(notification: Notification) {
-        guard let pushNotification = notification.userInfo?["pushNotification"] as? NCPushNotification
+        guard let pushNotification = notification.userInfo?["pushNotification"] as? TalkNCPushNotification
         else { return }
 
         self.checkForAccountChange(pushNotification.accountId)
@@ -1272,24 +1272,24 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
         switch statusCode {
         case 0:
-            errorReason = NSLocalizedString("No response from server", comment: "")
+            errorReason = TalkLocalizedString("No response from server", comment: "")
         case 403:
             if statusReason == "ban" {
-                errorReason = NSLocalizedString("No permission to join this conversation", comment: "")
+                errorReason = TalkLocalizedString("No permission to join this conversation", comment: "")
             } else {
-                errorReason = NSLocalizedString("The password is wrong", comment: "")
+                errorReason = TalkLocalizedString("The password is wrong", comment: "")
             }
         case 404:
-            errorReason = NSLocalizedString("Conversation not found", comment: "")
+            errorReason = TalkLocalizedString("Conversation not found", comment: "")
         case 409:
             // Currently not triggered, needs to be enabled in API with sending force=false
-            errorReason = NSLocalizedString("Duplicate session", comment: "")
+            errorReason = TalkLocalizedString("Duplicate session", comment: "")
         case 422:
-            errorReason = NSLocalizedString("Remote server is unreachable", comment: "")
+            errorReason = TalkLocalizedString("Remote server is unreachable", comment: "")
         case 503:
-            errorReason = NSLocalizedString("Server is currently in maintenance mode", comment: "")
+            errorReason = TalkLocalizedString("Server is currently in maintenance mode", comment: "")
         default:
-            errorReason = NSLocalizedString("Unknown error occurred", comment: "")
+            errorReason = TalkLocalizedString("Unknown error occurred", comment: "")
         }
 
         return errorReason
@@ -1311,7 +1311,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             query = NSPredicate(format: "isOfflineMessage = true")
         }
 
-        let managedTemporaryMessages = NCChatMessage.objects(with: query)
+        let managedTemporaryMessages = NCChatMessage.objects(in: M9TalkRealm.default, with: query)
         let twelveHoursAgoTimestamp = Int(Date().timeIntervalSince1970 - (60 * 60 * 12))
 
         for case let offlineMessage as NCChatMessage in managedTemporaryMessages {

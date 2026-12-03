@@ -14,7 +14,7 @@ import UIKit
     private var backgroundView: UIVisualEffectView?
 
     private lazy var activityIndicator = {
-        let activityIndicator = NCActivityIndicator(frame: .init(x: 0, y: 0, width: 24, height: 24))
+        let activityIndicator = TalkActivityIndicator(frame: .init(x: 0, y: 0, width: 24, height: 24))
         activityIndicator.translatesAutoresizingMaskIntoConstraints = false
         activityIndicator.radius = 9
         activityIndicator.strokeWidth = 2
@@ -28,7 +28,7 @@ import UIKit
         retryButton.translatesAutoresizingMaskIntoConstraints = false
         retryButton.setImage(UIImage(systemName: "arrow.clockwise"), for: .normal)
         retryButton.isHidden = true
-        retryButton.accessibilityLabel = NSLocalizedString("Retry", comment: "Retry downloading the original file")
+        retryButton.accessibilityLabel = TalkLocalizedString("Retry", comment: "Retry downloading the original file")
         retryButton.addAction(UIAction { [weak self] _ in
             self?.retryHandler?()
         }, for: .touchUpInside)
@@ -63,7 +63,7 @@ import UIKit
         ])
 
         self.isAccessibilityElement = true
-        self.accessibilityLabel = NSLocalizedString("Downloading full quality media", comment: "Accessibility label of the indicator shown while the original file is downloaded")
+        self.accessibilityLabel = TalkLocalizedString("Downloading full quality media", comment: "Accessibility label of the indicator shown while the original file is downloaded")
         self.accessibilityTraits = .updatesFrequently
     }
 

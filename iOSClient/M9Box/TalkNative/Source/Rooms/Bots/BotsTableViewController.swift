@@ -25,13 +25,13 @@
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Bots", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Bots", comment: "")
 
         self.tableView.register(UINib(nibName: BotCell.identifier, bundle: nil), forCellReuseIdentifier: BotCell.identifier)
         self.tableView.backgroundView = backgroundView
         self.tableView.sectionHeaderTopPadding = 0
 
-        self.backgroundView.placeholderTextView.text = NSLocalizedString("No bots available for this conversation", comment: "")
+        self.backgroundView.placeholderTextView.text = TalkLocalizedString("No bots available for this conversation", comment: "")
         self.backgroundView.setImage(UIImage(named: "custom.laptopcomputer.badge.person.crop.slash"))
         self.backgroundView.placeholderView.isHidden = !self.bots.isEmpty
 

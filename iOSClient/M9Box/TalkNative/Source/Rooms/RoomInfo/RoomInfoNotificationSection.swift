@@ -73,7 +73,7 @@ struct RoomInfoNotificationSection: View {
     func setNotificationLevel(toLevel newLevel: NCRoomNotificationLevel) async {
         let success = await NCAPIController.sharedInstance().setNotificationLevel(level: newLevel, forRoom: room.token, forAccount: room.account!)
         if !success {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change notifications setting", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change notifications setting", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -82,7 +82,7 @@ struct RoomInfoNotificationSection: View {
     func setCallNotifications(toEnabled newValue: Bool) async {
         let success = await NCAPIController.sharedInstance().setCallNotificationLevel(enabled: newValue, forRoom: room.token, forAccount: room.account!)
         if !success {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change call notifications setting", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change call notifications setting", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -93,7 +93,7 @@ struct RoomInfoNotificationSection: View {
             let updatedRoom = try await NCAPIController.sharedInstance().setImportantState(enabled: newValue, forRoom: room.token, forAccount: room.account!)
             self.room = updatedRoom!
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change important conversation setting", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change important conversation setting", comment: ""), withMessage: nil)
             NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
         }
     }
@@ -102,7 +102,7 @@ struct RoomInfoNotificationSection: View {
         if let updatedRoom = try? await NCAPIController.sharedInstance().setSensitiveState(enabled: newValue, forRoom: room.token, forAccount: room.account!) {
             self.room = updatedRoom
         } else {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change sensitive conversation setting", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change sensitive conversation setting", comment: ""), withMessage: nil)
             NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
         }
     }

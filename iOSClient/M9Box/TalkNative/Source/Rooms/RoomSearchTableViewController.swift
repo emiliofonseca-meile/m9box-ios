@@ -39,7 +39,7 @@ class RoomSearchTableViewController: UITableViewController {
 
         // Contacts placeholder view
         roomSearchBackgroundView.setImage(UIImage(named: "conversations-placeholder"))
-        roomSearchBackgroundView.placeholderTextView.text = NSLocalizedString("No results found", comment: "")
+        roomSearchBackgroundView.placeholderTextView.text = TalkLocalizedString("No results found", comment: "")
         roomSearchBackgroundView.placeholderView.isHidden = true
         roomSearchBackgroundView.loadingView.startAnimating()
         self.tableView.backgroundView = roomSearchBackgroundView
@@ -221,13 +221,13 @@ class RoomSearchTableViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch searchSections()[section] {
         case .filtered:
-            return NSLocalizedString("Conversations", comment: "")
+            return TalkLocalizedString("Conversations", comment: "")
         case .users:
-            return NSLocalizedString("Users", comment: "")
+            return TalkLocalizedString("Users", comment: "")
         case .listable:
-            return NSLocalizedString("Open conversations", comment: "TRANSLATORS 'Open conversations' as a type of conversation. 'Open conversations' are conversations that can be found by other users")
+            return TalkLocalizedString("Open conversations", comment: "TRANSLATORS 'Open conversations' as a type of conversation. 'Open conversations' are conversations that can be found by other users")
         case .messages:
-            return NSLocalizedString("Messages", comment: "")
+            return TalkLocalizedString("Messages", comment: "")
         }
     }
 

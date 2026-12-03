@@ -38,81 +38,81 @@ public class NCSystemMessageLocalizer: NSObject {
             if silentCall {
                 if message.isMessage(from: account.userId) {
                     return room.isOneToOne
-                        ? NSLocalizedString("Outgoing silent call", comment: "")
-                        : NSLocalizedString("You started a silent call", comment: "")
+                        ? TalkLocalizedString("Outgoing silent call", comment: "")
+                        : TalkLocalizedString("You started a silent call", comment: "")
                 } else {
                     return room.isOneToOne
-                        ? NSLocalizedString("Incoming silent call", comment: "")
-                        : NSLocalizedString("{actor} started a silent call", comment: "")
+                        ? TalkLocalizedString("Incoming silent call", comment: "")
+                        : TalkLocalizedString("{actor} started a silent call", comment: "")
                 }
             } else {
                 if message.isMessage(from: account.userId) {
                     return room.isOneToOne
-                        ? NSLocalizedString("Outgoing call", comment: "")
-                        : NSLocalizedString("You started a call", comment: "")
+                        ? TalkLocalizedString("Outgoing call", comment: "")
+                        : TalkLocalizedString("You started a call", comment: "")
                 } else {
                     return room.isOneToOne
-                        ? NSLocalizedString("Incoming call", comment: "")
-                        : NSLocalizedString("{actor} started a call", comment: "")
+                        ? TalkLocalizedString("Incoming call", comment: "")
+                        : TalkLocalizedString("{actor} started a call", comment: "")
                 }
             }
 
         case "call_joined":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You joined the call", comment: "")
-                : NSLocalizedString("{actor} joined the call", comment: "")
+                ? TalkLocalizedString("You joined the call", comment: "")
+                : TalkLocalizedString("{actor} joined the call", comment: "")
 
         case "call_left":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You left the call", comment: "")
-                : NSLocalizedString("{actor} left the call", comment: "")
+                ? TalkLocalizedString("You left the call", comment: "")
+                : TalkLocalizedString("{actor} left the call", comment: "")
 
         case "moderator_promoted", "guest_moderator_promoted":
             if message.isMessage(from: account.userId) {
-                return NSLocalizedString("You promoted {user} to moderator", comment: "")
+                return TalkLocalizedString("You promoted {user} to moderator", comment: "")
             } else if message.userParameterRefersTo(account.userId) {
                 return message.isFromCommandLine
-                    ? NSLocalizedString("An administrator promoted you to moderator", comment: "")
-                    : NSLocalizedString("{actor} promoted you to moderator", comment: "")
+                    ? TalkLocalizedString("An administrator promoted you to moderator", comment: "")
+                    : TalkLocalizedString("{actor} promoted you to moderator", comment: "")
             }
             return message.isFromCommandLine
-                ? NSLocalizedString("An administrator promoted {user} to moderator", comment: "")
-                : NSLocalizedString("{actor} promoted {user} to moderator", comment: "")
+                ? TalkLocalizedString("An administrator promoted {user} to moderator", comment: "")
+                : TalkLocalizedString("{actor} promoted {user} to moderator", comment: "")
 
         case "moderator_demoted", "guest_moderator_demoted":
             if message.isMessage(from: account.userId) {
-                return NSLocalizedString("You demoted {user} from moderator", comment: "")
+                return TalkLocalizedString("You demoted {user} from moderator", comment: "")
             } else if message.userParameterRefersTo(account.userId) {
                 return message.isFromCommandLine
-                    ? NSLocalizedString("An administrator demoted you from moderator", comment: "")
-                    : NSLocalizedString("{actor} demoted you from moderator", comment: "")
+                    ? TalkLocalizedString("An administrator demoted you from moderator", comment: "")
+                    : TalkLocalizedString("{actor} demoted you from moderator", comment: "")
             }
             return message.isFromCommandLine
-                ? NSLocalizedString("An administrator demoted {user} from moderator", comment: "")
-                : NSLocalizedString("{actor} demoted {user} from moderator", comment: "")
+                ? TalkLocalizedString("An administrator demoted {user} from moderator", comment: "")
+                : TalkLocalizedString("{actor} demoted {user} from moderator", comment: "")
 
         case "history_cleared":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You cleared the history of the conversation", comment: "")
-                : NSLocalizedString("{actor} cleared the history of the conversation", comment: "")
+                ? TalkLocalizedString("You cleared the history of the conversation", comment: "")
+                : TalkLocalizedString("{actor} cleared the history of the conversation", comment: "")
 
         case "poll_voted":
-            return NSLocalizedString("Someone voted on the poll {poll}", comment: "")
+            return TalkLocalizedString("Someone voted on the poll {poll}", comment: "")
 
         case "poll_closed":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You ended the poll {poll}", comment: "")
-                : NSLocalizedString("{actor} ended the poll {poll}", comment: "")
+                ? TalkLocalizedString("You ended the poll {poll}", comment: "")
+                : TalkLocalizedString("{actor} ended the poll {poll}", comment: "")
 
         case "recording_started":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You started the video recording", comment: "")
-                : NSLocalizedString("{actor} started the video recording", comment: "")
+                ? TalkLocalizedString("You started the video recording", comment: "")
+                : TalkLocalizedString("{actor} started the video recording", comment: "")
 
         case "recording_stopped":
             return message.isMessage(from: account.userId)
-                ? NSLocalizedString("You stopped the video recording", comment: "")
-                : NSLocalizedString("{actor} stopped the video recording", comment: "")
+                ? TalkLocalizedString("You stopped the video recording", comment: "")
+                : TalkLocalizedString("{actor} stopped the video recording", comment: "")
 
         default:
             // Unknown system messages, fall back to the chat API.
@@ -128,13 +128,13 @@ public class NCSystemMessageLocalizer: NSObject {
     // actorId/actorType is the original author of the deleted message.
     public static func localizedDeletedMessage(for message: NCChatMessage, withParent parent: NCChatMessage, account: TalkAccount) -> String {
         if message.isMessage(from: account.userId) {
-            return NSLocalizedString("Message deleted by you", comment: "")
+            return TalkLocalizedString("Message deleted by you", comment: "")
         }
 
         if message.actorId == parent.actorId, message.actorType == parent.actorType {
-            return NSLocalizedString("Message deleted by author", comment: "")
+            return TalkLocalizedString("Message deleted by author", comment: "")
         }
 
-        return NSLocalizedString("Message deleted by {actor}", comment: "")
+        return TalkLocalizedString("Message deleted by {actor}", comment: "")
     }
 }

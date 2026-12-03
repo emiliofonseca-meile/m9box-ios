@@ -20,7 +20,7 @@ import Foundation
             guard let self else { return }
 
             guard let messages, !messages.isEmpty else {
-                let errorMessage = NSLocalizedString("Unable to get context of the message", comment: "")
+                let errorMessage = TalkLocalizedString("Unable to get context of the message", comment: "")
                 NotificationPresenter.shared().present(text: errorMessage, dismissAfterDelay: 5.0, includedStyle: .dark)
                 return
             }
@@ -30,7 +30,7 @@ import Foundation
         }
 
         if closeButton {
-            self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Close", comment: ""), primaryAction: UIAction { [unowned self] _ in
+            self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: TalkLocalizedString("Close", comment: ""), primaryAction: UIAction { [unowned self] _ in
                 self.dismiss(animated: true)
             })
         }

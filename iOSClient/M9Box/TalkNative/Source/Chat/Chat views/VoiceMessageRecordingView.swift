@@ -50,7 +50,7 @@ class VoiceMessageRecordingView: UIView {
         recordingImageView.tintColor = .systemRed
         recordingImageView.contentMode = .scaleAspectFit
 
-        let swipeToCancelString = NSLocalizedString("Slide to cancel", comment: "")
+        let swipeToCancelString = TalkLocalizedString("Slide to cancel", comment: "")
         slideToCancelHintLabel.text = "<< \(swipeToCancelString)"
     }
 

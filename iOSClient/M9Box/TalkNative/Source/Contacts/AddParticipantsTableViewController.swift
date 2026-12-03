@@ -72,7 +72,7 @@ class AddParticipantsTableViewController: UITableViewController, UISearchBarDele
         // Contacts placeholder view
         participantsBackgroundView = PlaceholderView()
         participantsBackgroundView.setImage(UIImage(named: "contacts-placeholder"))
-        participantsBackgroundView.placeholderTextView.text = NSLocalizedString("No participants found", comment: "")
+        participantsBackgroundView.placeholderTextView.text = TalkLocalizedString("No participants found", comment: "")
         participantsBackgroundView.placeholderView.isHidden = true
         participantsBackgroundView.loadingView.startAnimating()
         self.tableView.backgroundView = participantsBackgroundView
@@ -89,7 +89,7 @@ class AddParticipantsTableViewController: UITableViewController, UISearchBarDele
 
         let cancelButton = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelButtonPressed))
         self.navigationController?.navigationBar.topItem?.leftBarButtonItem = cancelButton
-        self.navigationItem.title = NSLocalizedString("Add participants", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Add participants", comment: "")
 
         // Fix uisearchcontroller animation
         self.extendedLayoutIncludesOpaqueBars = true
@@ -166,10 +166,10 @@ class AddParticipantsTableViewController: UITableViewController, UISearchBarDele
             _ = try await NCAPIController.sharedInstance().addParticipant(participant.userId, ofType: participant.source, toRoom: room.token, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
             return true
         } catch {
-            let alert = UIAlertController(title: NSLocalizedString("Could not add participant", comment: ""),
-                                          message: String(format: NSLocalizedString("An error occurred while adding %@ to the room", comment: ""), participant.name),
+            let alert = UIAlertController(title: TalkLocalizedString("Could not add participant", comment: ""),
+                                          message: String(format: TalkLocalizedString("An error occurred while adding %@ to the room", comment: ""), participant.name),
                                           preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+            alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
             NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
             return false
         }
@@ -211,10 +211,10 @@ class AddParticipantsTableViewController: UITableViewController, UISearchBarDele
 
             self.removeAddingParticipantsView()
             if error != nil {
-                let alert = UIAlertController(title: NSLocalizedString("Could not start group conversation", comment: ""),
-                                              message: NSLocalizedString("An error occurred while starting a new group conversation", comment: ""),
+                let alert = UIAlertController(title: TalkLocalizedString("Could not start group conversation", comment: ""),
+                                              message: TalkLocalizedString("An error occurred while starting a new group conversation", comment: ""),
                                               preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+                alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
                 NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
             } else if let createdRoom {
                 self.navigationController?.dismiss(animated: true) {
@@ -229,7 +229,7 @@ class AddParticipantsTableViewController: UITableViewController, UISearchBarDele
         if room == nil {
             addButton = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(addButtonPressed))
         } else if !selectedParticipants.isEmpty {
-            addButton = UIBarButtonItem(title: String(format: NSLocalizedString("Add (%lu)", comment: ""), selectedParticipants.count),
+            addButton = UIBarButtonItem(title: String(format: TalkLocalizedString("Add (%lu)", comment: ""), selectedParticipants.count),
                                         style: .plain, target: self, action: #selector(addButtonPressed))
         }
 

@@ -9,7 +9,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="ChatInfoView" customModule="NextcloudTalk" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="ChatInfoView" customModule="Nextcloud" customModuleProvider="target">
             <connections>
                 <outlet property="containerView" destination="Xgg-Fn-Vib" id="Cw5-tw-a8x"/>
                 <outlet property="contentView" destination="iN0-l3-epB" id="vye-Wh-F2z"/>
@@ -35,12 +35,12 @@
                         <stackView opaque="NO" contentMode="scaleAspectFit" distribution="fillProportionally" alignment="center" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="9XV-8e-7fV">
                             <rect key="frame" x="120" y="44.333333333333343" width="166" height="36.666666666666657"/>
                             <subviews>
-                                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="NJy-65-6D9" customClass="NCButton" customModule="NextcloudTalk" customModuleProvider="target">
+                                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="NJy-65-6D9" customClass="NCButton" customModule="Nextcloud" customModuleProvider="target">
                                     <rect key="frame" x="0.0" y="1.3333333333333286" width="75" height="34.333333333333336"/>
                                     <state key="normal" title="Button"/>
                                     <buttonConfiguration key="configuration" style="plain" title="Button"/>
                                 </button>
-                                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="F1h-Ug-LYT" customClass="NCButton" customModule="NextcloudTalk" customModuleProvider="target">
+                                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="F1h-Ug-LYT" customClass="NCButton" customModule="Nextcloud" customModuleProvider="target">
                                     <rect key="frame" x="91" y="1.3333333333333286" width="75" height="34.333333333333336"/>
                                     <state key="normal" title="Button"/>
                                     <buttonConfiguration key="configuration" style="plain" title="Button"/>

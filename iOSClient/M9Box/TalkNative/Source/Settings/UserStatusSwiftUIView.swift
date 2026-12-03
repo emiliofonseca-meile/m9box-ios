@@ -43,7 +43,7 @@ struct UserStatusSwiftUIView: View {
                         NavigationLink(destination: {
                             UserStatusMessageSwiftUIView(changed: $changed)
                         }, label: {
-                            Text(userStatus.readableUserStatusMessage().isEmpty ? NSLocalizedString("What is your status?", comment: "") : userStatus.readableUserStatusMessage() )
+                            Text(userStatus.readableUserStatusMessage().isEmpty ? TalkLocalizedString("What is your status?", comment: "") : userStatus.readableUserStatusMessage() )
                         })
                     }
 
@@ -62,7 +62,7 @@ struct UserStatusSwiftUIView: View {
                     }
                 }
             }
-            .navigationBarTitle(Text(NSLocalizedString("Status", comment: "")), displayMode: .inline)
+            .navigationBarTitle(Text(TalkLocalizedString("Status", comment: "")), displayMode: .inline)
             .navigationBarHidden(false)
             .toolbar(content: {
                 ToolbarItem(placement: .navigationBarLeading) {

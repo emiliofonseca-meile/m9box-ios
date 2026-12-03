@@ -223,7 +223,7 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
         self.signalingController.updateSignalingSettings { _ in
             if self.isCallEncryptionEnabled, self.callEncryption == nil {
                 NCLog.log("End-to-end encrypted call without the high-performance backend for token \(self.room.token)")
-                let errorReason = NSLocalizedString("End-to-end encrypted calls require the high-performance backend", comment: "")
+                let errorReason = TalkLocalizedString("End-to-end encrypted calls require the high-performance backend", comment: "")
                 self.delegate?.callControllerDidFailedJoiningCall(self, statusCode: 0, errorReason: errorReason)
                 return
             }
@@ -304,17 +304,17 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
     private func getJoinCallErrorReason(_ statusCode: Int) -> String {
         switch statusCode {
         case 0:
-            return NSLocalizedString("No response from server", comment: "")
+            return TalkLocalizedString("No response from server", comment: "")
         case 400:
-            return NSLocalizedString("Recording consent is required", comment: "")
+            return TalkLocalizedString("Recording consent is required", comment: "")
         case 403:
-            return NSLocalizedString("This conversation is read-only", comment: "")
+            return TalkLocalizedString("This conversation is read-only", comment: "")
         case 404:
-            return NSLocalizedString("Conversation not found or not joined", comment: "")
+            return TalkLocalizedString("Conversation not found or not joined", comment: "")
         case 412:
-            return NSLocalizedString("Lobby is still active and you're not a moderator", comment: "")
+            return TalkLocalizedString("Lobby is still active and you're not a moderator", comment: "")
         default:
-            return NSLocalizedString("Unknown error occurred", comment: "")
+            return TalkLocalizedString("Unknown error occurred", comment: "")
         }
     }
 
@@ -1419,7 +1419,7 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
         guard self.isCallEncryptionEnabled, self.callEncryption == nil else { return true }
 
         NCLog.log("Not publishing, the call is end-to-end encrypted but there is no key exchange")
-        let errorReason = NSLocalizedString("End-to-end encryption could not be set up for this call", comment: "")
+        let errorReason = TalkLocalizedString("End-to-end encryption could not be set up for this call", comment: "")
         self.delegate?.callControllerDidFailedJoiningCall(self, statusCode: 0, errorReason: errorReason)
         return false
     }

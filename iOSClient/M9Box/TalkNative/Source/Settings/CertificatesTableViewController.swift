@@ -36,7 +36,7 @@ class CertificatesTableViewController: UITableViewController {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Certificates", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Certificates", comment: "")
 
         self.tableView.register(SubtitleTableViewCell.self, forCellReuseIdentifier: cellIdentifier)
 
@@ -76,7 +76,7 @@ class CertificatesTableViewController: UITableViewController {
         }
 
         let emptyLabel = UILabel()
-        emptyLabel.text = NSLocalizedString("No accepted certificates", comment: "")
+        emptyLabel.text = TalkLocalizedString("No accepted certificates", comment: "")
         emptyLabel.textColor = .secondaryLabel
         emptyLabel.textAlignment = .center
         tableView.backgroundView = emptyLabel
@@ -95,7 +95,7 @@ class CertificatesTableViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard !certificates.isEmpty else { return nil }
 
-        return NSLocalizedString("Certificates you chose to trust for servers whose identity could not be verified. Each certificate is only trusted for the server it was accepted for.", comment: "")
+        return TalkLocalizedString("Certificates you chose to trust for servers whose identity could not be verified. Each certificate is only trusted for the server it was accepted for.", comment: "")
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -112,7 +112,7 @@ class CertificatesTableViewController: UITableViewController {
         }
 
         if let acceptedDate = certificate.acceptedDate {
-            let acceptedString = NSLocalizedString("Accepted on %@", comment: "Date when a certificate was accepted, e.g. 'Accepted on Oct 31, 2026'")
+            let acceptedString = TalkLocalizedString("Accepted on %@", comment: "Date when a certificate was accepted, e.g. 'Accepted on Oct 31, 2026'")
             subtitleComponents.append(String(format: acceptedString, NCUtils.readableDate(fromDate: acceptedDate)))
         }
 
@@ -132,16 +132,16 @@ class CertificatesTableViewController: UITableViewController {
 
     private func showRemoveCertificateConfirmation(at indexPath: IndexPath, completionHandler: @escaping (Bool) -> Void) {
         let certificate = certificates[indexPath.row]
-        let messageFormat = NSLocalizedString("Do you really want to remove the certificate for “%@”? It will remain trusted until the app is restarted.", comment: "")
-        let confirmDialog = UIAlertController(title: NSLocalizedString("Remove certificate", comment: ""),
+        let messageFormat = TalkLocalizedString("Do you really want to remove the certificate for “%@”? It will remain trusted until the app is restarted.", comment: "")
+        let confirmDialog = UIAlertController(title: TalkLocalizedString("Remove certificate", comment: ""),
                                               message: String(format: messageFormat, certificate.host),
                                               preferredStyle: .alert)
 
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Remove", comment: "Generic 'Remove' button label, e.g. an account or a date"), style: .destructive) { _ in
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Remove", comment: "Generic 'Remove' button label, e.g. an account or a date"), style: .destructive) { _ in
             self.removeCertificate(at: indexPath)
             completionHandler(true)
         })
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
             completionHandler(false)
         })
 

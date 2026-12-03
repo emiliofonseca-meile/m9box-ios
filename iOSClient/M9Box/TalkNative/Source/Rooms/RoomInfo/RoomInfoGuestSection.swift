@@ -51,7 +51,7 @@ struct RoomInfoGuestSection: View {
 
         method(room.token, room.account!) { error in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change sharing permissions of the conversation", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change sharing permissions of the conversation", comment: ""), withMessage: nil)
             } else if makePublic {
                 NCUserInterfaceController.sharedInstance().presentShareLinkDialog(for: room, inViewContoller: nil, for: nil)
             }
@@ -64,10 +64,10 @@ struct RoomInfoGuestSection: View {
         Task {
             do {
                 try await NCAPIController.sharedInstance().resendInvitation(toParticipant: nil, inRoom: room.token, forAccount: room.account!)
-                NotificationPresenter.shared().present(text: NSLocalizedString("Invitations resent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Invitations resent", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                 NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
             } catch {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not resend email invitations", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not resend email invitations", comment: ""), withMessage: nil)
             }
         }
     }

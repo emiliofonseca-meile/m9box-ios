@@ -77,13 +77,13 @@ extension UserProfileTableViewController {
 
     func showEditButton() {
         self.editButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.edit, target: self, action: #selector(editButtonPressed))
-        self.editButton.accessibilityHint = NSLocalizedString("Double tap to edit profile", comment: "")
+        self.editButton.accessibilityHint = TalkLocalizedString("Double tap to edit profile", comment: "")
         self.navigationItem.rightBarButtonItem = editButton
     }
 
     func showDoneButton() {
         self.editButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.done, target: self, action: #selector(editButtonPressed))
-        self.editButton.accessibilityHint = NSLocalizedString("Double tap to end editing profile", comment: "")
+        self.editButton.accessibilityHint = TalkLocalizedString("Double tap to end editing profile", comment: "")
         self.navigationItem.rightBarButtonItem = editButton
     }
 
@@ -116,22 +116,22 @@ extension UserProfileTableViewController {
         // That's the reason why we check the field instead of textfield.tag
         switch field {
         case kNameTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting user name", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting user name", comment: "")
         case kEmailTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting email address", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting email address", comment: "")
         case kPhoneTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting phone number", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting phone number", comment: "")
         case kAddressTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting address", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting address", comment: "")
         case kWebsiteTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting website", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting website", comment: "")
         case kTwitterTextFieldTag:
-            errorDescription = NSLocalizedString("An error occurred setting Twitter account", comment: "")
+            errorDescription = TalkLocalizedString("An error occurred setting Twitter account", comment: "")
         default:
             break
         }
         let errorDialog = UIAlertController(title: errorDescription, message: nil, preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { _ in
             if self.isEditable {
                 textField?.becomeFirstResponder()
             }
@@ -165,31 +165,31 @@ extension UserProfileTableViewController {
         if sender.tag == kNameTextFieldTag {
             field = UserProfileField.displayNameScope
             currentValue = account.userDisplayNameScope
-            title = NSLocalizedString("Full name", comment: "")
+            title = TalkLocalizedString("Full name", comment: "")
         } else if sender.tag == kEmailTextFieldTag {
             field = UserProfileField.emailScope
             currentValue = account.emailScope
-            title = NSLocalizedString("Email", comment: "")
+            title = TalkLocalizedString("Email", comment: "")
         } else if sender.tag == kPhoneTextFieldTag {
             field = UserProfileField.phoneScope
             currentValue = account.phoneScope
-            title = NSLocalizedString("Phone number", comment: "")
+            title = TalkLocalizedString("Phone number", comment: "")
         } else if sender.tag == kAddressTextFieldTag {
             field = UserProfileField.addressScope
             currentValue = account.addressScope
-            title = NSLocalizedString("Address", comment: "")
+            title = TalkLocalizedString("Address", comment: "")
         } else if sender.tag == kWebsiteTextFieldTag {
             field = UserProfileField.websiteScope
             currentValue = account.websiteScope
-            title = NSLocalizedString("Website", comment: "")
+            title = TalkLocalizedString("Website", comment: "")
         } else if sender.tag == kTwitterTextFieldTag {
             field = UserProfileField.twitterScope
             currentValue = account.twitterScope
-            title = NSLocalizedString("Twitter", comment: "")
+            title = TalkLocalizedString("Twitter", comment: "")
         } else if sender.tag == kAvatarScopeButtonTag {
             field = UserProfileField.avatarScope
             currentValue = account.avatarScope
-            title = NSLocalizedString("Profile picture", comment: "")
+            title = TalkLocalizedString("Profile picture", comment: "")
         } else {
             return
         }
@@ -202,23 +202,23 @@ extension UserProfileTableViewController {
 
         let privateOption = setupDetailedOption(identifier: UserProfileScope.private,
                                                 image: UIImage(systemName: "iphone")?.applyingSymbolConfiguration(iconConfiguration),
-                                                title: NSLocalizedString("Private", comment: "Visibility scope of a profile field: only people matched by phone number"),
-                                                subtitle: NSLocalizedString("Only visible to people matched via phone number integration", comment: ""),
+                                                title: TalkLocalizedString("Private", comment: "Visibility scope of a profile field: only people matched by phone number"),
+                                                subtitle: TalkLocalizedString("Only visible to people matched via phone number integration", comment: ""),
                                                 selected: currentValue == UserProfileScope.private)
         let localOption = setupDetailedOption(identifier: UserProfileScope.local,
                                               image: UIImage(systemName: "lock")?.applyingSymbolConfiguration(iconConfiguration),
-                                              title: NSLocalizedString("Local", comment: "Visibility scope of a profile field: only people on this server and guests"),
-                                              subtitle: NSLocalizedString("Only visible to people on this instance and guests", comment: ""),
+                                              title: TalkLocalizedString("Local", comment: "Visibility scope of a profile field: only people on this server and guests"),
+                                              subtitle: TalkLocalizedString("Only visible to people on this instance and guests", comment: ""),
                                               selected: currentValue == UserProfileScope.local)
         let federatedOption = setupDetailedOption(identifier: UserProfileScope.federated,
                                                   image: UIImage(systemName: "person.2")?.applyingSymbolConfiguration(iconConfiguration),
-                                                  title: NSLocalizedString("Federated", comment: "Visibility scope of a profile field: also synchronized to trusted servers"),
-                                                  subtitle: NSLocalizedString("Only synchronize to trusted servers", comment: ""),
+                                                  title: TalkLocalizedString("Federated", comment: "Visibility scope of a profile field: also synchronized to trusted servers"),
+                                                  subtitle: TalkLocalizedString("Only synchronize to trusted servers", comment: ""),
                                                   selected: currentValue == UserProfileScope.federated)
         let publishedOption = setupDetailedOption(identifier: UserProfileScope.published,
                                                   image: UIImage(systemName: "network")?.applyingSymbolConfiguration(iconConfiguration),
-                                                  title: NSLocalizedString("Published", comment: "Visibility scope of a profile field: also synchronized to the public address book"),
-                                                  subtitle: NSLocalizedString("Synchronize to trusted servers and the global and public address book", comment: ""),
+                                                  title: TalkLocalizedString("Published", comment: "Visibility scope of a profile field: also synchronized to the public address book"),
+                                                  subtitle: TalkLocalizedString("Synchronize to trusted servers and the global and public address book", comment: ""),
                                                   selected: currentValue == UserProfileScope.published)
 
         if field != UserProfileField.displayNameScope && field != UserProfileField.emailScope {
@@ -256,8 +256,8 @@ extension UserProfileTableViewController {
     }
 
     func showScopeModificationError() {
-        let errorDialog = UIAlertController(title: NSLocalizedString("An error occurred changing privacy setting", comment: ""), message: nil, preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let errorDialog = UIAlertController(title: TalkLocalizedString("An error occurred changing privacy setting", comment: ""), message: nil, preferredStyle: .alert)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         errorDialog.addAction(okAction)
         self.present(errorDialog, animated: true, completion: nil)
     }

@@ -19,7 +19,7 @@ struct RoomInfoDestructiveSection: View {
 
         return Section {
             if room.canLeaveConversation {
-                let leaveTitle = String(format: NSLocalizedString("Leave conversation \"%@\"", comment: "Where \"%@\" is the name of the conversation"), room.displayName)
+                let leaveTitle = String(format: TalkLocalizedString("Leave conversation \"%@\"", comment: "Where \"%@\" is the name of the conversation"), room.displayName)
 
                 Button(role: .destructive, action: {
                     self.showLeaveConfirmation = true
@@ -52,7 +52,7 @@ struct RoomInfoDestructiveSection: View {
                             Text("Delete all messages")
                         }
                     })
-                    .alert(NSLocalizedString("Delete all messages", comment: ""), isPresented: $showClearConfirmation, actions: {
+                    .alert(TalkLocalizedString("Delete all messages", comment: ""), isPresented: $showClearConfirmation, actions: {
                         Button(role: .destructive, action: {
                             clearHistory()
                         }, label: {
@@ -85,9 +85,9 @@ struct RoomInfoDestructiveSection: View {
             NCRoomsManager.shared.updateRooms(updatingUserStatus: false, onlyLastModified: false)
         } catch {
             if let error = error as? OcsError, error.responseStatusCode == 400 {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("You need to promote a new moderator before you can leave this conversation", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("You need to promote a new moderator before you can leave this conversation", comment: ""), withMessage: nil)
             } else {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not leave conversation", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not leave conversation", comment: ""), withMessage: nil)
             }
         }
     }
@@ -96,10 +96,10 @@ struct RoomInfoDestructiveSection: View {
         NCAPIController.sharedInstance().clearChatHistory(inRoom: room.token, forAccount: room.account!) { _, error in
             if let error {
                 print("Error clearing chat history: \(error.localizedDescription)")
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not clear chat history", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not clear chat history", comment: ""), withMessage: nil)
             } else {
                 print("Chat history cleared.")
-                NotificationPresenter.shared().present(text: NSLocalizedString("All messages were deleted", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("All messages were deleted", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
             }
         }
     }
@@ -107,7 +107,7 @@ struct RoomInfoDestructiveSection: View {
     func deleteRoomWithConfirmation() {
         NCRoomsManager.shared.deleteRoom(withConfirmation: self.room, withStartedBlock: nil) { success in
             if !success {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not delete conversation", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not delete conversation", comment: ""), withMessage: nil)
             }
         }
     }

@@ -35,7 +35,7 @@ struct UserStatusMessageSwiftUIView: View {
                     .tint(.secondary)
             } else {
                 List {
-                    Section(header: Text(NSLocalizedString("What is your status?", comment: ""))) {
+                    Section(header: Text(TalkLocalizedString("What is your status?", comment: ""))) {
                         HStack(spacing: 10) {
                             SingleEmojiTextFieldWrapper(placeholder: "😀", text: $selectedIcon)
                                 .frame(maxWidth: 23)
@@ -45,7 +45,7 @@ struct UserStatusMessageSwiftUIView: View {
                                 }
                                 .focused($textFieldIsFocused)
                             Divider()
-                            TextField(NSLocalizedString("What is your status?", comment: ""), text: $selectedMessage)
+                            TextField(TalkLocalizedString("What is your status?", comment: ""), text: $selectedMessage)
                                 .onChange(of: selectedMessage) { _ in
                                     selectedPredefinedMessageId = nil
                                 }
@@ -86,7 +86,7 @@ struct UserStatusMessageSwiftUIView: View {
                             showClearAtAlert.toggle()
                         }) {
                             VStack(alignment: .leading) {
-                                Text(NSLocalizedString("Clear status message after", comment: ""))
+                                Text(TalkLocalizedString("Clear status message after", comment: ""))
                                     .foregroundColor(.primary)
                                 Text(selectedClearAtString)
                                     .font(.subheadline)
@@ -98,11 +98,11 @@ struct UserStatusMessageSwiftUIView: View {
                 }
 
                 ButtonContainerSwiftUI {
-                    NCButtonSwiftUI(title: NSLocalizedString("Clear status message", comment: ""),
+                    NCButtonSwiftUI(title: TalkLocalizedString("Clear status message", comment: ""),
                                     action: clearActiveUserStatus,
                                     style: .tertiary,
                                     disabled: Binding.constant(!userHasStatusSet))
-                    NCButtonSwiftUI(title: NSLocalizedString("Set status message", comment: ""),
+                    NCButtonSwiftUI(title: TalkLocalizedString("Set status message", comment: ""),
                                     action: setActiveUserStatus,
                                     style: .primary,
                                     disabled: Binding.constant(selectedMessage.isEmpty && selectedIcon.isEmpty))
@@ -111,7 +111,7 @@ struct UserStatusMessageSwiftUIView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationBarTitle(Text(NSLocalizedString("Status message", comment: "")), displayMode: .inline)
+        .navigationBarTitle(Text(TalkLocalizedString("Status message", comment: "")), displayMode: .inline)
         .navigationBarHidden(false)
         .onAppear {
             getStatus()
@@ -120,32 +120,32 @@ struct UserStatusMessageSwiftUIView: View {
             Button("Don't clear") {
                 selectedClearAtString = "Don't clear"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("Don't clear", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("Don't clear", comment: ""))
             }
             Button("30 minutes") {
                 selectedClearAtString = "30 minutes"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("30 minutes", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("30 minutes", comment: ""))
             }
             Button("1 hour") {
                 selectedClearAtString = "1 hour"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("1 hour", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("1 hour", comment: ""))
             }
             Button("4 hours") {
                 selectedClearAtString = "4 hours"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("4 hours", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("4 hours", comment: ""))
             }
             Button("Today") {
                 selectedClearAtString = "Today"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("Today", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("Today", comment: ""))
             }
             Button("This week") {
                 selectedClearAtString = "This week"
                 showClearAtAlert = false
-                setClearAt(clearAt: NSLocalizedString("This week", comment: ""))
+                setClearAt(clearAt: TalkLocalizedString("This week", comment: ""))
             }
         }
         .tint(.blue)
@@ -185,8 +185,8 @@ struct UserStatusMessageSwiftUIView: View {
                     changed.toggle()
                     AppStoreReviewController.recordAction(AppStoreReviewController.updateStatus)
                 } else {
-                    triggerErrorAlert(title: NSLocalizedString("Could not set status message", comment: ""),
-                                         message: NSLocalizedString("An error occurred while setting status message", comment: ""))
+                    triggerErrorAlert(title: TalkLocalizedString("Could not set status message", comment: ""),
+                                         message: TalkLocalizedString("An error occurred while setting status message", comment: ""))
                 }
             }
         } else {
@@ -197,7 +197,7 @@ struct UserStatusMessageSwiftUIView: View {
                     changed.toggle()
                     AppStoreReviewController.recordAction(AppStoreReviewController.updateStatus)
                 } else {
-                    triggerErrorAlert(title: NSLocalizedString("Could not set status message", comment: ""), message: NSLocalizedString("An error occurred while setting status message", comment: ""))
+                    triggerErrorAlert(title: TalkLocalizedString("Could not set status message", comment: ""), message: TalkLocalizedString("An error occurred while setting status message", comment: ""))
 
                 }
             }
@@ -210,7 +210,7 @@ struct UserStatusMessageSwiftUIView: View {
                 dismiss()
                 changed.toggle()
             } else {
-                triggerErrorAlert(title: NSLocalizedString("Could not clear status message", comment: ""), message: NSLocalizedString("An error occurred while clearing status message", comment: ""))
+                triggerErrorAlert(title: TalkLocalizedString("Could not clear status message", comment: ""), message: TalkLocalizedString("An error occurred while clearing status message", comment: ""))
             }
         }
     }
@@ -232,20 +232,20 @@ struct UserStatusMessageSwiftUIView: View {
         guard let endweek = gregorian.date(byAdding: .day, value: 6, to: startweek) else { return 0 }
 
         switch clearAtString {
-        case NSLocalizedString("Don't clear", comment: ""):
+        case TalkLocalizedString("Don't clear", comment: ""):
             return 0
-        case NSLocalizedString("30 minutes", comment: ""):
+        case TalkLocalizedString("30 minutes", comment: ""):
             let date = now.addingTimeInterval(1800)
             return date.timeIntervalSince1970
-        case NSLocalizedString("1 hour", comment: ""), NSLocalizedString("an hour", comment: ""):
+        case TalkLocalizedString("1 hour", comment: ""), TalkLocalizedString("an hour", comment: ""):
             let date = now.addingTimeInterval(3600)
             return date.timeIntervalSince1970
-        case NSLocalizedString("4 hours", comment: ""):
+        case TalkLocalizedString("4 hours", comment: ""):
             let date = now.addingTimeInterval(14400)
             return date.timeIntervalSince1970
-        case NSLocalizedString("Today", comment: ""):
+        case TalkLocalizedString("Today", comment: ""):
             return tomorrow.timeIntervalSince1970
-        case NSLocalizedString("This week", comment: ""):
+        case TalkLocalizedString("This week", comment: ""):
             return endweek.timeIntervalSince1970
         default:
             return 0
@@ -267,20 +267,20 @@ struct UserStatusMessageSwiftUIView: View {
             let minute = Calendar.current.dateComponents([.minute], from: from, to: to).minute ?? 0
 
             if day > 0 {
-                if day == 1 { return NSLocalizedString("Today", comment: "") }
-                return String.localizedStringWithFormat(NSLocalizedString("%ld days", comment: "Time until the user status is cleared"), day)
+                if day == 1 { return TalkLocalizedString("Today", comment: "") }
+                return String.localizedStringWithFormat(TalkLocalizedString("%ld days", comment: "Time until the user status is cleared"), day)
             }
 
             if hour > 0 {
-                if hour == 1 { return NSLocalizedString("an hour", comment: "") }
-                if hour == 4 { return NSLocalizedString("4 hours", comment: "") }
-                return String.localizedStringWithFormat(NSLocalizedString("%ld hours", comment: "Time until the user status is cleared"), hour)
+                if hour == 1 { return TalkLocalizedString("an hour", comment: "") }
+                if hour == 4 { return TalkLocalizedString("4 hours", comment: "") }
+                return String.localizedStringWithFormat(TalkLocalizedString("%ld hours", comment: "Time until the user status is cleared"), hour)
             }
 
             if minute > 0 {
-                if minute >= 25 && minute <= 30 { return NSLocalizedString("30 minutes", comment: "") }
-                if minute > 30 { return NSLocalizedString("an hour", comment: "") }
-                return String.localizedStringWithFormat(NSLocalizedString("%ld minutes", comment: "Time until the user status is cleared"), minute)
+                if minute >= 25 && minute <= 30 { return TalkLocalizedString("30 minutes", comment: "") }
+                if minute > 30 { return TalkLocalizedString("an hour", comment: "") }
+                return String.localizedStringWithFormat(TalkLocalizedString("%ld minutes", comment: "Time until the user status is cleared"), minute)
             }
         }
 
@@ -289,13 +289,13 @@ struct UserStatusMessageSwiftUIView: View {
         if clearAtTime != nil && clearAtType == "period" {
             switch clearAtTime {
             case "14400":
-                return NSLocalizedString("4 hours", comment: "")
+                return TalkLocalizedString("4 hours", comment: "")
             case "3600":
-                return NSLocalizedString("an hour", comment: "")
+                return TalkLocalizedString("an hour", comment: "")
             case "1800":
-                return NSLocalizedString("30 minutes", comment: "")
+                return TalkLocalizedString("30 minutes", comment: "")
             case "900":
-                return NSLocalizedString("15 minutes", comment: "")
+                return TalkLocalizedString("15 minutes", comment: "")
             default:
                 return clearAtTime!
             }
@@ -305,14 +305,14 @@ struct UserStatusMessageSwiftUIView: View {
         if clearAtTime != nil && clearAtType == "end-of" {
             switch clearAtTime {
             case "day":
-                return NSLocalizedString("Today", comment: "")
+                return TalkLocalizedString("Today", comment: "")
             case "week":
-                return NSLocalizedString("This week", comment: "")
+                return TalkLocalizedString("This week", comment: "")
             default:
                 return clearAtTime!
             }
         }
 
-        return NSLocalizedString("Don't clear", comment: "")
+        return TalkLocalizedString("Don't clear", comment: "")
     }
 }

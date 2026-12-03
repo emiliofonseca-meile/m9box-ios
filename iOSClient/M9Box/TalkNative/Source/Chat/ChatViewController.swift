@@ -87,20 +87,20 @@ import SwiftUI
         var title: String {
             switch self {
             case .room:
-                return NSLocalizedString("Default", comment: "")
+                return TalkLocalizedString("Default", comment: "")
             case .allMessages:
-                return NSLocalizedString("All messages", comment: "")
+                return TalkLocalizedString("All messages", comment: "")
             case .mentions:
-                return NSLocalizedString("@-mentions only", comment: "")
+                return TalkLocalizedString("@-mentions only", comment: "")
             case .off:
-                return NSLocalizedString("Off", comment: "")
+                return TalkLocalizedString("Off", comment: "")
             }
         }
 
         var subtitle: String? {
             switch self {
             case .room:
-                return NSLocalizedString("Follow conversation settings", comment: "")
+                return TalkLocalizedString("Follow conversation settings", comment: "")
             default:
                 return nil
             }
@@ -148,30 +148,30 @@ import SwiftUI
     }
 
     func setupCallOptionsBarButtonMenu(button: BarButtonItemWithActivity) {
-        let audioCallAction = UIAction(title: NSLocalizedString("Start call", comment: ""),
-                                       subtitle: NSLocalizedString("Only audio and screen shares", comment: ""),
+        let audioCallAction = UIAction(title: TalkLocalizedString("Start call", comment: ""),
+                                       subtitle: TalkLocalizedString("Only audio and screen shares", comment: ""),
                                        image: UIImage(systemName: "phone")) { [unowned self] _ in
             startCall(withVideo: false, silently: startCallSilently, button: button)
         }
 
         audioCallAction.accessibilityIdentifier = "Voice only call"
-        audioCallAction.accessibilityHint = NSLocalizedString("Double tap to start a voice only call", comment: "")
+        audioCallAction.accessibilityHint = TalkLocalizedString("Double tap to start a voice only call", comment: "")
 
-        let videoCallAction = UIAction(title: NSLocalizedString("Start video call", comment: ""),
-                                       subtitle: NSLocalizedString("Audio, video and screen shares", comment: ""),
+        let videoCallAction = UIAction(title: TalkLocalizedString("Start video call", comment: ""),
+                                       subtitle: TalkLocalizedString("Audio, video and screen shares", comment: ""),
                                        image: UIImage(systemName: "video")) { [unowned self] _ in
             startCall(withVideo: true, silently: startCallSilently, button: button)
         }
 
         videoCallAction.accessibilityIdentifier = "Video call"
-        videoCallAction.accessibilityHint = NSLocalizedString("Double tap to start a video call", comment: "")
+        videoCallAction.accessibilityHint = TalkLocalizedString("Double tap to start a video call", comment: "")
 
         if self.room.hasCall {
-            audioCallAction.title = NSLocalizedString("Join call", comment: "")
-            videoCallAction.title = NSLocalizedString("Join video call", comment: "")
+            audioCallAction.title = TalkLocalizedString("Join call", comment: "")
+            videoCallAction.title = TalkLocalizedString("Join video call", comment: "")
         } else if self.startCallSilently {
-            audioCallAction.title = NSLocalizedString("Start call silently", comment: "")
-            videoCallAction.title = NSLocalizedString("Start video call silently", comment: "")
+            audioCallAction.title = TalkLocalizedString("Start call silently", comment: "")
+            videoCallAction.title = TalkLocalizedString("Start video call silently", comment: "")
         }
 
         var callOptions: [UIMenuElement] = [audioCallAction, videoCallAction]
@@ -184,7 +184,7 @@ import SwiftUI
                 silentImage =  UIImage(systemName: "bell.slash.fill")?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
             }
 
-            let silentCallAction = UIAction(title: NSLocalizedString("Call without notification", comment: ""),
+            let silentCallAction = UIAction(title: TalkLocalizedString("Call without notification", comment: ""),
                                             image: silentImage) { [unowned self] _ in
                 startCallSilently.toggle()
                 setupCallOptionsBarButtonMenu(button: button)
@@ -192,7 +192,7 @@ import SwiftUI
 
             silentCallAction.attributes = [.keepsMenuPresented]
             silentCallAction.accessibilityIdentifier = "Call without notification"
-            silentCallAction.accessibilityHint = NSLocalizedString("Double tap to enable or disable 'Call without notification' option", comment: "")
+            silentCallAction.accessibilityHint = TalkLocalizedString("Double tap to enable or disable 'Call without notification' option", comment: "")
 
             let silentMenu = UIMenu(title: "", options: [.displayInline], children: [silentCallAction])
             callOptions.append(silentMenu)
@@ -221,7 +221,7 @@ import SwiftUI
     private lazy var closeButton: UIBarButtonItem = {
         let closeButton = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
 
-        closeButton.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        closeButton.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             if self.presentedInCall {
                 NCRoomsManager.shared.callViewController?.toggleChatView()
             } else {
@@ -242,8 +242,8 @@ import SwiftUI
 
         self.setupThreadNotificationButtonMenu(button: button)
 
-        button.accessibilityLabel = NSLocalizedString("Thread notification level button", comment: "")
-        button.accessibilityHint = NSLocalizedString("Double tap to display thread notification level options", comment: "")
+        button.accessibilityLabel = TalkLocalizedString("Thread notification level button", comment: "")
+        button.accessibilityHint = TalkLocalizedString("Double tap to display thread notification level options", comment: "")
 
         return button
     }()
@@ -295,7 +295,7 @@ import SwiftUI
         let button = BarButtonItemWithActivity(image: buttonImage)
 
         let editAction = UIAction(
-            title: NSLocalizedString("Edit thread details", comment: ""),
+            title: TalkLocalizedString("Edit thread details", comment: ""),
             image: UIImage(systemName: "pencil")
         ) { [weak self] _ in
             guard let self else { return }
@@ -309,19 +309,19 @@ import SwiftUI
 
     private func presentThreadEditDialog() {
         let alert = UIAlertController(
-            title: NSLocalizedString("Edit thread details", comment: ""),
-            message: NSLocalizedString("Thread title", comment: ""),
+            title: TalkLocalizedString("Edit thread details", comment: ""),
+            message: TalkLocalizedString("Thread title", comment: ""),
             preferredStyle: .alert
         )
 
         alert.addTextField { [weak self] textField in
             guard let self else { return }
             textField.text = self.thread?.title
-            textField.placeholder = NSLocalizedString("Thread title", comment: "")
+            textField.placeholder = TalkLocalizedString("Thread title", comment: "")
         }
 
         let saveAction = UIAlertAction(
-            title: NSLocalizedString("Save", comment: ""),
+            title: TalkLocalizedString("Save", comment: ""),
             style: .default
         ) { [weak self] _ in
             guard let self,
@@ -345,7 +345,7 @@ import SwiftUI
         }
 
         let cancelAction = UIAlertAction(
-            title: NSLocalizedString("Cancel", comment: ""),
+            title: TalkLocalizedString("Cancel", comment: ""),
             style: .cancel,
             handler: nil
         )
@@ -359,8 +359,8 @@ import SwiftUI
     private lazy var callOptionsButton: BarButtonItemWithActivity = {
         let callOptionsButton = self.getCallOptionsBarButton()
 
-        callOptionsButton.accessibilityLabel = NSLocalizedString("Call options", comment: "")
-        callOptionsButton.accessibilityHint = NSLocalizedString("Double tap to display call options", comment: "")
+        callOptionsButton.accessibilityLabel = TalkLocalizedString("Call options", comment: "")
+        callOptionsButton.accessibilityHint = TalkLocalizedString("Double tap to display call options", comment: "")
 
         return callOptionsButton
     }()
@@ -373,8 +373,8 @@ import SwiftUI
         button.innerButton.menu = createOptionsRoomMenu()
         button.innerButton.showsMenuAsPrimaryAction = true
 
-        button.accessibilityLabel = NSLocalizedString("Option menu", comment: "A menu to show additional options for the current conversation")
-        button.accessibilityHint = NSLocalizedString("Double tap to display option menu", comment: "A menu to show additional options for the current conversation")
+        button.accessibilityLabel = TalkLocalizedString("Option menu", comment: "A menu to show additional options for the current conversation")
+        button.accessibilityHint = TalkLocalizedString("Double tap to display option menu", comment: "A menu to show additional options for the current conversation")
 
         return button
     }()
@@ -389,19 +389,19 @@ import SwiftUI
             self?.presentClassifiedConversationInfo()
         }, for: .touchUpInside)
 
-        button.accessibilityLabel = NSLocalizedString("Classified conversation", comment: "")
-        button.accessibilityHint = NSLocalizedString("Double tap to learn more about classified conversations", comment: "")
+        button.accessibilityLabel = TalkLocalizedString("Classified conversation", comment: "")
+        button.accessibilityHint = TalkLocalizedString("Double tap to learn more about classified conversations", comment: "")
 
         return button
     }()
 
     func presentClassifiedConversationInfo() {
         let alert = UIAlertController(
-            title: NSLocalizedString("Classified conversation", comment: ""),
-            message: NSLocalizedString("This is a classified conversation. To protect sensitive content, message forwarding, previews, translation, chat summaries, calls recording and some sharing options are disabled.", comment: ""),
+            title: TalkLocalizedString("Classified conversation", comment: ""),
+            message: TalkLocalizedString("This is a classified conversation. To protect sensitive content, message forwarding, previews, translation, chat summaries, calls recording and some sharing options are disabled.", comment: ""),
             preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         self.present(alert, animated: true)
     }
@@ -426,7 +426,7 @@ import SwiftUI
 
             NCAPIController.sharedInstance().getThreads(for: self.account.accountId, in: self.room.token, withLimit: 5) { threads in
                 guard let threads, !threads.isEmpty else {
-                    completion([UIAction(title: NSLocalizedString("No recent threads", comment: ""), attributes: .disabled, handler: { _ in })])
+                    completion([UIAction(title: TalkLocalizedString("No recent threads", comment: ""), attributes: .disabled, handler: { _ in })])
                     return
                 }
 
@@ -466,7 +466,7 @@ import SwiftUI
             }
         }
 
-        return UIMenu(title: NSLocalizedString("Recent threads", comment: ""), options: [.displayInline], children: [deferredMenuElement])
+        return UIMenu(title: TalkLocalizedString("Recent threads", comment: ""), options: [.displayInline], children: [deferredMenuElement])
     }
 
     private func createEventsMenu() -> UIMenu {
@@ -479,15 +479,15 @@ import SwiftUI
 
     private func createEventsRoomMenu() -> UIMenu {
         guard let calendarEvent = self.room.calendarEvent else {
-            return UIMenu(children: [UIAction(title: NSLocalizedString("No upcoming events", comment: ""), attributes: .disabled, handler: { _ in })])
+            return UIMenu(children: [UIAction(title: TalkLocalizedString("No upcoming events", comment: ""), attributes: .disabled, handler: { _ in })])
         }
 
         var menuElements: [UIMenuElement] = []
 
-        menuElements.append(UIAction(title: NSLocalizedString("Schedule", comment: "Noun. 'Schedule' of a meeting"), subtitle: calendarEvent.readableStartTime(), handler: { _ in }))
+        menuElements.append(UIAction(title: TalkLocalizedString("Schedule", comment: "Noun. 'Schedule' of a meeting"), subtitle: calendarEvent.readableStartTime(), handler: { _ in }))
 
         if self.room.canModerate, calendarEvent.isPastEvent {
-            let deleteConversation = UIAction(title: NSLocalizedString("Delete conversation", comment: ""), image: .init(systemName: "trash")) { [unowned self] _ in
+            let deleteConversation = UIAction(title: TalkLocalizedString("Delete conversation", comment: ""), image: .init(systemName: "trash")) { [unowned self] _ in
                 NCRoomsManager.shared.deleteRoom(withConfirmation: self.room)
             }
 
@@ -511,7 +511,7 @@ import SwiftUI
                         UIAction(title: event.summary, subtitle: event.readableStartTime(), handler: { _ in })
                     }
                 } else {
-                    actions = [UIAction(title: NSLocalizedString("No upcoming events", comment: ""), attributes: .disabled, handler: { _ in })]
+                    actions = [UIAction(title: TalkLocalizedString("No upcoming events", comment: ""), attributes: .disabled, handler: { _ in })]
                 }
 
                 completion(actions)
@@ -521,7 +521,7 @@ import SwiftUI
         var menuElements: [UIMenuElement] = [deferredUpcomingEvents]
 
         if self.room.canModerate || self.room.type == .oneToOne {
-            let scheduleMeetingAction = UIAction(title: NSLocalizedString("Schedule a meeting", comment: ""), image: UIImage(systemName: "calendar.badge.plus")) { [unowned self] _ in
+            let scheduleMeetingAction = UIAction(title: TalkLocalizedString("Schedule a meeting", comment: ""), image: UIImage(systemName: "calendar.badge.plus")) { [unowned self] _ in
                 let scheduleMeetingView = ScheduleMeetingSwiftUIView(account: self.account, room: self.room) {
                     self.handleMeetingCreationSuccess()
                 }
@@ -532,7 +532,7 @@ import SwiftUI
             menuElements.append(scheduleMeetingAction)
         }
 
-        return UIMenu(title: NSLocalizedString("Meetings", comment: "Headline for a 'meeting section'"), options: [.displayInline], children: menuElements)
+        return UIMenu(title: TalkLocalizedString("Meetings", comment: "Headline for a 'meeting section'"), options: [.displayInline], children: menuElements)
     }
 
     private func handleMeetingCreationSuccess() {
@@ -929,11 +929,11 @@ import SwiftUI
         var destructiveActions: [UIMenuElement] = []
 
         if message.sendingFailed {
-            actions.append(UIAction(title: NSLocalizedString("Resend", comment: ""), image: .init(systemName: "arrow.clockwise")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Resend", comment: ""), image: .init(systemName: "arrow.clockwise")) { _ in
                 self.presentFailedShare(ofJobId: jobId)
             })
 
-            destructiveActions.append(UIAction(title: NSLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
+            destructiveActions.append(UIAction(title: TalkLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
                 let failedJobs = ChatBackgroundUploader.shared.failedJobs(sharedWith: jobId).filter { $0.job.id == jobId }
                 ChatBackgroundUploader.shared.removeFailedJobs(failedJobs.map { $0.job })
             })
@@ -942,12 +942,12 @@ import SwiftUI
             let messages = self.fileMessageGroup(showing: message)?.messages ?? [message]
 
             if messages.contains(where: { $0.backgroundUploadState?.isWaitingForRetry == true }) {
-                actions.append(UIAction(title: NSLocalizedString("Retry now", comment: "Start uploading a file now that waits to be retried later"), image: .init(systemName: "arrow.clockwise")) { _ in
+                actions.append(UIAction(title: TalkLocalizedString("Retry now", comment: "Start uploading a file now that waits to be retried later"), image: .init(systemName: "arrow.clockwise")) { _ in
                     self.retryWaitingBackgroundUploads(of: messages)
                 })
             }
 
-            destructiveActions.append(UIAction(title: NSLocalizedString("Cancel upload", comment: "Stop uploading a file that is shared in the background"), image: .init(systemName: "xmark"), attributes: .destructive) { _ in
+            destructiveActions.append(UIAction(title: TalkLocalizedString("Cancel upload", comment: "Stop uploading a file that is shared in the background"), image: .init(systemName: "xmark"), attributes: .destructive) { _ in
                 self.cancelBackgroundUploads(of: messages)
             })
         }
@@ -1212,13 +1212,13 @@ import SwiftUI
         if self.shouldPresentLobbyView() {
             self.hasPresentedLobby = true
 
-            var placeholderText = NSLocalizedString("You are currently waiting in the lobby", comment: "")
+            var placeholderText = TalkLocalizedString("You are currently waiting in the lobby", comment: "")
 
             // Lobby timer
             if self.room.lobbyTimer > 0 {
                 let date = Date(timeIntervalSince1970: TimeInterval(self.room.lobbyTimer))
                 let meetingStart = NCUtils.readableDateTime(fromDate: date)
-                let meetingStartPlaceholder = NSLocalizedString("This meeting is scheduled for", comment: "The meeting start time will be displayed after this text e.g (This meeting is scheduled for tomorrow at 10:00)")
+                let meetingStartPlaceholder = TalkLocalizedString("This meeting is scheduled for", comment: "The meeting start time will be displayed after this text e.g (This meeting is scheduled for tomorrow at 10:00)")
                 placeholderText += "\n\n\(meetingStartPlaceholder)\n\(meetingStart)"
             }
 
@@ -1241,7 +1241,7 @@ import SwiftUI
             self.cleanChat()
         } else {
             self.chatBackgroundView.setImage(UIImage(named: "chat-placeholder"))
-            self.chatBackgroundView.placeholderTextView.text = NSLocalizedString("No messages yet, start the conversation!", comment: "")
+            self.chatBackgroundView.placeholderTextView.text = TalkLocalizedString("No messages yet, start the conversation!", comment: "")
             self.chatBackgroundView.placeholderView.isHidden = true
             self.chatBackgroundView.loadingView.startAnimating()
             self.chatBackgroundView.loadingView.isHidden = false
@@ -1267,7 +1267,7 @@ import SwiftUI
         footerLabel.textColor = .label
         footerLabel.font = .systemFont(ofSize: 12)
         footerLabel.backgroundColor = .clear
-        footerLabel.text = NSLocalizedString("Offline, only showing downloaded messages", comment: "")
+        footerLabel.text = TalkLocalizedString("Offline, only showing downloaded messages", comment: "")
 
         self.tableView?.tableFooterView = footerLabel
         self.tableView?.tableFooterView?.backgroundColor = .secondarySystemBackground
@@ -1413,10 +1413,10 @@ import SwiftUI
         self.retentionView = retentionView
 
         retentionView.titleLabel.text = retentionTitle
-        retentionView.leftButton.setTitle(NSLocalizedString("Delete now", comment: ""), for: .normal)
+        retentionView.leftButton.setTitle(TalkLocalizedString("Delete now", comment: ""), for: .normal)
         retentionView.leftButton.setButtonStyle(style: .destructive)
         retentionView.leftButton.setButtonAction(target: self, selector: #selector(deleteNowButtonPressed))
-        retentionView.rightButton.setTitle(NSLocalizedString("Keep", comment: "Button to keep a conversation instead of deleting it"), for: .normal)
+        retentionView.rightButton.setTitle(TalkLocalizedString("Keep", comment: "Button to keep a conversation instead of deleting it"), for: .normal)
         retentionView.rightButton.setButtonStyle(style: .primary)
         retentionView.rightButton.setButtonAction(target: self, selector: #selector(keepButtonPressed))
         retentionView.alpha = 0
@@ -1508,7 +1508,7 @@ import SwiftUI
     // MARK: - Utils
 
     func presentJoinError(_ subtitle: String) {
-        NotificationPresenter.shared().present(title: NSLocalizedString("Could not join conversation", comment: ""), subtitle: subtitle, includedStyle: .warning)
+        NotificationPresenter.shared().present(title: TalkLocalizedString("Could not join conversation", comment: ""), subtitle: subtitle, includedStyle: .warning)
         NotificationPresenter.shared().dismiss(afterDelay: 8.0)
     }
 
@@ -2291,11 +2291,11 @@ import SwiftUI
                 // No referenceId -> show generic error
                 self.textView.text = message
 
-                let alert = UIAlertController(title: NSLocalizedString("Could not send the message", comment: ""),
-                                              message: NSLocalizedString("An error occurred while sending the message", comment: ""),
+                let alert = UIAlertController(title: TalkLocalizedString("Could not send the message", comment: ""),
+                                              message: TalkLocalizedString("An error occurred while sending the message", comment: ""),
                                               preferredStyle: .alert)
 
-                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+                alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
                 NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
             }
         }
@@ -2493,7 +2493,7 @@ import SwiftUI
         else { return }
 
         // Waiting for https://github.com/nextcloud/spreed/issues/9726 to receive the correct displayname for guests
-        let displayName = notification.userInfo?["displayName"] as? String ?? NSLocalizedString("Guest", comment: "")
+        let displayName = notification.userInfo?["displayName"] as? String ?? TalkLocalizedString("Guest", comment: "")
 
         // Don't show a typing indicator for ourselves or if typing indicator setting is disabled
         // Workaround: TypingPrivacy should be checked locally, not from the remote server, use serverCapabilities for now
@@ -2639,7 +2639,7 @@ import SwiftUI
 
             NCAPIController.sharedInstance().editChatMessage(inRoom: editingMessage.token, withMessageId: editingMessage.messageId, withMessage: editingMessage.sendingMessage, forAccount: account) { messageDict, error, _ in
                 if error != nil {
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Error occurred while editing a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Error occurred while editing a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                     return
                 }
 
@@ -2671,14 +2671,14 @@ import SwiftUI
     }
 
     func showGeneratingSummaryNotification() {
-        NotificationPresenter.shared().present(title: NSLocalizedString("Generating summary of unread messages", comment: ""), subtitle: NSLocalizedString("This might take a moment", comment: ""), includedStyle: .dark)
+        NotificationPresenter.shared().present(title: TalkLocalizedString("Generating summary of unread messages", comment: ""), subtitle: TalkLocalizedString("This might take a moment", comment: ""), includedStyle: .dark)
         NotificationPresenter.shared().displayActivityIndicator(true)
     }
 
     func generateSummary(fromMessageId messageId: Int) {
         NCAPIController.sharedInstance().summarizeChat(forAccountId: self.room.accountId, inRoom: self.room.token, fromMessageId: messageId) { status, taskId, nextOffset in
             if status == .noAiProvider {
-                NotificationPresenter.shared().present(text: NSLocalizedString("No AI provider available or summarizing failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("No AI provider available or summarizing failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
                 return
             }
 
@@ -2686,13 +2686,13 @@ import SwiftUI
 
             // This summary task failed, no previous tasks running and no more messages -> Nothing we can do, stop here
             if status == .failed, noRunningAiSummaryTasks, nextOffset == nil {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Generating summary of unread messages failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Generating summary of unread messages failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
                 return
             }
 
             // No messages to summarize found, no previous tasks running and no more messages -> Nothing we can do, stop here
             if status == .noMessagesFound, noRunningAiSummaryTasks, nextOffset == nil {
-                NotificationPresenter.shared().present(text: NSLocalizedString("No messages found to summarize", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("No messages found to summarize", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
                 return
             }
 
@@ -2725,7 +2725,7 @@ import SwiftUI
                 guard let self else { return }
 
                 if status == .successful {
-                    let resultOutput = output ?? NSLocalizedString("Empty summary response", comment: "")
+                    let resultOutput = output ?? TalkLocalizedString("Empty summary response", comment: "")
                     AiSummaryController.shared.markSummaryTaskAsDone(forRoomInternalId: self.room.internalId, withTaskId: firstTaskId, withOutput: resultOutput)
 
                     if AiSummaryController.shared.getSummaryTaskIds(forRoomInternalId: self.room.internalId).isEmpty {
@@ -2743,7 +2743,7 @@ import SwiftUI
                 } else if status == .failed {
                     AiSummaryController.shared.finalizeSummaryTask(forRoomInternalId: self.room.internalId)
                     NotificationPresenter.shared().dismiss()
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Generating summary of unread messages failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Generating summary of unread messages failed", comment: ""), dismissAfterDelay: 7.0, includedStyle: .error)
 
                     return
                 } else if status == .cancelled {
@@ -2785,9 +2785,9 @@ import SwiftUI
 
         let setReminderCompletion: ((_ error: Error?) -> Void) = { (error: Error?) in
             if error != nil {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Error occurred when creating a reminder", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Error occurred when creating a reminder", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             } else {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Reminder was successfully set", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Reminder was successfully set", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
             }
         }
 
@@ -2800,7 +2800,7 @@ import SwiftUI
         }
 
         // Custom reminder
-        let customReminderAction = UIAction(title: NSLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [weak self] _ in
+        let customReminderAction = UIAction(title: TalkLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self else { return }
 
@@ -2827,34 +2827,34 @@ import SwiftUI
 
     func getPinMessageOptions(for message: NCChatMessage) -> [UIMenuElement] {
         let pinUntil24h = Calendar.current.date(byAdding: .hour, value: 24, to: Date())!
-        let pin24h = UIAction(title: NSLocalizedString("24 hours", comment: "Message is pinned 24 hours"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil24h)) { [unowned self] _ in
+        let pin24h = UIAction(title: TalkLocalizedString("24 hours", comment: "Message is pinned 24 hours"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil24h)) { [unowned self] _ in
             Task {
                 await self.didPressPinMessage(for: message, pinUntil: Int(pinUntil24h.timeIntervalSince1970))
             }
         }
 
         let pinUntil7d = Calendar.current.date(byAdding: .day, value: 7, to: Date())!
-        let pin7d = UIAction(title: NSLocalizedString("7 days", comment: "Message is pinned 7 days"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil7d)) { [unowned self] _ in
+        let pin7d = UIAction(title: TalkLocalizedString("7 days", comment: "Message is pinned 7 days"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil7d)) { [unowned self] _ in
             Task {
                 await self.didPressPinMessage(for: message, pinUntil: Int(pinUntil7d.timeIntervalSince1970))
             }
         }
 
         let pinUntil30d = Calendar.current.date(byAdding: .day, value: 30, to: Date())!
-        let pin30d = UIAction(title: NSLocalizedString("30 days", comment: "Message is pinned 30 days"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil30d)) { [unowned self] _ in
+        let pin30d = UIAction(title: TalkLocalizedString("30 days", comment: "Message is pinned 30 days"), subtitle: NCUtils.readableTimeAndDate(fromDate: pinUntil30d)) { [unowned self] _ in
             Task {
                 await self.didPressPinMessage(for: message, pinUntil: Int(pinUntil30d.timeIntervalSince1970))
             }
         }
 
-        let pinIndefinitely = UIAction(title: NSLocalizedString("Indefinitely", comment: "Message is pinned indefinitely"), image: .init(systemName: "infinity")) { [unowned self] _ in
+        let pinIndefinitely = UIAction(title: TalkLocalizedString("Indefinitely", comment: "Message is pinned indefinitely"), image: .init(systemName: "infinity")) { [unowned self] _ in
             Task {
                 await self.didPressPinMessage(for: message)
             }
         }
 
         // Custom reminder
-        let customPinAction = UIAction(title: NSLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [weak self] _ in
+        let customPinAction = UIAction(title: TalkLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.interactingMessage = message
@@ -2924,7 +2924,7 @@ import SwiftUI
             reactionActions.append(emojiAction)
         }
 
-        let addReactionAction = UIAction(title: NSLocalizedString("Add reaction", comment: ""), image: .init(systemName: "plus")) { [weak self] _ in
+        let addReactionAction = UIAction(title: TalkLocalizedString("Add reaction", comment: ""), image: .init(systemName: "plus")) { [weak self] _ in
             guard let self else { return }
 
             self.contextMenuActionBlock = {
@@ -2992,7 +2992,7 @@ import SwiftUI
         if let lastEditActorDisplayName = message.lastEditActorDisplayName, message.lastEditTimestamp > 0 {
             let timestampDate = Date(timeIntervalSince1970: TimeInterval(message.lastEditTimestamp))
 
-            let editInfo = UIAction(title: String(format: NSLocalizedString("Edited by %@", comment: "'Edited by Alice' - who last edited a message"), lastEditActorDisplayName), attributes: [.disabled], handler: {_ in })
+            let editInfo = UIAction(title: String(format: TalkLocalizedString("Edited by %@", comment: "'Edited by Alice' - who last edited a message"), lastEditActorDisplayName), attributes: [.disabled], handler: {_ in })
             editInfo.subtitle = NCUtils.readableTimeAndDate(fromDate: timestampDate)
 
             informationalActions.append(editInfo)
@@ -3000,7 +3000,7 @@ import SwiftUI
 
         // Show silent send information
         if message.isSilent {
-            let silentInfo = UIAction(title: NSLocalizedString("Sent without notification", comment: "A message has been sent without notifications"), attributes: [.disabled], handler: {_ in })
+            let silentInfo = UIAction(title: TalkLocalizedString("Sent without notification", comment: "A message has been sent without notifications"), attributes: [.disabled], handler: {_ in })
             silentInfo.image = UIImage(systemName: "bell.slash")
 
             informationalActions.append(silentInfo)
@@ -3012,14 +3012,14 @@ import SwiftUI
 
         // Reply option
         if self.isMessageReplyable(message: message), self.room.canChat, !self.textInputbar.isEditing {
-            actions.append(UIAction(title: NSLocalizedString("Reply", comment: ""), image: .init(systemName: "arrowshape.turn.up.left")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Reply", comment: ""), image: .init(systemName: "arrowshape.turn.up.left")) { _ in
                 self.didPressReply(for: message)
             })
         }
 
         // Forward option (only normal messages for now). Forwarding is disabled in classified conversations.
         if message.file() == nil, message.poll == nil, !message.isDeletedMessage, !self.room.isClassified {
-            actions.append(UIAction(title: NSLocalizedString("Forward", comment: ""), image: .init(systemName: "arrowshape.turn.up.right")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Forward", comment: ""), image: .init(systemName: "arrowshape.turn.up.right")) { _ in
                 self.didPressForward(for: message)
             })
         }
@@ -3027,21 +3027,21 @@ import SwiftUI
         var copyMenuActions: [UIMenuElement] = []
 
         // Copy option
-        copyMenuActions.append(UIAction(title: NSLocalizedString("Message", comment: "Copy 'message'"), image: .init(systemName: "doc.text")) { _ in
+        copyMenuActions.append(UIAction(title: TalkLocalizedString("Message", comment: "Copy 'message'"), image: .init(systemName: "doc.text")) { _ in
             self.didPressCopy(for: message)
         })
 
         // Copy part option
-        copyMenuActions.append(UIAction(title: NSLocalizedString("Selection", comment: "Copy a 'selection' of a message"), image: .init(systemName: "text.viewfinder")) { _ in
+        copyMenuActions.append(UIAction(title: TalkLocalizedString("Selection", comment: "Copy a 'selection' of a message"), image: .init(systemName: "text.viewfinder")) { _ in
             self.didPressCopySelection(for: message)
         })
 
         // Copy link option
-        copyMenuActions.append(UIAction(title: NSLocalizedString("Message link", comment: "Copy 'link' to a message"), image: .init(systemName: "link")) { _ in
+        copyMenuActions.append(UIAction(title: TalkLocalizedString("Message link", comment: "Copy 'link' to a message"), image: .init(systemName: "link")) { _ in
             self.didPressCopyLink(for: message)
         })
 
-        actions.append(UIMenu(title: NSLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc"), children: copyMenuActions))
+        actions.append(UIMenu(title: TalkLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc"), children: copyMenuActions))
 
         // Remind me later
         if !message.isTemporary, !message.sendingFailed, !message.isOfflineMessage, NCDatabaseManager.sharedInstance().roomHasTalkCapability(.remindMeLater, for: room) {
@@ -3060,12 +3060,12 @@ import SwiftUI
                         // -> offer a delete option
                         let timestampDate = Date(timeIntervalSince1970: TimeInterval(timestamp))
 
-                        let clearAction = UIAction(title: NSLocalizedString("Clear reminder", comment: ""), image: .init(systemName: "trash")) { _ in
+                        let clearAction = UIAction(title: TalkLocalizedString("Clear reminder", comment: ""), image: .init(systemName: "trash")) { _ in
                             NCAPIController.sharedInstance().deleteReminder(forMessage: message) { error in
                                 if error == nil {
-                                    NotificationPresenter.shared().present(text: NSLocalizedString("Reminder was successfully cleared", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                                    NotificationPresenter.shared().present(text: TalkLocalizedString("Reminder was successfully cleared", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                                 } else {
-                                    NotificationPresenter.shared().present(text: NSLocalizedString("Failed to clear reminder", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                                    NotificationPresenter.shared().present(text: TalkLocalizedString("Failed to clear reminder", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                                 }
                             }
                         }
@@ -3079,21 +3079,21 @@ import SwiftUI
                 }
             }
 
-            actions.append(UIMenu(title: NSLocalizedString("Set reminder", comment: "Remind me later about that message"),
+            actions.append(UIMenu(title: TalkLocalizedString("Set reminder", comment: "Remind me later about that message"),
                                   image: .init(systemName: "alarm"),
                                   children: [deferredMenuElement]))
         }
 
         // Re-send option
         if (message.sendingFailed || message.isOfflineMessage) && self.room.canChat {
-            actions.append(UIAction(title: NSLocalizedString("Resend", comment: ""), image: .init(systemName: "arrow.clockwise")) { _ in
+            actions.append(UIAction(title: TalkLocalizedString("Resend", comment: ""), image: .init(systemName: "arrow.clockwise")) { _ in
                 self.didPressResend(for: message)
             })
         }
 
         // Open in nextcloud option
         if !self.offlineMode, message.file() != nil {
-            let openInNextcloudTitle = String(format: NSLocalizedString("Open in %@", comment: ""), filesAppName)
+            let openInNextcloudTitle = String(format: TalkLocalizedString("Open in %@", comment: ""), filesAppName)
             actions.append(UIAction(title: openInNextcloudTitle, image: .init(named: "logo-action")?.withRenderingMode(.alwaysTemplate)) { _ in
                 self.didPressOpenInNextcloud(for: message)
             })
@@ -3101,7 +3101,7 @@ import SwiftUI
 
         // Transcribe voice-message
         if message.messageType == kMessageTypeVoiceMessage {
-            let transcribeTitle = NSLocalizedString("Transcribe", comment: "TRANSLATORS this is for transcribing a voice message to text")
+            let transcribeTitle = TalkLocalizedString("Transcribe", comment: "TRANSLATORS this is for transcribing a voice message to text")
             actions.append(UIAction(title: transcribeTitle, image: .init(systemName: "text.bubble")) { _ in
                 self.didPressTranscribeVoiceMessage(for: message)
             })
@@ -3111,14 +3111,14 @@ import SwiftUI
 
         // Reply-privately option (only to other users and not in one-to-one). Disabled in classified conversations.
         if self.isMessageReplyable(message: message), self.room.type != .oneToOne, message.actorType == "users", message.actorId != self.account.userId, !self.room.isClassified {
-            moreMenuActions.append(UIAction(title: NSLocalizedString("Reply privately", comment: ""), image: .init(systemName: "person")) { _ in
+            moreMenuActions.append(UIAction(title: TalkLocalizedString("Reply privately", comment: ""), image: .init(systemName: "person")) { _ in
                 self.didPressReplyPrivately(for: message)
             })
         }
 
         // Translate. Server-side translation is disabled in classified conversations to avoid data egress.
         if !self.offlineMode, !self.room.isClassified, NCDatabaseManager.sharedInstance().hasAvailableTranslations(forAccountId: self.account.accountId) {
-            moreMenuActions.append(UIAction(title: NSLocalizedString("Translate", comment: ""), image: .init(systemName: "character.book.closed")) { _ in
+            moreMenuActions.append(UIAction(title: TalkLocalizedString("Translate", comment: ""), image: .init(systemName: "character.book.closed")) { _ in
                 self.didPressTranslate(for: message)
             })
         }
@@ -3126,7 +3126,7 @@ import SwiftUI
         // Note to self
         if message.file() == nil, message.poll == nil, !message.isDeletedMessage, room.type != .noteToSelf,
            NCDatabaseManager.sharedInstance().roomHasTalkCapability(.noteToSelf, for: room) {
-            moreMenuActions.append(UIAction(title: NSLocalizedString("Note to self", comment: ""), image: .init(systemName: "square.and.pencil")) { _ in
+            moreMenuActions.append(UIAction(title: TalkLocalizedString("Note to self", comment: ""), image: .init(systemName: "square.and.pencil")) { _ in
                 self.didPressNoteToSelf(for: message)
             })
         }
@@ -3134,13 +3134,13 @@ import SwiftUI
         // Pin message
         if self.isMessagePinnable(message: message), room.canPinMessage {
             if message.isPinned {
-                moreMenuActions.append(UIAction(title: NSLocalizedString("Unpin message", comment: ""), image: .init(systemName: "pin.slash")) { _ in
+                moreMenuActions.append(UIAction(title: TalkLocalizedString("Unpin message", comment: ""), image: .init(systemName: "pin.slash")) { _ in
                     Task {
                         await self.didPressUnpinMessage(for: message)
                     }
                 })
             } else {
-                moreMenuActions.append(UIMenu(title: NSLocalizedString("Pin message", comment: "Pin a message to be always visible in the chat"),
+                moreMenuActions.append(UIMenu(title: TalkLocalizedString("Pin message", comment: "Pin a message to be always visible in the chat"),
                                               image: .init(systemName: "pin"),
                                               children: self.getPinMessageOptions(for: message)))
             }
@@ -3150,14 +3150,14 @@ import SwiftUI
             // When there's only one element, no need to create a "More" menu
             actions.append(firstElement)
         } else if !moreMenuActions.isEmpty {
-            actions.append(UIMenu(title: NSLocalizedString("More", comment: "More menu elements"), children: moreMenuActions))
+            actions.append(UIMenu(title: TalkLocalizedString("More", comment: "More menu elements"), children: moreMenuActions))
         }
 
         var destructiveMenuActions: [UIMenuElement] = []
 
         // Edit option
         if message.isEditable(for: self.account, in: self.room) && self.room.canChat {
-            destructiveMenuActions.append(UIAction(title: NSLocalizedString("Edit", comment: "Edit a message or room participants"), image: .init(systemName: "pencil")) { _ in
+            destructiveMenuActions.append(UIAction(title: TalkLocalizedString("Edit", comment: "Edit a message or room participants"), image: .init(systemName: "pencil")) { _ in
                 self.didPressEdit(for: message)
             })
         }
@@ -3166,12 +3166,12 @@ import SwiftUI
         if let fileGroup = self.fileGroup(anchoredAt: message) {
             // Files still being posted can't be deleted on the server yet
             if self.room.canChat, fileGroup.messages.allSatisfy({ !$0.isTemporary && $0.isDeletable(for: self.account, in: self.room) }) {
-                destructiveMenuActions.append(UIAction(title: NSLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
+                destructiveMenuActions.append(UIAction(title: TalkLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
                     self.didPressDeleteAll(in: fileGroup)
                 })
             }
         } else if message.sendingFailed || message.isOfflineMessage || (message.isDeletable(for: self.account, in: self.room) && self.room.canChat) {
-            destructiveMenuActions.append(UIAction(title: NSLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
+            destructiveMenuActions.append(UIAction(title: TalkLocalizedString("Delete", comment: ""), image: .init(systemName: "trash"), attributes: .destructive) { _ in
                 self.didPressDelete(for: message)
             })
         }

@@ -9,8 +9,8 @@ import NextcloudKit
 struct RoomInfoNonDestructiveSection: View {
     @Binding var room: NCRoom
 
-    private let archiveConversationText = NSLocalizedString("Archive conversation", comment: "")
-    private let unarchiveConversationText = NSLocalizedString("Unarchive conversation", comment: "")
+    private let archiveConversationText = TalkLocalizedString("Archive conversation", comment: "")
+    private let unarchiveConversationText = TalkLocalizedString("Unarchive conversation", comment: "")
 
     var body: (some View)? {
         guard NCDatabaseManager.sharedInstance().serverHasTalkCapability(.archivedConversationsV2) else {
@@ -39,7 +39,7 @@ struct RoomInfoNonDestructiveSection: View {
 
         method(room.token, account) { success in
             if !success {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change archived conversation setting", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change archived conversation setting", comment: ""), withMessage: nil)
             }
 
             NCRoomsManager.shared.updateRoom(room.token, forAccount: account )

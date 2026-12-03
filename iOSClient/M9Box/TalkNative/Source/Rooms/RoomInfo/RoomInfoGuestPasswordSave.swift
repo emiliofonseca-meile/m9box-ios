@@ -36,10 +36,10 @@ struct RoomInfoGuestPasswordSave: View {
     let isPasswordAlreadySet: Bool
     let onSave: (String) -> Void
 
-    let passwordPlaceholder: String = NSLocalizedString("Enter a password", comment: "")
-    let newPasswordPlaceholder: String = NSLocalizedString("Enter a new password", comment: "")
-    let savePasswordButtonTitle: String = NSLocalizedString("Save password", comment: "")
-    let changePasswordButtonTitle: String = NSLocalizedString("Change password", comment: "")
+    let passwordPlaceholder: String = TalkLocalizedString("Enter a password", comment: "")
+    let newPasswordPlaceholder: String = TalkLocalizedString("Enter a new password", comment: "")
+    let savePasswordButtonTitle: String = TalkLocalizedString("Save password", comment: "")
+    let changePasswordButtonTitle: String = TalkLocalizedString("Change password", comment: "")
 
     // MARK: - View
 
@@ -106,7 +106,7 @@ struct RoomInfoGuestPasswordSave: View {
                         // Copy button
                         Button {
                             UIPasteboard.general.string = password
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Password copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Password copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
                         } label: {
                             Image(systemName: "doc.on.doc")
                                 .foregroundColor(.primary)
@@ -139,7 +139,7 @@ struct RoomInfoGuestPasswordSave: View {
 
                         // Cancel button
                         if isEditingPassword {
-                            Button(NSLocalizedString("Cancel", comment: "")) {
+                            Button(TalkLocalizedString("Cancel", comment: "")) {
                                 isEditingPassword = false
                                 resetValues()
                             }
@@ -176,7 +176,7 @@ struct RoomInfoGuestPasswordSave: View {
     }
 
     func setMinLengthMessage() {
-        message = String.localizedStringWithFormat(NSLocalizedString("Password needs to be at least %d characters long", comment: ""), minLength)
+        message = String.localizedStringWithFormat(TalkLocalizedString("Password needs to be at least %d characters long", comment: ""), minLength)
         messageColor = .red
         isSaveEnabled = false
     }
@@ -207,7 +207,7 @@ struct RoomInfoGuestPasswordSave: View {
 
         // Validate password if password policy app is enabled
         validationTask = Task { [trimmedPassword] in
-            message = NSLocalizedString("Validating password…", comment: "")
+            message = TalkLocalizedString("Validating password…", comment: "")
             messageColor = .secondary
 
             // Debounce
@@ -218,7 +218,7 @@ struct RoomInfoGuestPasswordSave: View {
                 let result = try await NCAPIController.sharedInstance()
                     .validatePassword(password: trimmedPassword, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
                 if result.passed {
-                    message = NSLocalizedString("Password is secure", comment: "")
+                    message = TalkLocalizedString("Password is secure", comment: "")
                     messageColor = .green
                 } else {
                     message = result.reason ?? ""
@@ -228,7 +228,7 @@ struct RoomInfoGuestPasswordSave: View {
             } catch {
                 await MainActor.run {
                     isSaveEnabled = false
-                    message = NSLocalizedString("Unable to validate password right now", comment: "")
+                    message = TalkLocalizedString("Unable to validate password right now", comment: "")
                     messageColor = .red
                 }
             }

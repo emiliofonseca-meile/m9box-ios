@@ -11,13 +11,13 @@ struct SingleEmojiTextFieldWrapper: UIViewRepresentable {
     @State var placeholder: String
     @Binding var text: String
 
-    func makeUIView(context: Context) -> EmojiTextField {
-        let emojiTextField = EmojiTextField()
+    func makeUIView(context: Context) -> TalkEmojiTextField {
+        let emojiTextField = TalkEmojiTextField()
         emojiTextField.delegate = context.coordinator
         return emojiTextField
     }
 
-    func updateUIView(_ uiView: EmojiTextField, context: Context) {
+    func updateUIView(_ uiView: TalkEmojiTextField, context: Context) {
         uiView.text = text
         uiView.placeholder = placeholder
     }
@@ -34,7 +34,7 @@ struct SingleEmojiTextFieldWrapper: UIViewRepresentable {
         }
 
         func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-            if textField is EmojiTextField {
+            if textField is TalkEmojiTextField {
                 if string.isSingleEmoji == false {
                     self.parent.text = ""
                 } else {
@@ -51,7 +51,7 @@ struct SingleEmojiTextFieldWrapper: UIViewRepresentable {
     }
 }
 
-@objc class EmojiTextField: UITextField {
+@objc class TalkEmojiTextField: UITextField {
 
     override init(frame: CGRect) {
         super.init(frame: frame)

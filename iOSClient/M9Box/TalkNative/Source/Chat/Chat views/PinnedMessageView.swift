@@ -26,7 +26,7 @@ protocol PinnedMessageViewDelegate: AnyObject {
         var menuActions = [UIMenuElement]()
 
         if let pinnedActorDisplayName = message.pinnedActorDisplayName, (message.pinnedActorId != message.actorId || message.pinnedActorType != "users") {
-            var editedString = NSLocalizedString("pinned by", comment: "A message was pinned by ...")
+            var editedString = TalkLocalizedString("pinned by", comment: "A message was pinned by ...")
             editedString = " (\(editedString) \(pinnedActorDisplayName))"
 
             let editedAttributedString = editedString.withTextColor(.tertiaryLabel)
@@ -43,22 +43,22 @@ protocol PinnedMessageViewDelegate: AnyObject {
 
         if message.pinnedUntil > 0 {
             let pinnedUntilDate = Date(timeIntervalSince1970: TimeInterval(message.pinnedUntil))
-            pinnedInfoText = String(format: NSLocalizedString("Pinned until %@", comment: "Message is pinned until …"), NCUtils.readableTimeAndDate(fromDate: pinnedUntilDate))
+            pinnedInfoText = String(format: TalkLocalizedString("Pinned until %@", comment: "Message is pinned until …"), NCUtils.readableTimeAndDate(fromDate: pinnedUntilDate))
         } else {
             let pinnedAtDate = Date(timeIntervalSince1970: TimeInterval(message.pinnedAt))
-            pinnedInfoText = String(format: NSLocalizedString("Pinned at %@", comment: "Message was pinned at …"), NCUtils.readableTimeAndDate(fromDate: pinnedAtDate))
+            pinnedInfoText = String(format: TalkLocalizedString("Pinned at %@", comment: "Message was pinned at …"), NCUtils.readableTimeAndDate(fromDate: pinnedAtDate))
         }
 
         let pinnedUntilAction = UIAction(title: pinnedInfoText, attributes: [.disabled], handler: {_ in })
         menuActions.append(UIMenu(options: [.displayInline], children: [pinnedUntilAction]))
 
-        let gotoAction = UIAction(title: NSLocalizedString("Go to message", comment: ""), image: UIImage(systemName: "text.bubble")) { [unowned self] _ in
+        let gotoAction = UIAction(title: TalkLocalizedString("Go to message", comment: ""), image: UIImage(systemName: "text.bubble")) { [unowned self] _ in
             self.delegate?.wantsToScroll(to: message)
         }
 
         menuActions.append(gotoAction)
 
-        let hideAction = UIAction(title: NSLocalizedString("Hide", comment: ""), image: UIImage(systemName: "eye.slash")) { [unowned self] _ in
+        let hideAction = UIAction(title: TalkLocalizedString("Hide", comment: ""), image: UIImage(systemName: "eye.slash")) { [unowned self] _ in
             Task { @MainActor in
                 try await NCAPIController.sharedInstance().unpinMessageForSelf(message.messageId, inRoom: room.token, forAccount: account)
                 self.removeFromSuperview()
@@ -68,7 +68,7 @@ protocol PinnedMessageViewDelegate: AnyObject {
         menuActions.append(hideAction)
 
         if room.canModerate {
-            let unpinAction = UIAction(title: NSLocalizedString("Unpin", comment: ""), image: UIImage(systemName: "pin.slash")) { [unowned self] _ in
+            let unpinAction = UIAction(title: TalkLocalizedString("Unpin", comment: ""), image: UIImage(systemName: "pin.slash")) { [unowned self] _ in
                 Task { @MainActor in
                     try await NCAPIController.sharedInstance().unpinMessage(message.messageId, inRoom: room.token, forAccount: account)
                     self.removeFromSuperview()

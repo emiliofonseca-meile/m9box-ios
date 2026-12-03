@@ -96,7 +96,7 @@ public class NCSettingsController: NSObject {
     private func resetPerAppLaunchSettings() {
         // Reset "threadsLastCheckTimestamp" on every app fresh launch
         RLMRealm.writeTransaction { _ in
-            for case let account as TalkAccount in TalkAccount.allObjects() {
+            for case let account as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
                 account.threadsLastCheckTimestamp = 0
             }
         }
@@ -116,7 +116,7 @@ public class NCSettingsController: NSObject {
             self.createAccountsFile()
         } else {
             self.setActiveAccountWithAccountId(accountId)
-            NotificationPresenter.shared().present(text: NSLocalizedString("Account already added", comment: ""), dismissAfterDelay: 4.0, includedStyle: .success)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Account already added", comment: ""), dismissAfterDelay: 4.0, includedStyle: .success)
         }
     }
 
@@ -206,17 +206,17 @@ public class NCSettingsController: NSObject {
 
         let canOpenAppStore = UIApplication.shared.canOpenURL(appStoreUrl)
 
-        let messageNotification = NSLocalizedString("The app is too old and no longer supported by this server.", comment: "")
-        let messageAction = canOpenAppStore ? NSLocalizedString("Please update.", comment: "") : NSLocalizedString("Please contact your system administrator.", comment: "")
+        let messageNotification = TalkLocalizedString("The app is too old and no longer supported by this server.", comment: "")
+        let messageAction = canOpenAppStore ? TalkLocalizedString("Please update.", comment: "") : TalkLocalizedString("Please contact your system administrator.", comment: "")
         let message = "\(messageNotification) \(messageAction)"
 
-        let alertController = UIAlertController(title: NSLocalizedString("App is outdated", comment: ""), message: message, preferredStyle: .alert)
+        let alertController = UIAlertController(title: TalkLocalizedString("App is outdated", comment: ""), message: message, preferredStyle: .alert)
 
         self.updateAlertController = alertController
         self.updateAlertControllerAccountId = accountId
 
         if canOpenAppStore {
-            let updateButton = UIAlertAction(title: NSLocalizedString("Update", comment: "Button to update the app"), style: .default) { _ in
+            let updateButton = UIAlertAction(title: TalkLocalizedString("Update", comment: "Button to update the app"), style: .default) { _ in
                 NCAPIController.sharedInstance().getAppStoreAppId { appId, _ in
                     if let appId, !appId.isEmpty, let appStoreURL = URL(string: "\(appStoreUrlString)\(appId)") {
                         UIApplication.shared.open(appStoreURL, options: [:], completionHandler: nil)
@@ -230,7 +230,7 @@ public class NCSettingsController: NSObject {
         }
 
         if !NCDatabaseManager.sharedInstance().inactiveAccounts().isEmpty {
-            let switchAccountButton = UIAlertAction(title: NSLocalizedString("Switch account", comment: ""), style: .default) { _ in
+            let switchAccountButton = UIAlertAction(title: TalkLocalizedString("Switch account", comment: ""), style: .default) { _ in
                 self.switchToAnyInactiveAccount()
                 self.updateAlertControllerAccountId = nil
             }
@@ -238,7 +238,7 @@ public class NCSettingsController: NSObject {
             alertController.addAction(switchAccountButton)
         }
 
-        let logoutButton = UIAlertAction(title: NSLocalizedString("Log out", comment: ""), style: .destructive) { _ in
+        let logoutButton = UIAlertAction(title: TalkLocalizedString("Log out", comment: ""), style: .destructive) { _ in
             NCUserInterfaceController.sharedInstance().logOutAccount(withAccountId: accountId)
             self.updateAlertControllerAccountId = nil
         }
@@ -292,7 +292,7 @@ public class NCSettingsController: NSObject {
         if (UserDefaults.standard.object(forKey: kContactSyncEnabled) as? NSNumber)?.boolValue == true {
             // If global setting was enabled then we enable contact sync for all accounts
             RLMRealm.writeTransaction { _ in
-                for case let account as TalkAccount in TalkAccount.allObjects() {
+                for case let account as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
                     account.hasContactSyncEnabled = true
                 }
             }

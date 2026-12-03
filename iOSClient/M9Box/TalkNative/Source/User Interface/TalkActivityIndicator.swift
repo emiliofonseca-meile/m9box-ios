@@ -5,7 +5,7 @@
 
 import UIKit
 
-@objcMembers class NCActivityIndicator: MDCActivityIndicator {
+@objcMembers class TalkActivityIndicator: MDCActivityIndicator {
 
     override func willMove(toWindow newWindow: UIWindow?) {
         // Debounce the original implementation of the MDCActivityIndicator

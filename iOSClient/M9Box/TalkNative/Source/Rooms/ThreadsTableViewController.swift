@@ -25,10 +25,10 @@ import UIKit
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Threads", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Threads", comment: "")
 
         let barButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        barButtonItem.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        barButtonItem.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.leftBarButtonItems = [barButtonItem]
@@ -38,7 +38,7 @@ import UIKit
 
         self.backgroundView.placeholderView.isHidden = true
         self.backgroundView.loadingView.startAnimating()
-        self.backgroundView.placeholderTextView.text = NSLocalizedString("No followed threads", comment: "")
+        self.backgroundView.placeholderTextView.text = TalkLocalizedString("No followed threads", comment: "")
         self.backgroundView.setImage(UIImage(systemName: "bubble.left.and.bubble.right"))
     }
 

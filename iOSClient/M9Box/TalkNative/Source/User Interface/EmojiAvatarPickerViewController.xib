@@ -9,7 +9,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="EmojiAvatarPickerViewController" customModule="NextcloudTalk" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="EmojiAvatarPickerViewController" customModule="Nextcloud" customModuleProvider="target">
             <connections>
                 <outlet property="colorWell" destination="41J-0F-D9s" id="yUF-we-OtP"/>
                 <outlet property="colorsStackView" destination="9vL-AB-fs9" id="dHa-4z-A1O"/>
@@ -27,7 +27,7 @@
                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="J1q-yV-hQ2" userLabel="Avatar View">
                     <rect key="frame" x="110" y="36" width="100" height="100"/>
                     <subviews>
-                        <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" textAlignment="center" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="0o9-Ae-ZeQ" customClass="EmojiTextField" customModule="NextcloudTalk" customModuleProvider="target">
+                        <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" textAlignment="center" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="0o9-Ae-ZeQ" customClass="TalkEmojiTextField" customModule="Nextcloud" customModuleProvider="target">
                             <rect key="frame" x="0.0" y="0.0" width="100" height="100"/>
                             <constraints>
                                 <constraint firstAttribute="height" constant="100" id="69V-Si-PyQ"/>

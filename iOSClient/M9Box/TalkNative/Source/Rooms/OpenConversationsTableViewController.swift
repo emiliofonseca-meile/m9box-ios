@@ -27,18 +27,18 @@ class OpenConversationsTableViewController: UITableViewController, UISearchResul
         self.navigationItem.searchController = searchController
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Open conversations", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Open conversations", comment: "")
 
         self.tableView.separatorInset = UIEdgeInsets(top: 0, left: 64, bottom: 0, right: 0)
         self.tableView.register(UINib(nibName: kContactsTableCellNibName, bundle: nil), forCellReuseIdentifier: kContactCellIdentifier)
 
         tableBackgroundView.setImage(UIImage(named: "conversations-placeholder"))
-        tableBackgroundView.placeholderTextView.text = NSLocalizedString("No results found", comment: "")
+        tableBackgroundView.placeholderTextView.text = TalkLocalizedString("No results found", comment: "")
         tableBackgroundView.placeholderView.isHidden = true
         tableBackgroundView.loadingView.startAnimating()
         self.tableView.backgroundView = tableBackgroundView
 
-        searchController.searchBar.placeholder = NSLocalizedString("Search", comment: "")
+        searchController.searchBar.placeholder = TalkLocalizedString("Search", comment: "")
         searchController.searchResultsUpdater = self
         searchController.searchBar.sizeToFit()
         searchController.hidesNavigationBarDuringPresentation = false

@@ -161,7 +161,7 @@ class RoomSharedItemsViewController: UIViewController,
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Shared items", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Shared items", comment: "")
         self.view.backgroundColor = .systemGroupedBackground
 
         self.view.addSubview(self.typeFilterView)
@@ -454,7 +454,7 @@ class RoomSharedItemsViewController: UIViewController,
         sharedItemsBackgroundView.placeholderView.isHidden = true
         sharedItemsBackgroundView.setImage(UIImage(systemName: "photo.on.rectangle.angled"))
         sharedItemsBackgroundView.placeholderImage.contentMode = .scaleAspectFit
-        sharedItemsBackgroundView.placeholderTextView.text = NSLocalizedString("No shared items", comment: "")
+        sharedItemsBackgroundView.placeholderTextView.text = TalkLocalizedString("No shared items", comment: "")
         sharedItemsBackgroundView.loadingView.startAnimating()
         sharedItemsBackgroundView.loadingView.isHidden = false
 
@@ -474,27 +474,27 @@ class RoomSharedItemsViewController: UIViewController,
     func nameForItemType(itemType: String) -> String {
         switch itemType {
         case kSharedItemTypeAudio:
-            return NSLocalizedString("Audios", comment: "")
+            return TalkLocalizedString("Audios", comment: "")
         case kSharedItemTypeDeckcard:
-            return NSLocalizedString("Deck cards", comment: "")
+            return TalkLocalizedString("Deck cards", comment: "")
         case kSharedItemTypeFile:
-            return NSLocalizedString("Files", comment: "")
+            return TalkLocalizedString("Files", comment: "")
         case kSharedItemTypeMedia:
-            return NSLocalizedString("Media", comment: "Category of shared items in a conversation: images and videos")
+            return TalkLocalizedString("Media", comment: "Category of shared items in a conversation: images and videos")
         case kSharedItemTypeLocation:
-            return NSLocalizedString("Locations", comment: "")
+            return TalkLocalizedString("Locations", comment: "")
         case kSharedItemTypeOther:
-            return NSLocalizedString("Others", comment: "Category of shared items in a conversation, for everything without its own category")
+            return TalkLocalizedString("Others", comment: "Category of shared items in a conversation, for everything without its own category")
         case kSharedItemTypeVoice:
-            return NSLocalizedString("Voice messages", comment: "")
+            return TalkLocalizedString("Voice messages", comment: "")
         case kSharedItemTypePoll:
-            return NSLocalizedString("Polls", comment: "")
+            return TalkLocalizedString("Polls", comment: "")
         case kSharedItemTypeRecording:
-            return NSLocalizedString("Recordings", comment: "")
+            return TalkLocalizedString("Recordings", comment: "")
         case kSharedItemTypePinned:
-            return NSLocalizedString("Pinned messages", comment: "")
+            return TalkLocalizedString("Pinned messages", comment: "")
         default:
-            return NSLocalizedString("Shared items", comment: "")
+            return TalkLocalizedString("Shared items", comment: "")
         }
     }
 
@@ -778,13 +778,13 @@ class RoomSharedItemsViewController: UIViewController,
     }
 
     private func didFailLoadingFile(with errorDescription: String) {
-        let alertTitle = NSLocalizedString("Unable to load file", comment: "")
+        let alertTitle = TalkLocalizedString("Unable to load file", comment: "")
         let alert = UIAlertController(
             title: alertTitle,
             message: errorDescription,
             preferredStyle: .alert)
 
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         alert.addAction(okAction)
 
         self.present(alert, animated: true, completion: nil)
@@ -859,7 +859,7 @@ class RoomSharedItemsViewController: UIViewController,
 
             return nil
         }, actionProvider: { _ in
-            UIMenu(children: [UIAction(title: NSLocalizedString("Open", comment: "Context menu action to open a shared file")) { _ in
+            UIMenu(children: [UIAction(title: TalkLocalizedString("Open", comment: "Context menu action to open a shared file")) { _ in
                 DispatchQueue.main.async {
                     self.presentPreviewChatViewController()
                 }
@@ -874,7 +874,7 @@ class RoomSharedItemsViewController: UIViewController,
 
         self.present(previewNavigationChatViewController, animated: false)
 
-        previewChatViewController.navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Close", comment: ""), primaryAction: UIAction { [weak previewChatViewController] _ in
+        previewChatViewController.navigationItem.rightBarButtonItem = UIBarButtonItem(title: TalkLocalizedString("Close", comment: ""), primaryAction: UIAction { [weak previewChatViewController] _ in
             previewChatViewController?.dismiss(animated: true)
         })
     }

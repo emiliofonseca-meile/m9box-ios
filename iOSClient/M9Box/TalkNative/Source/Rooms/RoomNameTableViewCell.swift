@@ -64,7 +64,7 @@ struct RoomNameTableViewCellWrapper: UIViewRepresentable {
 
         self.favoriteImage.contentMode = .center
 
-        self.roomNameTextField.placeholder = NSLocalizedString("Conversation name", comment: "")
+        self.roomNameTextField.placeholder = TalkLocalizedString("Conversation name", comment: "")
     }
 
     public override func prepareForReuse() {

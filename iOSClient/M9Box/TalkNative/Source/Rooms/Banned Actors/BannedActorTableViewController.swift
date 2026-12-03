@@ -26,13 +26,13 @@
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Banned users and guests", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Banned users and guests", comment: "")
 
         self.tableView.register(UINib(nibName: bannedActorCellIdentifier, bundle: nil), forCellReuseIdentifier: bannedActorCellIdentifier)
         self.tableView.backgroundView = backgroundView
 
         self.backgroundView.placeholderView.isHidden = true
-        self.backgroundView.placeholderTextView.text = NSLocalizedString("No banned users or guests", comment: "")
+        self.backgroundView.placeholderTextView.text = TalkLocalizedString("No banned users or guests", comment: "")
         self.backgroundView.setImage(UIImage(systemName: "person.badge.minus"))
         self.backgroundView.loadingView.startAnimating()
 
@@ -97,7 +97,7 @@
 
         NCAPIController.sharedInstance().unbanActor(for: room.accountId, in: self.room.token, with: bannedActor.banId) { [weak self] success in
             if !success {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Failed to unban selected entry", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Failed to unban selected entry", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
 
             self?.getData()

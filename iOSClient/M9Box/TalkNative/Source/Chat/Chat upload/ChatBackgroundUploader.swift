@@ -815,8 +815,8 @@ final class ChatBackgroundUploader: NSObject, URLSessionTaskDelegate {
         NCLog.log("Dropping background upload of \(job.fileName), \(reason)")
 
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("Upload failed", comment: "")
-        content.body = String.localizedStringWithFormat(NSLocalizedString("%1$@ could not be sent to %2$@", comment: "'photo.jpg' could not be sent to 'Conversation name'"), job.fileName, job.roomName)
+        content.title = TalkLocalizedString("Upload failed", comment: "")
+        content.body = String.localizedStringWithFormat(TalkLocalizedString("%1$@ could not be sent to %2$@", comment: "'photo.jpg' could not be sent to 'Conversation name'"), job.fileName, job.roomName)
         content.threadIdentifier = job.roomToken
         content.sound = .default
         content.attachments = self.notificationAttachment(for: job).map { [$0] } ?? []

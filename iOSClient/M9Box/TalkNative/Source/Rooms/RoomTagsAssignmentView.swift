@@ -38,8 +38,8 @@ struct RoomTagsAssignmentView: View {
 
                 // Create a new tag and directly assign it to this conversation
                 HStack {
-                    TextField(NSLocalizedString("New tag", comment: "Placeholder for the name of a new tag"), text: $newTagName)
-                    Button(NSLocalizedString("Create", comment: "Generic 'Create' button label (e.g. new conversation, new tag)")) {
+                    TextField(TalkLocalizedString("New tag", comment: "Placeholder for the name of a new tag"), text: $newTagName)
+                    Button(TalkLocalizedString("Create", comment: "Generic 'Create' button label (e.g. new conversation, new tag)")) {
                         createAndAssignTag()
                     }
                     .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -58,7 +58,7 @@ struct RoomTagsAssignmentView: View {
                 })
             }
         }
-        .navigationBarTitle(Text(NSLocalizedString("Tags", comment: "'Tags' meaning 'Conversation tags'")), displayMode: .inline)
+        .navigationBarTitle(Text(TalkLocalizedString("Tags", comment: "'Tags' meaning 'Conversation tags'")), displayMode: .inline)
         .navigationBarHidden(false)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -81,8 +81,8 @@ struct RoomTagsAssignmentView: View {
 
             customTags = tags.filter { $0.type == NCConversationTagTypeCustom }
         }
-        .alert(errorMessage ?? NSLocalizedString("Could not update tags", comment: ""), isPresented: $showError) {
-            Button(NSLocalizedString("OK", comment: ""), role: .cancel) {}
+        .alert(errorMessage ?? TalkLocalizedString("Could not update tags", comment: ""), isPresented: $showError) {
+            Button(TalkLocalizedString("OK", comment: ""), role: .cancel) {}
         }
     }
 

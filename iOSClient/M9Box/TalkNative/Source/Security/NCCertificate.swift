@@ -91,16 +91,16 @@ final class NCCertificate: NSObject {
             certificateChanged = FileManager.default.fileExists(atPath: certificateURL.path)
         }
 
-        var message = NSLocalizedString("Do you want to connect to the server anyway?", comment: "")
+        var message = TalkLocalizedString("Do you want to connect to the server anyway?", comment: "")
 
         if certificateChanged {
-            message = NSLocalizedString("The certificate of this server has changed since you last accepted it. Do you want to connect to the server anyway?", comment: "")
+            message = TalkLocalizedString("The certificate of this server has changed since you last accepted it. Do you want to connect to the server anyway?", comment: "")
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak delegate] in
             let alertController = UIAlertController(title: error.localizedDescription, message: message, preferredStyle: .alert)
 
-            alertController.addAction(UIAlertAction(title: NSLocalizedString("Yes", comment: ""), style: .default) { _ in
+            alertController.addAction(UIAlertAction(title: TalkLocalizedString("Yes", comment: ""), style: .default) { _ in
                 if self.acceptCertificate(certificateData, forHost: host) {
                     // Other connections to this host may have failed too, but only one alert is shown
                     NotificationCenter.default.post(name: .NCCertificateAccepted, object: self, userInfo: [Self.hostKey: host])
@@ -109,7 +109,7 @@ final class NCCertificate: NSObject {
                 delegate?.trustedCertificateAccepted()
             })
 
-            alertController.addAction(UIAlertAction(title: NSLocalizedString("No", comment: ""), style: .cancel) { _ in
+            alertController.addAction(UIAlertAction(title: TalkLocalizedString("No", comment: ""), style: .cancel) { _ in
                 delegate?.trustedCertificateDenied()
             })
 

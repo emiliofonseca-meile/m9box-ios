@@ -76,7 +76,7 @@ struct ScheduleMeetingSwiftUIView: View {
                         header: Text("Attendees"),
                         footer: Text(footerString())
                     ) {
-                        Toggle(NSLocalizedString("Invite all users and emails", comment: "Invitation for a meeting"), isOn: $isSwitchEnabled)
+                        Toggle(TalkLocalizedString("Invite all users and emails", comment: "Invitation for a meeting"), isOn: $isSwitchEnabled)
                             .tint(Color(NCAppBranding.elementColor()))
                             .onChange(of: isSwitchEnabled) { enabled in
                                 if !enabled && areAllParticipantsSelected {
@@ -156,29 +156,29 @@ struct ScheduleMeetingSwiftUIView: View {
         var localizedText: String
 
         if self.selectedParticipants.isEmpty {
-            return NSLocalizedString("Sending no invitations", comment: "")
+            return TalkLocalizedString("Sending no invitations", comment: "")
         } else if self.selectedParticipants.count == 1 {
             localizedText = String(
-                format: NSLocalizedString("%@ will receive an invitation", comment: "Alice will receive an invitation"),
+                format: TalkLocalizedString("%@ will receive an invitation", comment: "Alice will receive an invitation"),
                 self.selectedParticipants[0].displayName
             )
 
         } else if self.selectedParticipants.count == 2 {
             localizedText = String(
-                format: NSLocalizedString("%1$@ and %2$@ will receive invitations", comment: "Alice and Bob will receive invitations"),
+                format: TalkLocalizedString("%1$@ and %2$@ will receive invitations", comment: "Alice and Bob will receive invitations"),
                 self.selectedParticipants[0].displayName, self.selectedParticipants[1].displayName
             )
 
         } else if self.selectedParticipants.count == 3 {
             localizedText = String(
-                format: NSLocalizedString("%1$@, %2$@ and %3$@ will receive invitations", comment: "Alice, Bob and Charlie will receive invitations"),
+                format: TalkLocalizedString("%1$@, %2$@ and %3$@ will receive invitations", comment: "Alice, Bob and Charlie will receive invitations"),
                 self.selectedParticipants[0].displayName, self.selectedParticipants[1].displayName, self.selectedParticipants[2].displayName
             )
 
         } else {
             let othersCount = self.selectedParticipants.count - 3
             localizedText = String.localizedStringWithFormat(
-                NSLocalizedString("%1$@, %2$@, %3$@ and %4$ld others will receive invitations", comment: "Alice, Bob, Charlie and 3 others will receive invitations"),
+                TalkLocalizedString("%1$@, %2$@, %3$@ and %4$ld others will receive invitations", comment: "Alice, Bob, Charlie and 3 others will receive invitations"),
                 self.selectedParticipants[0].displayName, self.selectedParticipants[1].displayName, self.selectedParticipants[2].displayName, othersCount
             )
         }
@@ -253,23 +253,23 @@ struct ScheduleMeetingSwiftUIView: View {
 
                 switch response {
                 case .calendarError:
-                    errorMessage = NSLocalizedString("Failed to get calendar to schedule a meeting", comment: "")
+                    errorMessage = TalkLocalizedString("Failed to get calendar to schedule a meeting", comment: "")
                 case .emailError:
-                    errorMessage = NSLocalizedString("Invalid email address", comment: "")
+                    errorMessage = TalkLocalizedString("Invalid email address", comment: "")
                 case .startError:
-                    errorMessage = NSLocalizedString("Invalid start date", comment: "")
+                    errorMessage = TalkLocalizedString("Invalid start date", comment: "")
                 case .endError:
-                    errorMessage = NSLocalizedString("Invalid end date", comment: "")
+                    errorMessage = TalkLocalizedString("Invalid end date", comment: "")
                 default:
-                    errorMessage = NSLocalizedString("An error occurred while creating the meeting", comment: "")
+                    errorMessage = TalkLocalizedString("An error occurred while creating the meeting", comment: "")
                 }
 
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not create meeting", comment: ""), withMessage: errorMessage)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not create meeting", comment: ""), withMessage: errorMessage)
                 return
             }
 
             onMeetingCreationSuccess?()
-            NotificationPresenter.shared().present(text: NSLocalizedString("Meeting created", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Meeting created", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
             dismiss()
         }
     }

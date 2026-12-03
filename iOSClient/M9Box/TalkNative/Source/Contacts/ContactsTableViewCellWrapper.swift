@@ -29,9 +29,9 @@ struct ContactsTableViewCellWrapper: UIViewRepresentable {
 
         if (participant.statusMessage ?? "").isEmpty {
             if participant.status == kUserStatusDND {
-                cell.setUserStatusMessage(NSLocalizedString("Do not disturb", comment: ""), withIcon: nil)
+                cell.setUserStatusMessage(TalkLocalizedString("Do not disturb", comment: ""), withIcon: nil)
             } else if participant.status == kUserStatusAway {
-                cell.setUserStatusMessage(NSLocalizedString("Away", comment: ""), withIcon: nil)
+                cell.setUserStatusMessage(TalkLocalizedString("Away", comment: ""), withIcon: nil)
             }
         }
 

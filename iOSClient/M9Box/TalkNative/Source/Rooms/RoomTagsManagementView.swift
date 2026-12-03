@@ -10,11 +10,11 @@ extension NCAPIController.ConversationTagError {
     var localizedMessage: String {
         switch self {
         case .invalidName:
-            return NSLocalizedString("This tag name is invalid or already in use", comment: "")
+            return TalkLocalizedString("This tag name is invalid or already in use", comment: "")
         case .tagLimitReached:
-            return NSLocalizedString("You have reached the maximum number of tags", comment: "")
+            return TalkLocalizedString("You have reached the maximum number of tags", comment: "")
         case .immutableTag:
-            return NSLocalizedString("This tag cannot be changed", comment: "")
+            return TalkLocalizedString("This tag cannot be changed", comment: "")
         }
     }
 }
@@ -63,7 +63,7 @@ struct RoomTagsManagementView: View {
                     } else {
                         // Built-in favorites tag can be reordered, but not renamed or deleted
                         HStack {
-                            Text(NSLocalizedString("Favorites", comment: "'Favorites' meaning 'Favorite conversations'"))
+                            Text(TalkLocalizedString("Favorites", comment: "'Favorites' meaning 'Favorite conversations'"))
                             Spacer()
                             Image(systemName: "star.fill")
                                 .foregroundColor(.secondary)
@@ -75,8 +75,8 @@ struct RoomTagsManagementView: View {
                 // Shown as the last row of the tags section while editing
                 if editMode?.wrappedValue.isEditing == true {
                     HStack {
-                        TextField(NSLocalizedString("New tag", comment: "Placeholder for the name of a new tag"), text: $newTagName)
-                        Button(NSLocalizedString("Create", comment: "Generic 'Create' button label (e.g. new conversation, new tag)")) {
+                        TextField(TalkLocalizedString("New tag", comment: "Placeholder for the name of a new tag"), text: $newTagName)
+                        Button(TalkLocalizedString("Create", comment: "Generic 'Create' button label (e.g. new conversation, new tag)")) {
                             createTag()
                         }
                         .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -88,7 +88,7 @@ struct RoomTagsManagementView: View {
                 }
             }
         }
-        .navigationBarTitle(Text(NSLocalizedString("Manage tags", comment: "")), displayMode: .inline)
+        .navigationBarTitle(Text(TalkLocalizedString("Manage tags", comment: "")), displayMode: .inline)
         .navigationBarHidden(false)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -108,22 +108,22 @@ struct RoomTagsManagementView: View {
         .onAppear {
             loadTags()
         }
-        .alert(NSLocalizedString("Rename tag", comment: ""), isPresented: $showRenameAlert) {
-            TextField(NSLocalizedString("Tag name", comment: ""), text: $renamedTagName)
-            Button(NSLocalizedString("Save", comment: "")) {
+        .alert(TalkLocalizedString("Rename tag", comment: ""), isPresented: $showRenameAlert) {
+            TextField(TalkLocalizedString("Tag name", comment: ""), text: $renamedTagName)
+            Button(TalkLocalizedString("Save", comment: "")) {
                 renameTag()
             }
-            Button(NSLocalizedString("Cancel", comment: ""), role: .cancel) {}
+            Button(TalkLocalizedString("Cancel", comment: ""), role: .cancel) {}
         }
-        .confirmationDialog(NSLocalizedString("Delete tag?", comment: ""), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
-            Button(NSLocalizedString("Delete", comment: ""), role: .destructive) {
+        .confirmationDialog(TalkLocalizedString("Delete tag?", comment: ""), isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button(TalkLocalizedString("Delete", comment: ""), role: .destructive) {
                 deleteTag()
             }
         } message: {
             Text("This tag will be removed from all conversations it is assigned to.")
         }
-        .alert(errorMessage ?? NSLocalizedString("An error occurred, please try again", comment: ""), isPresented: $showErrorAlert) {
-            Button(NSLocalizedString("OK", comment: ""), role: .cancel) {}
+        .alert(errorMessage ?? TalkLocalizedString("An error occurred, please try again", comment: ""), isPresented: $showErrorAlert) {
+            Button(TalkLocalizedString("OK", comment: ""), role: .cancel) {}
         }
     }
 

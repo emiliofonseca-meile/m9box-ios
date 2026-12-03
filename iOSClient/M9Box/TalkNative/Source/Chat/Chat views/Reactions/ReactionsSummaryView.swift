@@ -28,7 +28,7 @@ import UIKit
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Reactions", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Reactions", comment: "")
 
         reactionsBackgroundView.placeholderView.isHidden = true
         reactionsBackgroundView.loadingView.startAnimating()
@@ -92,7 +92,7 @@ import UIKit
         // Actor name
         let actorDisplayName = actor?["actorDisplayName"] as? String ?? ""
 
-        cell.titleLabel.text = actorDisplayName.isEmpty ? NSLocalizedString("Guest", comment: "") : actorDisplayName
+        cell.titleLabel.text = actorDisplayName.isEmpty ? TalkLocalizedString("Guest", comment: "") : actorDisplayName
 
         // Actor avatar
         let actorId = actor?["actorId"] as? String ?? ""

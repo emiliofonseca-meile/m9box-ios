@@ -196,14 +196,14 @@ import SwiftyAttributes
         let font = Font.preferredFont(forTextStyle: .subheadline)
 
         if let type = reference["github_type"] as? String, type == "code-error" {
-            referenceTitle.text = NSLocalizedString("GitHub API error", comment: "")
+            referenceTitle.text = TalkLocalizedString("GitHub API error", comment: "")
 
             if let bodyDict = reference["body"] as? [String: String],
                let body = bodyDict["message"] {
 
                 referenceBody.attributedText = body.withFont(font).withTextColor(.secondaryLabel)
             } else {
-                referenceBody.attributedText = NSLocalizedString("Unknown error", comment: "").withFont(font).withTextColor(.secondaryLabel)
+                referenceBody.attributedText = TalkLocalizedString("Unknown error", comment: "").withFont(font).withTextColor(.secondaryLabel)
             }
 
             return

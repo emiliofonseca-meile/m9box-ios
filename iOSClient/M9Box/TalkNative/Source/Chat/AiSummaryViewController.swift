@@ -30,12 +30,12 @@ class AiSummaryViewController: UIViewController {
         NCAppBranding.styleViewController(self)
 
         let barButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        barButtonItem.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        barButtonItem.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.rightBarButtonItems = [barButtonItem]
 
-        saveToNoteToSelf.setTitle(NSLocalizedString("Save to 'Note to self'", comment: ""), for: .normal)
+        saveToNoteToSelf.setTitle(TalkLocalizedString("Save to 'Note to self'", comment: ""), for: .normal)
         saveToNoteToSelf.setButtonStyle(style: .primary)
 
         warningView.layer.cornerRadius = 8
@@ -43,7 +43,7 @@ class AiSummaryViewController: UIViewController {
         warningView.layer.borderWidth = 1
         warningView.layer.masksToBounds = true
 
-        warningTextLabel.text = NSLocalizedString("This summary is AI generated and may contain mistakes.", comment: "")
+        warningTextLabel.text = TalkLocalizedString("This summary is AI generated and may contain mistakes.", comment: "")
 
         summaryTextView.text = self.summaryText
     }
@@ -58,15 +58,15 @@ class AiSummaryViewController: UIViewController {
 
                 NCAPIController.sharedInstance().sendChatMessage(self.summaryTextView.text, toRoom: room.token, threadTitle: nil, replyTo: -1, referenceId: nil, silently: false, forAccount: activeAccount) { error in
                     if error == nil {
-                        NotificationPresenter.shared().present(text: NSLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                        NotificationPresenter.shared().present(text: TalkLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                     } else {
                         self.saveToNoteToSelf.setButtonEnabled(enabled: true)
-                        NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                        NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                     }
                 }
             } else {
                 self.saveToNoteToSelf.setButtonEnabled(enabled: true)
-                NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
         }
     }

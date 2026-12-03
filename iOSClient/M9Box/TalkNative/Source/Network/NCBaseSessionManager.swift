@@ -17,7 +17,7 @@ import Foundation
     public var timeoutInterval: TimeInterval?
 
     private let responseType: NCHTTPSerialization.ResponseType
-    private let headers = ThreadSafeDictionary<String, String>()
+    private let headers = TalkThreadSafeDictionary<String, String>()
 
     init(configuration: URLSessionConfiguration, responseType: NCHTTPSerialization.ResponseType) {
         self.responseType = responseType

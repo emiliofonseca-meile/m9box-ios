@@ -40,7 +40,7 @@
                     </attributedString>
                     <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
                 </textView>
-                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Owz-Tc-8Jc" customClass="AvatarView" customModule="NextcloudTalk" customModuleProvider="target">
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Owz-Tc-8Jc" customClass="AvatarView" customModule="Nextcloud" customModuleProvider="target">
                     <rect key="frame" x="0.0" y="4" width="36" height="36"/>
                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                     <constraints>

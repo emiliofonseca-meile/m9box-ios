@@ -32,16 +32,16 @@ struct RoomInfoHeaderSection: View {
                     .contextMenu {
                         Button {
                             UIPasteboard.general.string = room.roomDescription
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Description copied", comment: "The description text of a conversation was copied to the clipboard"), dismissAfterDelay: 5.0, includedStyle: .dark)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Description copied", comment: "The description text of a conversation was copied to the clipboard"), dismissAfterDelay: 5.0, includedStyle: .dark)
                         } label: {
-                            Label(NSLocalizedString("Copy", comment: ""), systemImage: "doc.on.doc")
+                            Label(TalkLocalizedString("Copy", comment: ""), systemImage: "doc.on.doc")
                         }
 
                         Button {
                             let textViewController = MessageTextViewController(messageText: room.roomDescription ?? "")
                             hostingWrapper.presentViewController(NCNavigationController(rootViewController: textViewController), animated: true)
                         } label: {
-                            Label(NSLocalizedString("Copy selection", comment: "Copy a 'selection' of the description text of a conversation"), systemImage: "text.viewfinder")
+                            Label(TalkLocalizedString("Copy selection", comment: "Copy a 'selection' of the description text of a conversation"), systemImage: "text.viewfinder")
                         }
                     }
             }
@@ -66,7 +66,7 @@ struct RoomInfoHeaderSection: View {
                         let myOffset = TimeZone.current.secondsFromGMT()
                         let resultOffset = timezoneOffset - myOffset
                         let localTime = Date(timeIntervalSince1970: Date().timeIntervalSince1970 + TimeInterval(resultOffset))
-                        let timeString = String(format: NSLocalizedString("Local time: %@", comment: ""), NCUtils.getTime(fromDate: localTime))
+                        let timeString = String(format: TalkLocalizedString("Local time: %@", comment: ""), NCUtils.getTime(fromDate: localTime))
 
                         Text(verbatim: timeString)
                     }

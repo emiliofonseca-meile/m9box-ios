@@ -42,7 +42,7 @@ struct UserStatusOptionsSwiftUI: View {
                     }
                 }
             }
-            .navigationBarTitle(Text(NSLocalizedString("Online status", comment: "")), displayMode: .inline)
+            .navigationBarTitle(Text(TalkLocalizedString("Online status", comment: "")), displayMode: .inline)
             .navigationBarHidden(false)
         .onAppear {
             getActiveUserStatus()
@@ -59,7 +59,7 @@ struct UserStatusOptionsSwiftUI: View {
                 changed.toggle()
                 AppStoreReviewController.recordAction(AppStoreReviewController.updateStatus)
             } else {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not set online status", comment: ""), withMessage: NSLocalizedString("An error occurred while setting online status", comment: ""))
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not set online status", comment: ""), withMessage: TalkLocalizedString("An error occurred while setting online status", comment: ""))
             }
         }
     }
@@ -89,12 +89,12 @@ struct UserStatusOptionsSwiftUI: View {
         let dndOption = DetailedOption()
         dndOption.identifier = kUserStatusDND
         dndOption.title = NCUserStatus.readableUserStatus(fromUserStatus: kUserStatusDND)
-        dndOption.subtitle = NSLocalizedString("Mute all notifications", comment: "")
+        dndOption.subtitle = TalkLocalizedString("Mute all notifications", comment: "")
 
         let invisibleOption = DetailedOption()
         invisibleOption.identifier = kUserStatusInvisible
         invisibleOption.title = NCUserStatus.readableUserStatus(fromUserStatus: kUserStatusInvisible)
-        invisibleOption.subtitle = NSLocalizedString("Appear offline", comment: "")
+        invisibleOption.subtitle = TalkLocalizedString("Appear offline", comment: "")
 
         let activeAccount: TalkAccount = NCDatabaseManager.sharedInstance().activeAccount()
         let serverCapabilities = NCDatabaseManager.sharedInstance().serverCapabilities(forAccountId: activeAccount.accountId)

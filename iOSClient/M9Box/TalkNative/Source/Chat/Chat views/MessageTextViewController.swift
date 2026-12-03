@@ -28,7 +28,7 @@ import SwiftyAttributes
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.leftBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Close", comment: ""), primaryAction: UIAction { [unowned self] _ in
+        self.navigationItem.leftBarButtonItem = UIBarButtonItem(title: TalkLocalizedString("Close", comment: ""), primaryAction: UIAction { [unowned self] _ in
             self.dismiss(animated: true)
         })
 

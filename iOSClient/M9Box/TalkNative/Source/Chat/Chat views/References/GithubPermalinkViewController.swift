@@ -70,7 +70,7 @@ import SwiftyAttributes
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Source code", comment: "Title of a view showing the source code of a file or a code block")
+        self.navigationItem.title = TalkLocalizedString("Source code", comment: "Title of a view showing the source code of a file or a code block")
 
         self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(self.cancelButtonPressed))
         if #unavailable(iOS 26.0) {
@@ -130,17 +130,17 @@ import SwiftyAttributes
             return
         }
 
-        var formattedOwner = NSLocalizedString("Owner", comment: "Owner of a repository").attributedString + ": ".attributedString
+        var formattedOwner = TalkLocalizedString("Owner", comment: "Owner of a repository").attributedString + ": ".attributedString
         formattedOwner = formattedOwner.withFont(fontSemibold).withTextColor(.secondaryLabel)
         formattedOwner +=  self.owner.withFont(font)
         self.ownerLabel.attributedText = formattedOwner
 
-        var formattedRepo = NSLocalizedString("Repo", comment: "Name of a repository").attributedString + ": ".attributedString
+        var formattedRepo = TalkLocalizedString("Repo", comment: "Name of a repository").attributedString + ": ".attributedString
         formattedRepo = formattedRepo.withFont(fontSemibold).withTextColor(.secondaryLabel)
         formattedRepo += self.repo.withFont(font)
         self.repoLabel.attributedText = formattedRepo
 
-        var formattedPath = NSLocalizedString("File", comment: "Filename of a file").attributedString + ": ".attributedString
+        var formattedPath = TalkLocalizedString("File", comment: "Filename of a file").attributedString + ": ".attributedString
         formattedPath = formattedPath.withFont(fontSemibold).withTextColor(.secondaryLabel)
         formattedPath += self.filePath.withFont(font)
         self.fileLabel.attributedText = formattedPath
@@ -148,7 +148,7 @@ import SwiftyAttributes
 
     func copyButtonPressed() {
         UIPasteboard.general.string = self.codeBlock
-        NotificationPresenter.shared().present(text: NSLocalizedString("Code copied", comment: "Shown after the code of a code block was copied to the clipboard"), dismissAfterDelay: 5.0, includedStyle: .dark)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Code copied", comment: "Shown after the code of a code block was copied to the clipboard"), dismissAfterDelay: 5.0, includedStyle: .dark)
     }
 
     func githubButtonPressed() {

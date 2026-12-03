@@ -56,7 +56,7 @@ import UIKit
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Poll", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Poll", comment: "")
 
         pollBackgroundView.placeholderView.isHidden = true
         pollBackgroundView.loadingView.startAnimating()
@@ -107,11 +107,11 @@ import UIKit
         if isPollOpen {
             // Primary button
             if userVoted && !editingVote {
-                footerView.primaryButton.setTitle(NSLocalizedString("Change your vote", comment: ""), for: .normal)
+                footerView.primaryButton.setTitle(TalkLocalizedString("Change your vote", comment: ""), for: .normal)
                 footerView.primaryButton.setButtonStyle(style: .secondary)
                 footerView.primaryButton.setButtonAction(target: self, selector: #selector(editVoteButtonPressed))
             } else {
-                footerView.primaryButton.setTitle(NSLocalizedString("Submit vote", comment: ""), for: .normal)
+                footerView.primaryButton.setTitle(TalkLocalizedString("Submit vote", comment: ""), for: .normal)
                 footerView.primaryButton.setButtonStyle(style: .primary)
                 footerView.primaryButton.setButtonAction(target: self, selector: #selector(voteButtonPressed))
             }
@@ -119,12 +119,12 @@ import UIKit
             footerView.primaryButtonContainerView.isHidden = false
             // Secondary button
             if canModeratePoll {
-                footerView.secondaryButton.setTitle(NSLocalizedString("End poll", comment: ""), for: .normal)
+                footerView.secondaryButton.setTitle(TalkLocalizedString("End poll", comment: ""), for: .normal)
                 footerView.secondaryButton.setButtonStyle(style: .destructive)
                 footerView.secondaryButton.setButtonAction(target: self, selector: #selector(endPollButtonPressed))
             }
             if editingVote {
-                footerView.secondaryButton.setTitle(NSLocalizedString("Dismiss", comment: ""), for: .normal)
+                footerView.secondaryButton.setTitle(TalkLocalizedString("Dismiss", comment: ""), for: .normal)
                 footerView.secondaryButton.setButtonStyle(style: .tertiary)
                 footerView.secondaryButton.setButtonAction(target: self, selector: #selector(dismissButtonPressed))
             }
@@ -182,16 +182,16 @@ import UIKit
 
     func showClosePollConfirmationDialog() {
         let closePollDialog = UIAlertController(
-            title: NSLocalizedString("End poll", comment: ""),
-            message: NSLocalizedString("Do you really want to end this poll?", comment: ""),
+            title: TalkLocalizedString("End poll", comment: ""),
+            message: TalkLocalizedString("Do you really want to end this poll?", comment: ""),
             preferredStyle: .alert)
 
-        let endAction = UIAlertAction(title: NSLocalizedString("End poll", comment: ""), style: .destructive) { _ in
+        let endAction = UIAlertAction(title: TalkLocalizedString("End poll", comment: ""), style: .destructive) { _ in
             self.closePoll()
         }
         closePollDialog.addAction(endAction)
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         closePollDialog.addAction(cancelAction)
 
         self.present(closePollDialog, animated: true, completion: nil)
@@ -222,7 +222,7 @@ import UIKit
     func setMoreOptionsButton() {
         if draftsAvailable {
             let menuAction = UIAction(
-                title: NSLocalizedString("Save as draft", comment: ""),
+                title: TalkLocalizedString("Save as draft", comment: ""),
                 image: UIImage(systemName: "doc")) { _ in
                 self.createPollDraft()
             }
@@ -242,14 +242,14 @@ import UIKit
     }
 
     func showDraftCreationSuccess() {
-        NotificationPresenter.shared().present(text: NSLocalizedString("Poll draft has been saved", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Poll draft has been saved", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
     }
 
     func showDraftCreationError() {
-        let alert = UIAlertController(title: NSLocalizedString("Creating poll draft failed", comment: ""),
-                                      message: NSLocalizedString("An error occurred while creating poll draft", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Creating poll draft failed", comment: ""),
+                                      message: TalkLocalizedString("An error occurred while creating poll draft", comment: ""),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
         self.present(alert, animated: true)
     }
 
@@ -287,8 +287,8 @@ import UIKit
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if section == PollSection.kPollSectionOptions.rawValue {
             let votes = poll?.numVoters ?? 0
-            let votesString = String.localizedStringWithFormat(NSLocalizedString("%d votes", comment: "Votes in a poll"), votes)
-            let resultsString = NSLocalizedString("Results", comment: "Results of a poll")
+            let votesString = String.localizedStringWithFormat(TalkLocalizedString("%d votes", comment: "Votes in a poll"), votes)
+            let resultsString = TalkLocalizedString("Results", comment: "Results of a poll")
             if showPollResults && !showIntermediateResults {
                 return resultsString + " - " + votesString
             } else if canModeratePoll {

@@ -13,7 +13,7 @@ class LogfilesTableViewController: UITableViewController, QLPreviewControllerDat
 
     private let cellIdentifier = "LogfileCellIdentifier"
 
-    private lazy var selectBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Select", comment: "Button to start selecting entries of a list"), style: .plain, target: self, action: #selector(selectButtonPressed))
+    private lazy var selectBarButtonItem = UIBarButtonItem(title: TalkLocalizedString("Select", comment: "Button to start selecting entries of a list"), style: .plain, target: self, action: #selector(selectButtonPressed))
     private lazy var exportBarButtonItem = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(exportButtonPressed))
 
     init() {
@@ -29,7 +29,7 @@ class LogfilesTableViewController: UITableViewController, QLPreviewControllerDat
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Logs", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Logs", comment: "")
 
         self.tableView.register(SubtitleTableViewCell.self, forCellReuseIdentifier: cellIdentifier)
         self.tableView.allowsMultipleSelectionDuringEditing = true
@@ -51,9 +51,9 @@ class LogfilesTableViewController: UITableViewController, QLPreviewControllerDat
         super.setEditing(editing, animated: animated)
 
         if editing {
-            selectBarButtonItem.title = NSLocalizedString("Cancel", comment: "")
+            selectBarButtonItem.title = TalkLocalizedString("Cancel", comment: "")
         } else {
-            selectBarButtonItem.title = NSLocalizedString("Select", comment: "")
+            selectBarButtonItem.title = TalkLocalizedString("Select", comment: "")
         }
 
         updateExportButton()

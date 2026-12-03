@@ -105,7 +105,7 @@ import Foundation
         if let body = card["description"] as? String {
             referenceDescription.text = body
         } else {
-            referenceDescription.text = NSLocalizedString("No description provided", comment: "")
+            referenceDescription.text = TalkLocalizedString("No description provided", comment: "")
         }
     }
 }

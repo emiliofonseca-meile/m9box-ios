@@ -219,7 +219,7 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         }
     }
 
-    public func reportIncomingCallForNonCallKitDevices(withPushNotification pushNotification: NCPushNotification, completion: @escaping () -> Void) {
+    public func reportIncomingCallForNonCallKitDevices(withPushNotification pushNotification: TalkNCPushNotification, completion: @escaping () -> Void) {
         NCLog.log("Report incoming call for non callkit device for token \(pushNotification.roomToken) for account \(pushNotification.accountId).")
 
         let update = self.defaultCallUpdate()
@@ -250,7 +250,7 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         NCLog.log("Report incoming call for old account.")
 
         let update = self.defaultCallUpdate()
-        update.localizedCallerName = NSLocalizedString("Old account", comment: "Will be used as the caller name when a VoIP notification can't be decrypted")
+        update.localizedCallerName = TalkLocalizedString("Old account", comment: "Will be used as the caller name when a VoIP notification can't be decrypted")
 
         let callUUID = UUID()
         let call = CallKitCall()

@@ -28,7 +28,7 @@ class CallParticipantViewCell: UICollectionViewCell {
     var displayName: String? {
         get { peerDisplayName }
         set {
-            peerDisplayName = (newValue?.isEmpty ?? true) ? NSLocalizedString("Guest", comment: "") : newValue
+            peerDisplayName = (newValue?.isEmpty ?? true) ? TalkLocalizedString("Guest", comment: "") : newValue
 
             guard peerNameLabel.text != peerDisplayName else { return }
 
@@ -300,7 +300,7 @@ class CallParticipantViewCell: UICollectionViewCell {
         guard connectionState == .disconnected else { return }
 
         DispatchQueue.main.async {
-            self.peerNameLabel.text = String(format: NSLocalizedString("Connecting to %@ …", comment: ""), self.displayName ?? "")
+            self.peerNameLabel.text = String(format: TalkLocalizedString("Connecting to %@ …", comment: ""), self.displayName ?? "")
             self.peerAvatarImageView.alpha = 0.3
             self.hideLoadingSpinner()
         }
@@ -315,7 +315,7 @@ class CallParticipantViewCell: UICollectionViewCell {
 
     private func setFailedConnectionUI() {
         DispatchQueue.main.async {
-            self.peerNameLabel.text = String(format: NSLocalizedString("Failed to connect to %@", comment: ""), self.displayName ?? "")
+            self.peerNameLabel.text = String(format: TalkLocalizedString("Failed to connect to %@", comment: ""), self.displayName ?? "")
             self.peerAvatarImageView.alpha = 0.3
         }
     }

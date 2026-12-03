@@ -55,8 +55,8 @@ import Toast
     internal var contextMenuActionBlock: (() -> Void)?
     internal var editingMessage: NCChatMessage?
 
-    internal lazy var emojiTextField: EmojiTextField = {
-        let emojiTextField = EmojiTextField()
+    internal lazy var emojiTextField: TalkEmojiTextField = {
+        let emojiTextField = TalkEmojiTextField()
         emojiTextField.delegate = self
 
         self.view.addSubview(emojiTextField)
@@ -77,7 +77,7 @@ import Toast
         let chatBackgroundView = PlaceholderView(for: .insetGrouped)
         chatBackgroundView.placeholderView.isHidden = true
         chatBackgroundView.loadingView.startAnimating()
-        chatBackgroundView.placeholderTextView.text = NSLocalizedString("No messages yet, start the conversation!", comment: "")
+        chatBackgroundView.placeholderTextView.text = TalkLocalizedString("No messages yet, start the conversation!", comment: "")
         chatBackgroundView.setImage(UIImage(named: "chat-placeholder"))
         chatBackgroundView.accessibilityIdentifier = "Chat PlacerholderView"
 
@@ -178,7 +178,7 @@ import Toast
         unreadMessageButton.titleLabel?.minimumScaleFactor = 0.7
         unreadMessageButton.titleLabel?.numberOfLines = 1
         unreadMessageButton.titleLabel?.adjustsFontSizeToFitWidth = true
-        unreadMessageButton.setTitle(NSLocalizedString("↓ New messages", comment: ""), for: .normal)
+        unreadMessageButton.setTitle(TalkLocalizedString("↓ New messages", comment: ""), for: .normal)
 
         unreadMessageButton.addAction { [weak self] in
             guard let self,
@@ -333,7 +333,7 @@ import Toast
         self.tableView?.register(SystemMessageTableViewCell.self, forCellReuseIdentifier: SystemMessageTableViewCell.identifier)
         self.tableView?.register(MessageSeparatorTableViewCell.self, forCellReuseIdentifier: MessageSeparatorTableViewCell.identifier)
 
-        let newMessagesButtonText = NSLocalizedString("↓ New messages", comment: "")
+        let newMessagesButtonText = TalkLocalizedString("↓ New messages", comment: "")
 
         // Need to move down to NSLayout
         let attributes = [NSAttributedString.Key.font: UIFont.preferredFont(forTextStyle: .footnote)]
@@ -528,7 +528,7 @@ import Toast
         guard let currentResponder = UIResponder.slk_currentFirst() else { return }
 
         // Skip if it's not the emoji/date text field
-        if !currentResponder.isKind(of: EmojiTextField.self) && !currentResponder.isKind(of: DatePickerTextField.self) {
+        if !currentResponder.isKind(of: TalkEmojiTextField.self) && !currentResponder.isKind(of: DatePickerTextField.self) {
             return
         }
 
@@ -559,7 +559,7 @@ import Toast
         guard let currentResponder = UIResponder.slk_currentFirst() else { return }
 
         // Skip if it's not the emoji/date text field
-        if !currentResponder.isKind(of: EmojiTextField.self) && !currentResponder.isKind(of: DatePickerTextField.self) {
+        if !currentResponder.isKind(of: TalkEmojiTextField.self) && !currentResponder.isKind(of: DatePickerTextField.self) {
             return
         }
 
@@ -802,16 +802,16 @@ import Toast
         }
 
         self.rightButton.tag = sendButtonTagVoice
-        self.rightButton.accessibilityLabel = NSLocalizedString("Record voice message", comment: "")
-        self.rightButton.accessibilityHint = NSLocalizedString("Tap and hold to record a voice message", comment: "")
+        self.rightButton.accessibilityLabel = TalkLocalizedString("Record voice message", comment: "")
+        self.rightButton.accessibilityHint = TalkLocalizedString("Tap and hold to record a voice message", comment: "")
 
         self.addGestureRecognizerToRightButton()
     }
 
     func showAttachmentButton() {
         self.setInputbarImage(UIImage(systemName: "plus"), for: self.leftButton)
-        self.leftButton.accessibilityLabel = NSLocalizedString("Share a file from your Nextcloud", comment: "")
-        self.leftButton.accessibilityHint = NSLocalizedString("Double tap to open file browser", comment: "")
+        self.leftButton.accessibilityLabel = TalkLocalizedString("Share a file from your Nextcloud", comment: "")
+        self.leftButton.accessibilityHint = TalkLocalizedString("Double tap to open file browser", comment: "")
         self.leftButton.accessibilityIdentifier = "shareButton"
     }
 
@@ -819,8 +819,8 @@ import Toast
         self.rightButton.setTitle("", for: .normal)
         self.setInputbarImage(UIImage(systemName: "paperplane"), for: self.rightButton)
         self.rightButton.tag = sendButtonTagMessage
-        self.rightButton.accessibilityLabel = NSLocalizedString("Send message", comment: "")
-        self.rightButton.accessibilityHint = NSLocalizedString("Double tap to send message", comment: "")
+        self.rightButton.accessibilityLabel = TalkLocalizedString("Send message", comment: "")
+        self.rightButton.accessibilityHint = TalkLocalizedString("Double tap to send message", comment: "")
 
         self.addMenuToRightButton()
     }
@@ -869,13 +869,13 @@ import Toast
                 temporaryMessage.message = self.replaceMentionsDisplayNamesWithMentionsKeysInMessage(message: self.textView.text, parameters: messageParameters)
 
                 try await NCAPIController.sharedInstance().scheduleMessage(temporaryMessage.sendingMessage, inRoom: self.room.token, sendAt: timestamp, replyTo: replyToMessage?.messageId, silent: silently, threadId: self.thread?.threadId, forAccount: self.account)
-                NotificationPresenter.shared().present(text: NSLocalizedString("Message successfully scheduled", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Message successfully scheduled", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
 
                 self.clearInputAfterSend()
                 NCRoomsManager.shared.updateRoom(self.room.token, forAccount: self.account)
             } catch {
                 print(error)
-                NotificationPresenter.shared().present(text: NSLocalizedString("Message scheduling failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Message scheduling failed", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
         }
     }
@@ -953,7 +953,7 @@ import Toast
         // Today (but not, when it's past 5pm)
         if Calendar.current.component(.hour, from: now) < 17 {
             let laterTodayTime = NCUtils.today(withHour: 18, withMinute: 0, withSecond: 0)!
-            title = NSLocalizedString("Later today", comment: "Remind me later today about that message")
+            title = TalkLocalizedString("Later today", comment: "Remind me later today about that message")
             subtitle = NCUtils.getTime(fromDate: laterTodayTime)
             timeOptions.append((title, subtitle, Int(laterTodayTime.timeIntervalSince1970)))
         }
@@ -961,7 +961,7 @@ import Toast
         // Tomorrow
         var tomorrowTime = NCUtils.today(withHour: 8, withMinute: 0, withSecond: 0)!
         tomorrowTime = Calendar.current.date(byAdding: .day, value: 1, to: tomorrowTime)!
-        title = NSLocalizedString("Tomorrow", comment: "Remind me tomorrow about that message")
+        title = TalkLocalizedString("Tomorrow", comment: "Remind me tomorrow about that message")
         subtitle = "\(formatter.string(from: tomorrowTime)), \(NCUtils.getTime(fromDate: tomorrowTime))"
         timeOptions.append((title, subtitle, Int(tomorrowTime.timeIntervalSince1970)))
 
@@ -970,7 +970,7 @@ import Toast
         if nowWeekday != friday && nowWeekday != saturday && nowWeekday != sunday {
             var weekendTime = NCUtils.today(withHour: 8, withMinute: 0, withSecond: 0)!
             weekendTime = NCUtils.setWeekday(saturday, withDate: weekendTime)
-            title = NSLocalizedString("This weekend", comment: "Remind me this weekend about that message")
+            title = TalkLocalizedString("This weekend", comment: "Remind me this weekend about that message")
             subtitle = "\(formatter.string(from: weekendTime)), \(NCUtils.getTime(fromDate: weekendTime))"
             timeOptions.append((title, subtitle, Int(weekendTime.timeIntervalSince1970)))
         }
@@ -980,7 +980,7 @@ import Toast
             var nextWeekTime = NCUtils.today(withHour: 8, withMinute: 0, withSecond: 0)!
             nextWeekTime = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: nextWeekTime)!
             nextWeekTime = NCUtils.setWeekday(monday, withDate: nextWeekTime)
-            title =  NSLocalizedString("Next week", comment: "Remind me next week about that message")
+            title =  TalkLocalizedString("Next week", comment: "Remind me next week about that message")
             subtitle = "\(formatter.string(from: nextWeekTime)), \(NCUtils.getTime(fromDate: nextWeekTime))"
             timeOptions.append((title, subtitle, Int(nextWeekTime.timeIntervalSince1970)))
         }
@@ -1002,7 +1002,7 @@ import Toast
         }
 
         // Custom options
-        let customReminderAction = UIAction(title: NSLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [unowned self] _ in
+        let customReminderAction = UIAction(title: TalkLocalizedString("Pick date & time", comment: ""), image: .init(systemName: "calendar.badge.clock")) { [unowned self] _ in
             DispatchQueue.main.async {
                 let startingDate = Calendar.current.date(byAdding: .hour, value: 1, to: Date())
                 let minimumDate = Calendar.current.date(byAdding: .minute, value: 15, to: Date())
@@ -1032,16 +1032,16 @@ import Toast
 
         var actions: [UIMenuElement] = []
 
-        actions.append(UIAction(title: NSLocalizedString("Send without notification", comment: ""), image: UIImage(systemName: "bell.slash")) { [unowned self] _ in
+        actions.append(UIAction(title: TalkLocalizedString("Send without notification", comment: ""), image: UIImage(systemName: "bell.slash")) { [unowned self] _ in
             self.sendCurrentMessage(silently: true)
         })
 
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.scheduleMessages, forAccountId: self.account.accountId), !self.isPrivateReplyActive {
-            let sendLaterAction = UIMenu(title: NSLocalizedString("Send later", comment: ""),
+            let sendLaterAction = UIMenu(title: TalkLocalizedString("Send later", comment: ""),
                                          image: .init(named: "custom.paperplane.badge.clock"),
                                          children: self.getSendLaterMenu(forSilent: false).reversed())
 
-            let sendLaterWithoutNotification = UIMenu(title: NSLocalizedString("Send later without notification", comment: ""),
+            let sendLaterWithoutNotification = UIMenu(title: TalkLocalizedString("Send later without notification", comment: ""),
                                                       image: .init(named: "custom.bell.slash.badge.clock"),
                                                       children: self.getSendLaterMenu(forSilent: true).reversed())
 
@@ -1057,27 +1057,27 @@ import Toast
         // attachment is shared, not resigning might lead to a currupted chat view
         var items: [UIMenuElement] = []
 
-        let cameraAction = UIAction(title: NSLocalizedString("Camera", comment: ""), image: UIImage(systemName: "camera")) { [unowned self] _ in
+        let cameraAction = UIAction(title: TalkLocalizedString("Camera", comment: ""), image: UIImage(systemName: "camera")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.checkAndPresentCamera()
         }
 
-        let photoLibraryAction = UIAction(title: NSLocalizedString("Photo Library", comment: ""), image: UIImage(systemName: "photo")) { [unowned self] _ in
+        let photoLibraryAction = UIAction(title: TalkLocalizedString("Photo Library", comment: ""), image: UIImage(systemName: "photo")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentPhotoLibrary()
         }
 
-        let shareLocationAction = UIAction(title: NSLocalizedString("Location", comment: ""), image: UIImage(systemName: "location")) { [unowned self] _ in
+        let shareLocationAction = UIAction(title: TalkLocalizedString("Location", comment: ""), image: UIImage(systemName: "location")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentShareLocation()
         }
 
-        let contactShareAction = UIAction(title: NSLocalizedString("Contacts", comment: ""), image: UIImage(systemName: "person")) { [unowned self] _ in
+        let contactShareAction = UIAction(title: TalkLocalizedString("Contacts", comment: ""), image: UIImage(systemName: "person")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentShareContact()
         }
 
-        let filesAction = UIAction(title: NSLocalizedString("Files", comment: ""), image: UIImage(systemName: "doc")) { [unowned self] _ in
+        let filesAction = UIAction(title: TalkLocalizedString("Files", comment: ""), image: UIImage(systemName: "doc")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentDocumentPicker()
         }
@@ -1087,12 +1087,12 @@ import Toast
             self.presentNextcloudFilesBrowser()
         }
 
-        let pollAction = UIAction(title: NSLocalizedString("Poll", comment: ""), image: UIImage(systemName: "chart.bar")) { [unowned self] _ in
+        let pollAction = UIAction(title: TalkLocalizedString("Poll", comment: ""), image: UIImage(systemName: "chart.bar")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentPollCreation()
         }
 
-        let threadAction = UIAction(title: NSLocalizedString("Thread", comment: "Context menu action to reply to a message in a thread"), image: UIImage(systemName: "bubble.left.and.bubble.right")) { [unowned self] _ in
+        let threadAction = UIAction(title: TalkLocalizedString("Thread", comment: "Context menu action to reply to a message in a thread"), image: UIImage(systemName: "bubble.left.and.bubble.right")) { [unowned self] _ in
             self.textView.resignFirstResponder()
             self.presentThreadCreation()
         }
@@ -1191,11 +1191,11 @@ import Toast
             return
         }
 
-        let alert = UIAlertController(title: NSLocalizedString("Could not access camera", comment: ""),
-                                      message: NSLocalizedString("Camera access is not allowed. Check your settings.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Could not access camera", comment: ""),
+                                      message: TalkLocalizedString("Camera access is not allowed. Check your settings.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
     }
 
@@ -1371,22 +1371,22 @@ import Toast
                 if message.isObjectShare {
                     NCAPIController.sharedInstance().shareRichObject(message.richObjectFromObjectShare, inRoom: room.token, forAccount: self.account) { error in
                         if error == nil {
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                         } else {
-                            NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                         }
                     }
                 } else {
                     NCAPIController.sharedInstance().sendChatMessage(message.parsedMessage().string, toRoom: room.token, threadTitle: nil, replyTo: -1, referenceId: nil, silently: false, forAccount: self.account) { error in
                         if error == nil {
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Added note to self", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                         } else {
-                            NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                         }
                     }
                 }
             } else {
-                NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding note", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
         }
     }
@@ -1394,7 +1394,7 @@ import Toast
     func didPressPinMessage(for message: NCChatMessage, pinUntil until: Int = 0) async {
         guard let updatedMessage = try? await NCAPIController.sharedInstance().pinMessage(message.messageId, inRoom: self.room.token, pinUntil: until, forAccount: self.account)
         else {
-            NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while pinning the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while pinning the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             return
         }
 
@@ -1405,17 +1405,17 @@ import Toast
         }
         */
 
-        NotificationPresenter.shared().present(text: NSLocalizedString("Message pinned", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Message pinned", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
     }
 
     func didPressUnpinMessage(for message: NCChatMessage) async {
         guard let updatedMessage = try? await NCAPIController.sharedInstance().unpinMessage(message.messageId, inRoom: self.room.token, forAccount: self.account)
         else {
-            NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while unpinning the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while unpinning the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             return
         }
 
-        NotificationPresenter.shared().present(text: NSLocalizedString("Message unpinned", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Message unpinned", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
     }
 
     func didPressResend(for message: NCChatMessage) {
@@ -1432,8 +1432,8 @@ import Toast
     private func resendVoiceMessage(_ message: NCChatMessage, fileName: String) {
         // The recording is kept in a temporary directory, it might have been deleted in the meantime
         guard let localPath = message.file()?.fileStatus?.fileLocalPath, FileManager.default.fileExists(atPath: localPath) else {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Failed to share recording", comment: ""),
-                                                                    withMessage: NSLocalizedString("The recording is no longer available", comment: ""))
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Failed to share recording", comment: ""),
+                                                                    withMessage: TalkLocalizedString("The recording is no longer available", comment: ""))
             return
         }
 
@@ -1477,7 +1477,7 @@ import Toast
     func didPressCopy(for message: NCChatMessage) {
         let pasteboard = UIPasteboard.general
         pasteboard.string = message.parsedMessage().string
-        NotificationPresenter.shared().present(text: NSLocalizedString("Message copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Message copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
     }
 
     func didPressCopyLink(for message: NCChatMessage) {
@@ -1489,7 +1489,7 @@ import Toast
         let pasteboard = UIPasteboard.general
         pasteboard.string = url
 
-        NotificationPresenter.shared().present(text: NSLocalizedString("Message link copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+        NotificationPresenter.shared().present(text: TalkLocalizedString("Message link copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
     }
 
     func didPressCopySelection(for message: NCChatMessage) {
@@ -1511,7 +1511,7 @@ import Toast
     func didPressEdit(for message: NCChatMessage) {
         self.savePendingMessage()
 
-        let warningString = NSLocalizedString("Adding a mention will only notify users that did not read the message yet", comment: "")
+        let warningString = TalkLocalizedString("Adding a mention will only notify users that did not read the message yet", comment: "")
         let warningView = UIView()
         let warningLabel = UILabel()
 
@@ -1569,7 +1569,7 @@ import Toast
         }
 
         if let deletingMessage = message.copy() as? NCChatMessage {
-            deletingMessage.message = NSLocalizedString("Deleting message", comment: "")
+            deletingMessage.message = TalkLocalizedString("Deleting message", comment: "")
             deletingMessage.isDeleting = true
             self.updateMessage(withMessageId: deletingMessage.messageId, updatedMessage: deletingMessage)
         }
@@ -1580,9 +1580,9 @@ import Toast
                let parent = messageDict["parent"] as? [AnyHashable: Any] {
 
                 if statusCode == 202, showSuccess {
-                    self.view.makeToast(NSLocalizedString("Message deleted successfully, but Matterbridge is configured and the message might already be distributed to other services", comment: ""), duration: 5, position: .center)
+                    self.view.makeToast(TalkLocalizedString("Message deleted successfully, but Matterbridge is configured and the message might already be distributed to other services", comment: ""), duration: 5, position: .center)
                 } else if statusCode == 200, showSuccess {
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Message deleted successfully", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Message deleted successfully", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                 }
 
                 if let deleteMessage = NCChatMessage(dictionary: parent, andAccountId: self.account.accountId) {
@@ -1591,11 +1591,11 @@ import Toast
             } else if error != nil {
                 switch statusCode {
                 case 400:
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Message could not be deleted because it is too old", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Message could not be deleted because it is too old", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                 case 405:
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Only normal chat messages can be deleted", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Only normal chat messages can be deleted", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                 default:
-                    NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while deleting the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while deleting the message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                 }
 
                 self.updateMessage(withMessageId: message.messageId, updatedMessage: message)
@@ -1648,12 +1648,12 @@ import Toast
             self.leftButtonLongPressGesture?.isEnabled = false
 
             self.setInputbarImage(UIImage(systemName: "xmark"), for: self.leftButton)
-            self.leftButton.accessibilityLabel = NSLocalizedString("Cancel", comment: "")
-            self.leftButton.accessibilityHint = NSLocalizedString("Double tap to discard the changes", comment: "")
+            self.leftButton.accessibilityLabel = TalkLocalizedString("Cancel", comment: "")
+            self.leftButton.accessibilityHint = TalkLocalizedString("Double tap to discard the changes", comment: "")
 
             self.setInputbarImage(UIImage(systemName: "checkmark"), for: self.rightButton)
-            self.rightButton.accessibilityLabel = NSLocalizedString("Save changes", comment: "")
-            self.rightButton.accessibilityHint = NSLocalizedString("Double tap to save the edited message", comment: "")
+            self.rightButton.accessibilityLabel = TalkLocalizedString("Save changes", comment: "")
+            self.rightButton.accessibilityHint = TalkLocalizedString("Double tap to save the edited message", comment: "")
         } else {
             self.leftButtonLongPressGesture?.isEnabled = true
             self.showAttachmentButton()
@@ -1828,7 +1828,7 @@ import Toast
     public func shareConfirmationViewControllerDidFail(_ viewController: ShareConfirmationViewController) {
         self.dismiss(animated: true) {
             if viewController.forwardingMessage {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Failed to forward message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Failed to forward message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
         }
     }
@@ -1853,7 +1853,7 @@ import Toast
         let serverCapabilities = NCDatabaseManager.sharedInstance().serverCapabilities(forAccountId: self.account.accountId)
         let shareConfirmationVC = ShareConfirmationViewController(room: self.room, thread: self.thread, account: self.account, serverCapabilities: serverCapabilities!)!
         shareConfirmationVC.delegate = self
-        shareConfirmationVC.isModal = true
+        shareConfirmationVC.talkIsModal = true
         let navigationController = NCNavigationController(rootViewController: shareConfirmationVC)
 
         return (shareConfirmationVC, navigationController)
@@ -2094,7 +2094,7 @@ import Toast
 
     func showVoiceMessageRecordHint() {
         let toastPosition = CGPoint(x: self.textInputbar.center.x, y: self.textInputbar.center.y - self.textInputbar.frame.size.height)
-        self.view.makeToast(NSLocalizedString("Tap and hold to record a voice message, release the button to send it.", comment: ""), duration: 3, point: toastPosition, title: nil, image: nil, completion: nil)
+        self.view.makeToast(TalkLocalizedString("Tap and hold to record a voice message, release the button to send it.", comment: ""), duration: 3, point: toastPosition, title: nil, image: nil, completion: nil)
     }
 
     func showVoiceMessageRecordingView() {
@@ -2251,11 +2251,11 @@ import Toast
             return
         }
 
-        let alert = UIAlertController(title: NSLocalizedString("Could not access microphone", comment: ""),
-                                      message: NSLocalizedString("Microphone access is not allowed. Check your settings.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Could not access microphone", comment: ""),
+                                      message: TalkLocalizedString("Microphone access is not allowed. Check your settings.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
     }
@@ -2404,25 +2404,25 @@ import Toast
             return
         case ChatFileUploadError.attachmentFolderUnavailable:
             NCLog.log("Failed to check or create attachment folder")
-            message = NSLocalizedString("Failed to check or create attachment folder", comment: "")
+            message = TalkLocalizedString("Failed to check or create attachment folder", comment: "")
         case ChatFileUploadError.shareFailed:
             NCLog.log("Failed to share \(upload.fileName)")
-            message = NSLocalizedString("Failed to share recording", comment: "")
+            message = TalkLocalizedString("Failed to share recording", comment: "")
         case ChatFileUploadError.quotaExceeded:
             NCLog.log("User storage quota exceeded")
-            message = NSLocalizedString("User storage quota exceeded", comment: "")
+            message = TalkLocalizedString("User storage quota exceeded", comment: "")
         case ChatFileUploadError.tooManyRequests:
             NCLog.log("Too many requests while uploading")
-            message = NSLocalizedString("Too many requests, please try again later", comment: "")
+            message = TalkLocalizedString("Too many requests, please try again later", comment: "")
         case ChatFileUploadError.uploadFailed(_, let errorDescription) where !errorDescription.isEmpty:
             NCLog.log("Failed to upload \(upload.fileName). Error: \(errorDescription)")
             message = errorDescription
         default:
             NCLog.log("Failed to upload \(upload.fileName). Error: \(error.localizedDescription)")
-            message = NSLocalizedString("Unknown error occurred", comment: "")
+            message = TalkLocalizedString("Unknown error occurred", comment: "")
         }
 
-        NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Upload failed", comment: ""), withMessage: message)
+        NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Upload failed", comment: ""), withMessage: message)
     }
 
     // MARK: - AVAudioRecorder Delegate
@@ -3184,108 +3184,108 @@ import Toast
         if action == "user_added" {
             if isActor0Self {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You added {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You added {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You added {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You added {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                 }
             } else if isActor0Admin {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator added you and {user0}", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator added you and {user0}", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
                     } else {
-                        collapseByMessage.collapsedMessage = String(format: NSLocalizedString("An administrator added {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them"))
+                        collapseByMessage.collapsedMessage = String(format: TalkLocalizedString("An administrator added {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them"))
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator added you and %ld more participants", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator added you and %ld more participants", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator added {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator added {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} added you and {user0}", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} added you and {user0}", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} added {user0} and {user1}", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} added {user0} and {user1}", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} added you and %ld more participants", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} added you and %ld more participants", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} added {user0} and %ld more participants", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} added {user0} and %ld more participants", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             }
         } else if action == "user_removed" {
             if isActor0Self {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You removed {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You removed {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You removed {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You removed {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                 }
             } else if isActor0Admin {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator removed you and {user0}", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator removed you and {user0}", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator removed {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator removed {user0} and {user1}", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator removed you and %ld more participants", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator removed you and %ld more participants", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator removed {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator removed {user0} and %ld more participants", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} removed you and {user0}", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} removed you and {user0}", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} removed {user0} and {user1}", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} removed {user0} and {user1}", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} removed you and %ld more participants", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} removed you and %ld more participants", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} removed {user0} and %ld more participants", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} removed {user0} and %ld more participants", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             }
         } else if action == "moderator_promoted" {
             if isActor0Self {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You promoted {user0} and {user1} to moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You promoted {user0} and {user1} to moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You promoted {user0} and %ld more participants to moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You promoted {user0} and %ld more participants to moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                 }
             } else if isActor0Admin {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator promoted you and {user0} to moderators", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator promoted you and {user0} to moderators", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator promoted {user0} and {user1} to moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator promoted {user0} and {user1} to moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator promoted you and %ld more participants to moderators", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator promoted you and %ld more participants to moderators", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator promoted {user0} and %ld more participants to moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator promoted {user0} and %ld more participants to moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} promoted you and {user0} to moderators", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} promoted you and {user0} to moderators", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} promoted {user0} and {user1} to moderators", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} promoted {user0} and {user1} to moderators", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} promoted you and %ld more participants to moderators", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} promoted you and %ld more participants to moderators", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} promoted {user0} and %ld more participants to moderators", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} promoted {user0} and %ld more participants to moderators", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             }
@@ -3293,72 +3293,72 @@ import Toast
         } else if action == "moderator_demoted" {
             if isActor0Self {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You demoted {user0} and {user1} from moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You demoted {user0} and {user1} from moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You demoted {user0} and %ld more participants from moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You demoted {user0} and %ld more participants from moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                 }
             } else if isActor0Admin {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator demoted you and {user0} from moderators", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator demoted you and {user0} from moderators", comment: "Please put {user0} placeholder in the correct position on the translated text but do not translate it")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("An administrator demoted {user0} and {user1} from moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("An administrator demoted {user0} and {user1} from moderators", comment: "Please put {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator demoted you and %ld more participants from moderators", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator demoted you and %ld more participants from moderators", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("An administrator demoted {user0} and %ld more participants from moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("An administrator demoted {user0} and %ld more participants from moderators", comment: "Please put {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} demoted you and {user0} from moderators", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} demoted you and {user0} from moderators", comment: "Please put {actor0} and {user0} placeholders in the correct position on the translated text but do not translate them")
                     } else {
-                        collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} demoted {user0} and {user1} from moderators", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
+                        collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} demoted {user0} and {user1} from moderators", comment: "Please put {actor0}, {user0} and {user1} placeholders in the correct position on the translated text but do not translate them")
                     }
                 } else {
                     if collapseByMessage.collapsedIncludesUserSelf {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} demoted you and %ld more participants from moderators", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} demoted you and %ld more participants from moderators", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     } else {
-                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} demoted {user0} and %ld more participants from moderators", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                        collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} demoted {user0} and %ld more participants from moderators", comment: "Please put {actor0}, {user0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                     }
                 }
             }
         } else if action == "call_joined" {
             if collapseByMessage.collapsedIncludesActorSelf {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You and {actor0} joined the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You and {actor0} joined the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You and %ld more participants joined the call", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You and %ld more participants joined the call", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} and {actor1} joined the call", comment: "Please put {actor0} and {actor1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} and {actor1} joined the call", comment: "Please put {actor0} and {actor1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} and %ld more participants joined the call", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} and %ld more participants joined the call", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                 }
             }
         } else if action == "call_left" {
             if collapseByMessage.collapsedIncludesActorSelf {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("You and {actor0} left the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("You and {actor0} left the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("You and %ld more participants left the call", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("You and %ld more participants left the call", comment: "Please put %ld placeholder in the correct position on the translated text but do not translate it"), collapseByMessage.collapsedMessages.count)
                 }
             } else {
                 if collapseByMessage.collapsedMessages.count == 1 {
-                    collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} and {actor1} left the call", comment: "Please put {actor0} and {actor1} placeholders in the correct position on the translated text but do not translate them")
+                    collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} and {actor1} left the call", comment: "Please put {actor0} and {actor1} placeholders in the correct position on the translated text but do not translate them")
                 } else {
-                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(NSLocalizedString("{actor0} and %ld more participants left the call", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
+                    collapseByMessage.collapsedMessage = String.localizedStringWithFormat(TalkLocalizedString("{actor0} and %ld more participants left the call", comment: "Please put {actor0} and %ld placeholders in the correct position on the translated text but do not translate them"), collapseByMessage.collapsedMessages.count)
                 }
             }
         } else if action == "call_reconnected" {
             if collapseByMessage.collapsedIncludesActorSelf {
-                collapseByMessage.collapsedMessage = NSLocalizedString("You reconnected to the call", comment: "")
+                collapseByMessage.collapsedMessage = TalkLocalizedString("You reconnected to the call", comment: "")
             } else {
-                collapseByMessage.collapsedMessage = NSLocalizedString("{actor0} reconnected to the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
+                collapseByMessage.collapsedMessage = TalkLocalizedString("{actor0} reconnected to the call", comment: "Please put {actor0} placeholder in the correct position on the translated text but do not translate it")
             }
         }
     }
@@ -3367,7 +3367,7 @@ import Toast
 
     func addReaction(reaction: String, to message: NCChatMessage) {
         if !self.room.canReact {
-            NotificationPresenter.shared().present(text: NSLocalizedString("You are not allowed to add or remove reactions in this conversation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("You are not allowed to add or remove reactions in this conversation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             return
         }
 
@@ -3384,7 +3384,7 @@ import Toast
 
         NCAPIController.sharedInstance().addReaction(reaction, toMessage: message.messageId, inRoom: self.room.token, forAccount: self.account) { _, error in
             if error != nil {
-                NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while adding a reaction to a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while adding a reaction to a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                 self.removeTemporaryReaction(reaction: reaction, forMessageId: message.messageId)
             } else {
                 self.setTemporaryReaction(reaction: reaction, withState: .added, toMessage: message)
@@ -3394,7 +3394,7 @@ import Toast
 
     func removeReaction(reaction: String, from message: NCChatMessage) {
         if !self.room.canReact {
-            NotificationPresenter.shared().present(text: NSLocalizedString("You are not allowed to add or remove reactions in this conversation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("You are not allowed to add or remove reactions in this conversation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             return
         }
 
@@ -3402,7 +3402,7 @@ import Toast
 
         NCAPIController.sharedInstance().removeReaction(reaction, fromMessage: message.messageId, inRoom: self.room.token, forAccount: self.account) { _, error in
             if error != nil {
-                NotificationPresenter.shared().present(text: NSLocalizedString("An error occurred while removing a reaction from a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("An error occurred while removing a reaction from a message", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
                 self.removeTemporaryReaction(reaction: reaction, forMessageId: message.messageId)
             } else {
                 self.setTemporaryReaction(reaction: reaction, withState: .removed, toMessage: message)
@@ -3949,17 +3949,17 @@ import Toast
         var actions: [UIMenuElement] = []
 
         // Copy option
-        actions.append(UIAction(title: NSLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Copy", comment: ""), image: .init(systemName: "doc.on.doc")) { _ in
             self.didPressCopy(for: message)
         })
 
         // Copy Selection
-        actions.append(UIAction(title: NSLocalizedString("Copy message selection", comment: ""), image: .init(systemName: "text.viewfinder")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Copy message selection", comment: ""), image: .init(systemName: "text.viewfinder")) { _ in
             self.didPressCopySelection(for: message)
         })
 
         // Copy Link
-        actions.append(UIAction(title: NSLocalizedString("Copy message link", comment: ""), image: .init(systemName: "link")) { _ in
+        actions.append(UIAction(title: TalkLocalizedString("Copy message link", comment: ""), image: .init(systemName: "link")) { _ in
             self.didPressCopyLink(for: message)
         })
 
@@ -4627,11 +4627,11 @@ import Toast
     }
 
     private func showUnableToLoadFileAlert(with errorDescription: String) {
-        let alert = UIAlertController(title: NSLocalizedString("Unable to load file", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Unable to load file", comment: ""),
                                       message: errorDescription,
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
     }
 

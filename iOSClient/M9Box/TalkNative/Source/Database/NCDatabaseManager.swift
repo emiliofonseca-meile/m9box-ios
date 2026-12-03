@@ -187,7 +187,7 @@ public extension Notification.Name {
         // It has to be a main thread realm, as only those auto refresh and therefore don't pin the version
         // they were opened with, which would grow the file.
         DispatchQueue.main.async {
-            self.retainedRealm = RLMRealm.default()
+            self.retainedRealm = M9TalkRealm.default
         }
 #endif
 
@@ -286,7 +286,7 @@ public extension Notification.Name {
     // MARK: - Talk accounts
 
     public func numberOfAccounts() -> Int {
-        return Int(TalkAccount.allObjects().count)
+        return Int(TalkAccount.allObjects(in: M9TalkRealm.default).count)
     }
 
     public func activeAccount() -> TalkAccount {
@@ -298,7 +298,7 @@ public extension Notification.Name {
 
     public func allAccounts() -> [TalkAccount] {
         var allAccounts: [TalkAccount] = []
-        for case let managedAccount as TalkAccount in TalkAccount.allObjects() {
+        for case let managedAccount as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
             allAccounts.append(TalkAccount(value: managedAccount))
         }
         return allAccounts
@@ -314,7 +314,7 @@ public extension Notification.Name {
 
     public func talkAccount(forAccountId accountId: String) -> TalkAccount? {
         let query = NSPredicate(format: "accountId = %@", accountId)
-        if let managedAccount = TalkAccount.objects(with: query).firstObject() as? TalkAccount {
+        if let managedAccount = TalkAccount.objects(in: M9TalkRealm.default, with: query).firstObject() as? TalkAccount {
             return TalkAccount(value: managedAccount)
         }
         return nil
@@ -322,7 +322,7 @@ public extension Notification.Name {
 
     public func talkAccount(forUserId userId: String, inServer server: String) -> TalkAccount? {
         let query = NSPredicate(format: "userId = %@ AND server = %@", userId, server)
-        if let managedAccount = TalkAccount.objects(with: query).firstObject() as? TalkAccount {
+        if let managedAccount = TalkAccount.objects(in: M9TalkRealm.default, with: query).firstObject() as? TalkAccount {
             return TalkAccount(value: managedAccount)
         }
         return nil
@@ -343,12 +343,12 @@ public extension Notification.Name {
 
     public func setActiveAccountWithAccountId(_ accountId: String) {
         RLMRealm.writeTransaction { _ in
-            for case let account as TalkAccount in TalkAccount.allObjects() {
+            for case let account as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
                 account.active = false
             }
 
             let query = NSPredicate(format: "accountId = %@", accountId)
-            let activeAccount = TalkAccount.objects(with: query).firstObject() as? TalkAccount
+            let activeAccount = TalkAccount.objects(in: M9TalkRealm.default, with: query).firstObject() as? TalkAccount
             activeAccount?.active = true
         }
 
@@ -374,23 +374,23 @@ public extension Notification.Name {
         RLMRealm.writeTransaction { realm in
             let isLastAccount = self.numberOfAccounts() == 1
             let query = NSPredicate(format: "accountId = %@", accountId)
-            if let removeAccount = TalkAccount.objects(with: query).firstObject() as? TalkAccount {
+            if let removeAccount = TalkAccount.objects(in: M9TalkRealm.default, with: query).firstObject() as? TalkAccount {
                 realm.delete(removeAccount)
             }
-            if let serverCapabilities = ServerCapabilities.objects(with: query).firstObject() as? ServerCapabilities {
+            if let serverCapabilities = ServerCapabilities.objects(in: M9TalkRealm.default, with: query).firstObject() as? ServerCapabilities {
                 realm.delete(serverCapabilities)
                 self.capabilitiesCache.removeObject(forKey: accountId as NSString)
                 self.talkCapabilitiesCache.removeAllObjects()
             }
-            realm.deleteObjects(NCRoom.objects(with: query))
-            realm.deleteObjects(NCChatMessage.objects(with: query))
-            realm.deleteObjects(NCChatBlock.objects(with: query))
-            realm.deleteObjects(NCThread.objects(with: query))
-            realm.deleteObjects(NCContact.objects(with: query))
-            realm.deleteObjects(FederatedCapabilities.objects(with: query))
-            realm.deleteObjects(NCConversationTag.objects(with: query))
+            realm.deleteObjects(NCRoom.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCChatMessage.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCChatBlock.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCThread.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCContact.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(FederatedCapabilities.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCConversationTag.objects(in: M9TalkRealm.default, with: query))
             if isLastAccount {
-                realm.deleteObjects(ABContact.allObjects())
+                realm.deleteObjects(ABContact.allObjects(in: M9TalkRealm.default))
             }
         }
     }
@@ -398,9 +398,9 @@ public extension Notification.Name {
     public func removeStoredMessages(forAccountId accountId: String) {
         RLMRealm.writeTransaction { realm in
             let query = NSPredicate(format: "accountId = %@", accountId)
-            realm.deleteObjects(NCChatMessage.objects(with: query))
-            realm.deleteObjects(NCChatBlock.objects(with: query))
-            realm.deleteObjects(NCThread.objects(with: query))
+            realm.deleteObjects(NCChatMessage.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCChatBlock.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCThread.objects(in: M9TalkRealm.default, with: query))
         }
     }
 
@@ -432,10 +432,10 @@ public extension Notification.Name {
     public func numberOfUnreadNotifications() -> Int {
         // Make sure that the data on this thread is up to date.
         // Failing to do so might result in inaccurate badge numbers when they were updated on a different thread
-        RLMRealm.default().refresh()
+        M9TalkRealm.default.refresh()
 
         var unreadNotifications = 0
-        for case let account as TalkAccount in TalkAccount.allObjects() {
+        for case let account as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
             unreadNotifications += account.unreadBadgeNumber
         }
         return unreadNotifications
@@ -443,7 +443,7 @@ public extension Notification.Name {
 
     public func removeUnreadNotificationForInactiveAccounts() {
         RLMRealm.writeTransaction { _ in
-            for case let account as TalkAccount in TalkAccount.allObjects() {
+            for case let account as TalkAccount in TalkAccount.allObjects(in: M9TalkRealm.default) {
                 account.unreadNotification = false
             }
         }
@@ -472,7 +472,7 @@ public extension Notification.Name {
 
     public func room(withToken token: String, forAccountId accountId: String) -> NCRoom? {
         let query = NSPredicate(format: "token = %@ AND accountId = %@", token, accountId)
-        if let managedRoom = NCRoom.objects(with: query).firstObject() as? NCRoom {
+        if let managedRoom = NCRoom.objects(in: M9TalkRealm.default, with: query).firstObject() as? NCRoom {
             return NCRoom(value: managedRoom)
         }
         return nil
@@ -480,7 +480,7 @@ public extension Notification.Name {
 
     public func room(withInternalId internalId: String) -> NCRoom? {
         let query = NSPredicate(format: "internalId = %@", internalId)
-        if let managedRoom = NCRoom.objects(with: query).firstObject() as? NCRoom {
+        if let managedRoom = NCRoom.objects(in: M9TalkRealm.default, with: query).firstObject() as? NCRoom {
             return NCRoom(value: managedRoom)
         }
         return nil
@@ -577,7 +577,7 @@ public extension Notification.Name {
 
     public func federatedCapabilities(forAccountId accountId: String, remoteServer: String, roomToken: String) -> FederatedCapabilities? {
         let query = NSPredicate(format: "accountId = %@ AND remoteServer = %@ AND roomToken = %@", accountId, remoteServer, roomToken)
-        if let managedFederatedCapabilities = FederatedCapabilities.objects(with: query).firstObject() as? FederatedCapabilities {
+        if let managedFederatedCapabilities = FederatedCapabilities.objects(in: M9TalkRealm.default, with: query).firstObject() as? FederatedCapabilities {
             return FederatedCapabilities(value: managedFederatedCapabilities)
         }
         return nil
@@ -599,7 +599,7 @@ public extension Notification.Name {
 
             // Update the hash
             let query = NSPredicate(format: "token = %@ AND accountId = %@", roomToken, accountId)
-            if let managedRoom = NCRoom.objects(with: query).firstObject() as? NCRoom {
+            if let managedRoom = NCRoom.objects(in: M9TalkRealm.default, with: query).firstObject() as? NCRoom {
                 managedRoom.lastReceivedProxyHash = proxyHash
             }
 
@@ -661,7 +661,7 @@ public extension Notification.Name {
         }
 
         let query = NSPredicate(format: "accountId = %@", accountId)
-        if let managedServerCapabilities = ServerCapabilities.objects(with: query).firstObject() as? ServerCapabilities {
+        if let managedServerCapabilities = ServerCapabilities.objects(in: M9TalkRealm.default, with: query).firstObject() as? ServerCapabilities {
             let unmanagedServerCapabilities = ServerCapabilities(value: managedServerCapabilities)
             capabilitiesCache.setObject(unmanagedServerCapabilities, forKey: accountId as NSString)
             talkCapabilitiesCache.removeAllObjects()
@@ -769,7 +769,7 @@ public extension Notification.Name {
     public func setExternalSignalingServerVersion(_ version: String, forAccountId accountId: String) {
         RLMRealm.writeTransaction { _ in
             let query = NSPredicate(format: "accountId = %@", accountId)
-            if let managedServerCapabilities = ServerCapabilities.objects(with: query).firstObject() as? ServerCapabilities,
+            if let managedServerCapabilities = ServerCapabilities.objects(in: M9TalkRealm.default, with: query).firstObject() as? ServerCapabilities,
                managedServerCapabilities.externalSignalingServerVersion != version {
                 managedServerCapabilities.externalSignalingServerVersion = version
 
@@ -886,7 +886,7 @@ public extension Notification.Name {
         if let realm {
             managedRooms = NCRoom.objects(in: realm, with: query)
         } else {
-            managedRooms = NCRoom.objects(with: query)
+            managedRooms = NCRoom.objects(in: M9TalkRealm.default, with: query)
         }
 
         // Create an unmanaged copy of the rooms
@@ -919,7 +919,7 @@ public extension Notification.Name {
 
     func conversationTags(forAccountId accountId: String) -> [NCConversationTag] {
         let query = NSPredicate(format: "accountId = %@", accountId)
-        let managedTags = NCConversationTag.objects(with: query).sortedResults(usingKeyPath: "sortOrder", ascending: true)
+        let managedTags = NCConversationTag.objects(in: M9TalkRealm.default, with: query).sortedResults(usingKeyPath: "sortOrder", ascending: true)
 
         // Create an unmanaged copy of the tags
         var unmanagedTags: [NCConversationTag] = []
@@ -934,7 +934,7 @@ public extension Notification.Name {
     func updateConversationTags(_ tags: [NCConversationTag], forAccountId accountId: String) {
         RLMRealm.writeTransaction { realm in
             let query = NSPredicate(format: "accountId = %@", accountId)
-            realm.deleteObjects(NCConversationTag.objects(with: query))
+            realm.deleteObjects(NCConversationTag.objects(in: M9TalkRealm.default, with: query))
 
             for tag in tags {
                 // Add a copy, so the passed objects stay unmanaged for the caller

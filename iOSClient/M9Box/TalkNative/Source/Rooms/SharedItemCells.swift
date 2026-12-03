@@ -22,7 +22,7 @@ class SharedItemTableViewCell: UITableViewCell {
         }
     }
 
-    private var activityIndicator: NCActivityIndicator?
+    private var activityIndicator: TalkActivityIndicator?
 
     private lazy var downloadObserver = ChatFileDownloadObserver { [weak self] change in
         self?.downloadDidChange(change)
@@ -96,7 +96,7 @@ class SharedItemTableViewCell: UITableViewCell {
     }
 
     private func addActivityIndicator(with progress: Float) {
-        let indicator = NCActivityIndicator(frame: .init(x: 0, y: 0, width: 20, height: 20))
+        let indicator = TalkActivityIndicator(frame: .init(x: 0, y: 0, width: 20, height: 20))
         self.activityIndicator = indicator
 
         indicator.radius = 7.0

@@ -45,17 +45,17 @@ let kUserStatusOffline = "offline"
     static func readableUserStatus(fromUserStatus userStatus: String) -> String {
         switch userStatus {
         case kUserStatusOnline:
-            return NSLocalizedString("Online", comment: "")
+            return TalkLocalizedString("Online", comment: "")
         case kUserStatusAway:
-            return NSLocalizedString("Away", comment: "")
+            return TalkLocalizedString("Away", comment: "")
         case kUserStatusBusy:
-            return NSLocalizedString("Busy", comment: "")
+            return TalkLocalizedString("Busy", comment: "")
         case kUserStatusDND:
-            return NSLocalizedString("Do not disturb", comment: "")
+            return TalkLocalizedString("Do not disturb", comment: "")
         case kUserStatusInvisible:
-            return NSLocalizedString("Invisible", comment: "")
+            return TalkLocalizedString("Invisible", comment: "")
         case kUserStatusOffline:
-            return NSLocalizedString("Offline", comment: "")
+            return TalkLocalizedString("Offline", comment: "")
         default:
             return ""
         }

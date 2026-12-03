@@ -11,7 +11,7 @@
 
 #import "NCAppBranding.h"
 
-#import "NextcloudTalk-Swift.h"
+#import "Nextcloud-Swift.h"
 
 NSString *const kRTCScreensharingSocketFD = @"rtc_SSFD";
 

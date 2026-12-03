@@ -61,9 +61,9 @@ class ShareLocationViewController: UIViewController,
 
         NCAppBranding.styleViewController(self)
 
-        searchController.searchBar.searchTextField.attributedPlaceholder = NSAttributedString(string: NSLocalizedString("Search for places", comment: ""))
+        searchController.searchBar.searchTextField.attributedPlaceholder = NSAttributedString(string: TalkLocalizedString("Search for places", comment: ""))
 
-        self.navigationItem.title = NSLocalizedString("Share location", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Share location", comment: "")
 
         locationManager = CLLocationManager()
         locationManager.delegate = self
@@ -103,16 +103,16 @@ class ShareLocationViewController: UIViewController,
     }
 
     private func showAuthorizationStatusDeniedAlert() {
-        let alert = UIAlertController(title: NSLocalizedString("Could not access your location", comment: ""),
-                                      message: NSLocalizedString("Location service has been denied. Check your settings.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Could not access your location", comment: ""),
+                                      message: TalkLocalizedString("Location service has been denied. Check your settings.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("Settings", comment: ""), style: .default) { _ in
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("Settings", comment: ""), style: .default) { _ in
             if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(settingsURL)
             }
         })
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel))
 
         self.present(alert, animated: true)
     }
@@ -283,7 +283,7 @@ class ShareLocationViewController: UIViewController,
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if section == ShareLocationSection.nearby.rawValue, !nearbyPlaces.isEmpty {
-            return NSLocalizedString("Nearby places", comment: "")
+            return TalkLocalizedString("Nearby places", comment: "")
         }
 
         return nil
@@ -318,13 +318,13 @@ class ShareLocationViewController: UIViewController,
         case .current:
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "UserLocationCellIdentifier")
             cell.imageView?.image = UIImage(systemName: "location.fill", withConfiguration: iconsConfiguration)
-            cell.textLabel?.text = NSLocalizedString("Share current location", comment: "")
-            cell.detailTextLabel?.text = String(format: "%@: %.0fm", NSLocalizedString("Accuracy", comment: ""), currentLocation?.horizontalAccuracy ?? 0)
+            cell.textLabel?.text = TalkLocalizedString("Share current location", comment: "")
+            cell.detailTextLabel?.text = String(format: "%@: %.0fm", TalkLocalizedString("Accuracy", comment: ""), currentLocation?.horizontalAccuracy ?? 0)
             return cell
         case .dropPin:
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "DropPinCellIdentifier")
             cell.imageView?.image = UIImage(systemName: "mappin", withConfiguration: iconsConfiguration)
-            cell.textLabel?.text = NSLocalizedString("Share pin location", comment: "Share the location of a pin that has been dropped in a map view")
+            cell.textLabel?.text = TalkLocalizedString("Share pin location", comment: "Share the location of a pin that has been dropped in a map view")
             if let thoroughfare = dropPinPlacemark?.thoroughfare, let subThoroughfare = dropPinPlacemark?.subThoroughfare {
                 cell.detailTextLabel?.text = "\(thoroughfare) \(subThoroughfare)"
             }
@@ -360,10 +360,10 @@ class ShareLocationViewController: UIViewController,
         switch ShareLocationSection(rawValue: indexPath.section) {
         case .current:
             if let currentLocation {
-                self.delegate?.shareLocationViewController(self, didSelectLocationWithLatitude: currentLocation.coordinate.latitude, longitude: currentLocation.coordinate.longitude, andName: NSLocalizedString("My location", comment: ""))
+                self.delegate?.shareLocationViewController(self, didSelectLocationWithLatitude: currentLocation.coordinate.latitude, longitude: currentLocation.coordinate.longitude, andName: TalkLocalizedString("My location", comment: ""))
             }
         case .dropPin:
-            var locationName = NSLocalizedString("Shared location", comment: "")
+            var locationName = TalkLocalizedString("Shared location", comment: "")
             if let thoroughfare = dropPinPlacemark?.thoroughfare, let subThoroughfare = dropPinPlacemark?.subThoroughfare {
                 locationName = "\(thoroughfare) \(subThoroughfare)"
             }

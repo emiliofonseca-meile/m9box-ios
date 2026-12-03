@@ -97,10 +97,10 @@ class DiagnosticsTableViewController: UITableViewController {
     var notificationSettings: UNNotificationSettings?
     var notificationSettingsIndicator = UIActivityIndicatorView(frame: .init(x: 0, y: 0, width: 24, height: 24))
 
-    let allowedString = NSLocalizedString("Allowed", comment: "'{Microphone, Camera, ...} access is allowed'")
-    let deniedString = NSLocalizedString("Denied", comment: "'{Microphone, Camera, ...} access is denied'")
-    let notRequestedString = NSLocalizedString("Not requested", comment: "'{Microphone, Camera, ...} access was not requested'")
-    let deniedFunctionalityString = NSLocalizedString("This will impact the functionality of this app. Please review your settings.", comment: "")
+    let allowedString = TalkLocalizedString("Allowed", comment: "'{Microphone, Camera, ...} access is allowed'")
+    let deniedString = TalkLocalizedString("Denied", comment: "'{Microphone, Camera, ...} access is denied'")
+    let notRequestedString = TalkLocalizedString("Not requested", comment: "'{Microphone, Camera, ...} access was not requested'")
+    let deniedFunctionalityString = TalkLocalizedString("This will impact the functionality of this app. Please review your settings.", comment: "")
 
     let cellIdentifierAction = "cellIdentifierAction"
     let cellIdentifierSubtitle = "cellIdentifierSubtitle"
@@ -136,7 +136,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Diagnostics", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Diagnostics", comment: "")
 
         self.tableView.register(UITableViewCell.self, forCellReuseIdentifier: cellIdentifierAction)
         self.tableView.register(SubtitleTableViewCell.self, forCellReuseIdentifier: cellIdentifierSubtitle)
@@ -232,25 +232,25 @@ class DiagnosticsTableViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch section {
         case DiagnosticsSections.kDiagnosticsSectionApp.rawValue:
-            return NSLocalizedString("App", comment: "")
+            return TalkLocalizedString("App", comment: "")
 
         case DiagnosticsSections.kDiagnosticsSectionAccount.rawValue:
-            return NSLocalizedString("Account", comment: "")
+            return TalkLocalizedString("Account", comment: "")
 
         case DiagnosticsSections.kDiagnosticsSectionServer.rawValue:
-            return NSLocalizedString("Server", comment: "")
+            return TalkLocalizedString("Server", comment: "")
 
         case DiagnosticsSections.kDiagnosticsSectionTalk.rawValue:
             return "Talk"
 
         case DiagnosticsSections.kDiagnosticsSectionSignaling.rawValue:
-            return NSLocalizedString("Signaling", comment: "")
+            return TalkLocalizedString("Signaling", comment: "")
 
         case DiagnosticsSections.kDiagnosticsSectionLogs.rawValue:
-            return NSLocalizedString("Logs", comment: "")
+            return TalkLocalizedString("Logs", comment: "")
 
         case DiagnosticsSections.kDiagnosticsSectionReset.rawValue:
-            return NSLocalizedString("Reset", comment: "Title for a section where different reset options are shown")
+            return TalkLocalizedString("Reset", comment: "Title for a section where different reset options are shown")
 
         default:
             return nil
@@ -358,7 +358,7 @@ class DiagnosticsTableViewController: UITableViewController {
         case AppSections.kAppSectionOpenSettings.rawValue:
             let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierAction, for: indexPath)
 
-            cell.textLabel?.text = NSLocalizedString("Open app settings", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Open app settings", comment: "")
             cell.textLabel?.textAlignment = .center
             cell.textLabel?.textColor = UIColor.systemBlue
 
@@ -373,15 +373,15 @@ class DiagnosticsTableViewController: UITableViewController {
         switch indexPath.row {
         case AppSections.kAppSectionName.rawValue:
             let appName = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)!
-            cell.textLabel?.text = NSLocalizedString("Name", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Name", comment: "")
             cell.detailTextLabel?.text = appName
 
         case AppSections.kAppSectionVersion.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Version", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Version", comment: "")
             cell.detailTextLabel?.text = NCAppBranding.getAppVersionString()
 
         case AppSections.kAppSectionCallKitEnabled.rawValue:
-            cell.textLabel?.text = NSLocalizedString("CallKit supported?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("CallKit supported?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: CallKitManager.isCallKitAvailable())
 
         default:
@@ -396,9 +396,9 @@ class DiagnosticsTableViewController: UITableViewController {
         let authStatusAV = AVCaptureDevice.authorizationStatus(for: mediaType)
 
         if mediaType == .audio {
-            cell.textLabel?.text = NSLocalizedString("Microphone access", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Microphone access", comment: "")
         } else {
-            cell.textLabel?.text = NSLocalizedString("Camera access", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Camera access", comment: "")
         }
 
         switch authStatusAV {
@@ -417,7 +417,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
     func appContactsAccessCell(for indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierSubtitle, for: indexPath)
-        cell.textLabel?.text = NSLocalizedString("Contact access", comment: "")
+        cell.textLabel?.text = TalkLocalizedString("Contact access", comment: "")
 
         switch CNContactStore.authorizationStatus(for: .contacts) {
         case .authorized:
@@ -435,7 +435,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
     func appLocationAccessCell(for indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierSubtitle, for: indexPath)
-        cell.textLabel?.text = NSLocalizedString("Location access", comment: "")
+        cell.textLabel?.text = TalkLocalizedString("Location access", comment: "")
 
         if CLLocationManager.locationServicesEnabled() {
             switch CLLocationManager().authorizationStatus {
@@ -450,7 +450,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
             }
         } else {
-            cell.detailTextLabel?.text = NSLocalizedString("Location service is not enabled", comment: "")
+            cell.detailTextLabel?.text = TalkLocalizedString("Location service is not enabled", comment: "")
         }
 
         return cell
@@ -458,7 +458,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
     func appPhotoLibraryAccessCell(for indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierSubtitle, for: indexPath)
-        cell.textLabel?.text = NSLocalizedString("Photo library access", comment: "")
+        cell.textLabel?.text = TalkLocalizedString("Photo library access", comment: "")
 
         switch PHPhotoLibrary.authorizationStatus() {
         case .authorized:
@@ -476,7 +476,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
     func appNotificationsCell(for indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierSubtitleAccessory, for: indexPath)
-        cell.textLabel?.text = NSLocalizedString("Notifications", comment: "")
+        cell.textLabel?.text = TalkLocalizedString("Notifications", comment: "")
         cell.accessoryType = .none
         cell.accessoryView = nil
 
@@ -505,26 +505,26 @@ class DiagnosticsTableViewController: UITableViewController {
 
         switch row {
         case .server:
-            cell.textLabel?.text = NSLocalizedString("Server", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Server", comment: "")
             cell.detailTextLabel?.text = account.server
 
         case .user:
-            cell.textLabel?.text = NSLocalizedString("User", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("User", comment: "")
             cell.detailTextLabel?.text = account.user
 
         case .pushSubscribed:
-            cell.textLabel?.text = NSLocalizedString("Push notifications", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Push notifications", comment: "")
             if account.lastPushSubscription > 0 {
-                let lastSubsctiptionString = NSLocalizedString("Last subscription", comment: "Last subscription to the push notification server")
+                let lastSubsctiptionString = TalkLocalizedString("Last subscription", comment: "Last subscription to the push notification server")
                 let lastTime = NSDate(timeIntervalSince1970: TimeInterval(account.lastPushSubscription))
                 cell.detailTextLabel?.text = lastSubsctiptionString + ": " + NCUtils.readableDateTime(fromDate: lastTime as Date)
             } else {
-                cell.detailTextLabel?.text = NSLocalizedString("Never subscribed", comment: "Never subscribed to the push notification server")
+                cell.detailTextLabel?.text = TalkLocalizedString("Never subscribed", comment: "Never subscribed to the push notification server")
             }
 
         case .testPushNotifications:
             let actionCell = self.tableView.dequeueReusableCell(withIdentifier: self.cellIdentifierAction, for: indexPath)
-            actionCell.textLabel?.text = NSLocalizedString("Test push notifications", comment: "")
+            actionCell.textLabel?.text = TalkLocalizedString("Test push notifications", comment: "")
             actionCell.textLabel?.textAlignment = .center
             actionCell.textLabel?.textColor = UIColor.systemBlue
             return actionCell
@@ -540,31 +540,31 @@ class DiagnosticsTableViewController: UITableViewController {
 
         switch indexPath.row {
         case ServerSections.kServerSectionName.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Name", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Name", comment: "")
             cell.detailTextLabel?.text = serverCapabilities.name
 
         case ServerSections.kServerSectionVersion.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Version", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Version", comment: "")
             cell.detailTextLabel?.text = serverCapabilities.version
 
         case ServerSections.kServerSectionUserStatusSupported.rawValue:
-            cell.textLabel?.text = NSLocalizedString("User status supported?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("User status supported?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.userStatus)
 
         case ServerSections.kServerSectionReferenceApiSupported.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Reference API supported?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Reference API supported?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.referenceApiSupported)
 
         case ServerSections.kServerSectionNotificationsAppEnabled.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Notifications app enabled?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Notifications app enabled?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.notificationsCapabilities.count > 0)
 
         case ServerSections.kServerSectionGuestsAppEnabled.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Guests app enabled?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Guests app enabled?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.guestsAppEnabled)
 
         case ServerSections.kServerSectionReachable.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Reachable?", comment: "Diagnostics row asking whether the server can be reached")
+            cell.textLabel?.text = TalkLocalizedString("Reachable?", comment: "Diagnostics row asking whether the server can be reached")
             cell.detailTextLabel?.text = "-"
 
             if serverReachableIndicator.isAnimating {
@@ -590,27 +590,27 @@ class DiagnosticsTableViewController: UITableViewController {
             cell.accessoryType = .disclosureIndicator
 
             if serverCapabilities.talkVersion.isEmpty {
-                cell.textLabel?.text = NSLocalizedString("Capabilities", comment: "")
+                cell.textLabel?.text = TalkLocalizedString("Capabilities", comment: "")
                 cell.detailTextLabel?.text = String(serverCapabilities.talkCapabilities.count)
             } else {
-                cell.textLabel?.text = NSLocalizedString("Version", comment: "")
+                cell.textLabel?.text = TalkLocalizedString("Version", comment: "")
                 cell.detailTextLabel?.text = serverCapabilities.talkVersion
             }
 
         case TalkSections.kTalkSectionCanCreate.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Can create conversations?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Can create conversations?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.canCreate)
 
         case TalkSections.kTalkSectionCallEnabled.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Calls enabled?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Calls enabled?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.callEnabled)
 
         case TalkSections.kTalkSectionRecordingEnabled.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Call recording enabled?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Call recording enabled?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.recordingEnabled)
 
         case TalkSections.kTalkSectionAttachmentsAllowed.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Attachments allowed?", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Attachments allowed?", comment: "")
             cell.detailTextLabel?.text = readableBool(for: serverCapabilities.attachmentsAllowed)
 
         default:
@@ -629,26 +629,26 @@ class DiagnosticsTableViewController: UITableViewController {
         case AllSignalingSections.kSignalingSectionMode.rawValue:
             let externalSignalingServerUsed = externalSignalingController != nil
 
-            cell.textLabel?.text = NSLocalizedString("Mode", comment: "The signaling mode used")
+            cell.textLabel?.text = TalkLocalizedString("Mode", comment: "The signaling mode used")
 
             if externalSignalingServerUsed {
-                cell.detailTextLabel?.text = NSLocalizedString("External", comment: "External signaling used")
+                cell.detailTextLabel?.text = TalkLocalizedString("External", comment: "External signaling used")
             } else {
-                cell.detailTextLabel?.text = NSLocalizedString("Internal", comment: "Internal signaling used")
+                cell.detailTextLabel?.text = TalkLocalizedString("Internal", comment: "Internal signaling used")
             }
 
         case AllSignalingSections.kSignalingSectionVersion.rawValue:
-            cell.textLabel?.text = NSLocalizedString("Version", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Version", comment: "")
 
             if serverCapabilities.externalSignalingServerVersion.isEmpty {
-                cell.detailTextLabel?.text = NSLocalizedString("Unknown", comment: "")
+                cell.detailTextLabel?.text = TalkLocalizedString("Unknown", comment: "")
             } else {
                 cell.detailTextLabel?.text = serverCapabilities.externalSignalingServerVersion
             }
 
         case AllSignalingSections.kSignalingSectionStunServers.rawValue:
-            cell.textLabel?.text = NSLocalizedString("STUN servers", comment: "")
-            cell.detailTextLabel?.text = NSLocalizedString("Unavailable", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("STUN servers", comment: "")
+            cell.detailTextLabel?.text = TalkLocalizedString("Unavailable", comment: "")
 
             var stunServers: [String] = []
 
@@ -659,8 +659,8 @@ class DiagnosticsTableViewController: UITableViewController {
             }
 
         case AllSignalingSections.kSignalingSectionTurnServers.rawValue:
-            cell.textLabel?.text = NSLocalizedString("TURN servers", comment: "")
-            cell.detailTextLabel?.text = NSLocalizedString("Unavailable", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("TURN servers", comment: "")
+            cell.detailTextLabel?.text = TalkLocalizedString("Unavailable", comment: "")
 
             var turnServers: [String] = []
 
@@ -684,7 +684,7 @@ class DiagnosticsTableViewController: UITableViewController {
 
         if indexPath.row == LogsSections.kLogsSectionShowLogs.rawValue {
             cell.accessoryType = .disclosureIndicator
-            cell.textLabel?.text = NSLocalizedString("Browse log files", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Browse log files", comment: "")
             cell.detailTextLabel?.text = nil
         }
 
@@ -695,7 +695,7 @@ class DiagnosticsTableViewController: UITableViewController {
         if indexPath.row == ResetSections.kResetSectionStoredMessages.rawValue {
             let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifierAction, for: indexPath)
 
-            cell.textLabel?.text = NSLocalizedString("Clear cached chat messages", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Clear cached chat messages", comment: "")
             cell.textLabel?.textAlignment = .center
             cell.textLabel?.textColor = UIColor.systemRed
 
@@ -714,26 +714,26 @@ class DiagnosticsTableViewController: UITableViewController {
             do {
                 let (message, _) = try await NCAPIController.sharedInstance().testPushnotifications(forAccount: account)
 
-                let alertTitle = NSLocalizedString("Test results", comment: "")
+                let alertTitle = TalkLocalizedString("Test results", comment: "")
                 let alert = UIAlertController(title: alertTitle,
                                               message: message,
                                               preferredStyle: .alert)
 
-                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
-                alert.addAction(UIAlertAction(title: NSLocalizedString("Copy", comment: ""), style: .default) { _ in
+                alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
+                alert.addAction(UIAlertAction(title: TalkLocalizedString("Copy", comment: ""), style: .default) { _ in
                     UIPasteboard.general.string = message
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Test results copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Test results copied", comment: ""), dismissAfterDelay: 5.0, includedStyle: .dark)
                 })
 
                 NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
             } catch {
-                let alertTitle = NSLocalizedString("Test failed", comment: "")
-                let alertMessage = NSLocalizedString("An error occurred while testing push notifications", comment: "")
+                let alertTitle = TalkLocalizedString("Test failed", comment: "")
+                let alertMessage = TalkLocalizedString("An error occurred while testing push notifications", comment: "")
                 let alert = UIAlertController(title: alertTitle,
                                               message: alertMessage,
                                               preferredStyle: .alert)
 
-                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+                alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
                 NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
             }
 
@@ -778,7 +778,7 @@ class DiagnosticsTableViewController: UITableViewController {
         }
 
         let capabilitiesVC = SimpleTableViewController(withOptions: capabilities.sorted(),
-                                                       withTitle: NSLocalizedString("Capabilities", comment: ""))
+                                                       withTitle: TalkLocalizedString("Capabilities", comment: ""))
 
         self.navigationController?.pushViewController(capabilitiesVC, animated: true)
     }
@@ -800,9 +800,9 @@ class DiagnosticsTableViewController: UITableViewController {
 
     func readableBool(for value: Bool) -> String {
         if value {
-            return NSLocalizedString("Yes", comment: "")
+            return TalkLocalizedString("Yes", comment: "")
         } else {
-            return NSLocalizedString("No", comment: "")
+            return TalkLocalizedString("No", comment: "")
         }
     }
 

@@ -27,8 +27,8 @@ class NCAPIController: NSObject, NKCommonDelegate {
     private let kNCOCSAPIVersion = "/ocs/v2.php"
     private let kNCSpreedAPIVersionBase = "/apps/spreed/api/v"
 
-    private var authTokenCache = ThreadSafeDictionary<String, String>()
-    private var requestModifierCache = ThreadSafeDictionary<String, SDWebImageDownloaderRequestModifier>()
+    private var authTokenCache = TalkThreadSafeDictionary<String, String>()
+    private var requestModifierCache = TalkThreadSafeDictionary<String, SDWebImageDownloaderRequestModifier>()
 
     private lazy var defaultAPISessionManager: NCAPISessionManager = {
         let configuration = URLSessionConfiguration.default
@@ -36,10 +36,10 @@ class NCAPIController: NSObject, NKCommonDelegate {
         return NCAPISessionManager(configuration: configuration)
     }()
 
-    private var cookieStorages = ThreadSafeDictionary<String, HTTPCookieStorage>()
-    private var apiSessionManagers = ThreadSafeDictionary<String, NCAPISessionManager>()
-    private var longPollingApiSessionManagers = ThreadSafeDictionary<String, NCAPISessionManager>()
-    private var calDAVSessionManagers = ThreadSafeDictionary<String, NCCalDAVSessionManager>()
+    private var cookieStorages = TalkThreadSafeDictionary<String, HTTPCookieStorage>()
+    private var apiSessionManagers = TalkThreadSafeDictionary<String, NCAPISessionManager>()
+    private var longPollingApiSessionManagers = TalkThreadSafeDictionary<String, NCAPISessionManager>()
+    private var calDAVSessionManagers = TalkThreadSafeDictionary<String, NCCalDAVSessionManager>()
 
     enum ApiControllerError: Error {
         case preconditionError
@@ -239,7 +239,7 @@ class NCAPIController: NSObject, NKCommonDelegate {
         let query = NSPredicate(format: "token = %@ AND accountId = %@", token, account.accountId)
 
         // Ensure the room is known to us locally, otherwise don't try to fetch room capabilities
-        guard let managedRoom = NCRoom.objects(with: query).firstObject() else { return }
+        guard let managedRoom = NCRoom.objects(in: M9TalkRealm.default, with: query).firstObject() else { return }
 
         let federatedCapabilities = NCDatabaseManager.sharedInstance().federatedCapabilities(forAccountId: managedRoom.accountId, remoteServer: managedRoom.remoteServer, roomToken: managedRoom.token)
 
@@ -2119,7 +2119,7 @@ class NCAPIController: NSObject, NKCommonDelegate {
 
     @nonobjc
     @discardableResult
-    public func getServerNotification(withId notificationId: Int, forAccount account: TalkAccount, completionBlock: @escaping (_ notification: NCNotification?, _ dataDict: [String: Any]?, _ error: OcsError?) -> Void) -> URLSessionDataTask? {
+    public func getServerNotification(withId notificationId: Int, forAccount account: TalkAccount, completionBlock: @escaping (_ notification: TalkNCNotification?, _ dataDict: [String: Any]?, _ error: OcsError?) -> Void) -> URLSessionDataTask? {
         guard let apiSessionManager = self.getAPISessionManager(forAccountId: account.accountId)
         else { return nil }
 
@@ -2127,7 +2127,7 @@ class NCAPIController: NSObject, NKCommonDelegate {
 
         // TODO: Since we need NSSecureCoding compatibility for the notification, we currently also pass in the dictionary for the NotificationServiceExtension
         return apiSessionManager.getOcs(urlString, account: account) { ocsResponse, ocsError in
-            completionBlock(NCNotification(dictionary: ocsResponse?.dataDict), ocsResponse?.dataDict, ocsError)
+            completionBlock(TalkNCNotification(dictionary: ocsResponse?.dataDict), ocsResponse?.dataDict, ocsError)
         }
     }
 
@@ -3530,7 +3530,7 @@ class NCAPIController: NSObject, NKCommonDelegate {
             RLMRealm.writeTransaction { _ in
                 let query = NSPredicate(format: "accountId = %@", account.accountId)
                 if let customHeader = response.value(forHTTPHeaderField: "X-NC-IsCustomAvatar"),
-                   let managedAccount = TalkAccount.objects(with: query).firstObject() as? TalkAccount {
+                   let managedAccount = TalkAccount.objects(in: M9TalkRealm.default, with: query).firstObject() as? TalkAccount {
 
                     hasCustomAvatar = (customHeader == "1")
                     managedAccount.hasCustomAvatar = hasCustomAvatar

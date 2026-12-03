@@ -69,11 +69,11 @@ struct UserStatusAbsenceSwiftUIView: View {
             .tint(Color(NCAppBranding.themeColor()))
 
             ButtonContainerSwiftUI {
-                NCButtonSwiftUI(title: NSLocalizedString("Disable absence", comment: ""),
+                NCButtonSwiftUI(title: TalkLocalizedString("Disable absence", comment: ""),
                                 action: disableAbsence,
                                 style: .tertiary,
                                 disabled: Binding.constant(!absenceStatus.isValid))
-                NCButtonSwiftUI(title: NSLocalizedString("Save", comment: ""),
+                NCButtonSwiftUI(title: TalkLocalizedString("Save", comment: ""),
                                 action: setActiveUserStatus,
                                 style: .primary,
                                 disabled: Binding.constant(!absenceStatus.isValid))
@@ -100,14 +100,14 @@ struct UserStatusAbsenceSwiftUIView: View {
 
                 switch response {
                 case .firstDayError:
-                    errorMessage = NSLocalizedString("Invalid date range", comment: "")
+                    errorMessage = TalkLocalizedString("Invalid date range", comment: "")
                 case .statusLengthError:
-                    errorMessage = NSLocalizedString("Short absence status is too long", comment: "")
+                    errorMessage = TalkLocalizedString("Short absence status is too long", comment: "")
                 default:
-                    errorMessage = NSLocalizedString("An error occurred while setting absence", comment: "")
+                    errorMessage = TalkLocalizedString("An error occurred while setting absence", comment: "")
                 }
 
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not set absence", comment: ""), withMessage: errorMessage)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not set absence", comment: ""), withMessage: errorMessage)
                 return
             }
 
@@ -124,7 +124,7 @@ struct UserStatusAbsenceSwiftUIView: View {
                 dismiss()
                 changed.toggle()
             } else {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not disable absence", comment: ""), withMessage: NSLocalizedString("An error occurred while disabling absence", comment: ""))
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not disable absence", comment: ""), withMessage: TalkLocalizedString("An error occurred while disabling absence", comment: ""))
             }
         }
     }

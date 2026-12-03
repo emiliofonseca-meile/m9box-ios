@@ -95,8 +95,8 @@ import UIKit
         // Set the rightButton early, to allow sizing the textInputbar correctly
         self.rightButton.setTitle("", for: .normal)
         self.setInputbarImage(UIImage(systemName: "paperplane"), for: self.rightButton)
-        self.rightButton.accessibilityLabel = NSLocalizedString("Send message", comment: "")
-        self.rightButton.accessibilityHint = NSLocalizedString("Double tap to send message", comment: "")
+        self.rightButton.accessibilityLabel = TalkLocalizedString("Send message", comment: "")
+        self.rightButton.accessibilityHint = TalkLocalizedString("Double tap to send message", comment: "")
 
         self.textInputbar.autoHideRightButton = false
         self.textInputbar.counterStyle = .limitExceeded
@@ -176,10 +176,10 @@ import UIKit
 
         // Markdown formatting options
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.markdownMessages) {
-            self.textView.registerMarkdownFormattingSymbol("**", withTitle: NSLocalizedString("Bold", comment: "Bold text"))
-            self.textView.registerMarkdownFormattingSymbol("_", withTitle: NSLocalizedString("Italic", comment: "Italic text"))
-            self.textView.registerMarkdownFormattingSymbol("~~", withTitle: NSLocalizedString("Strikethrough", comment: "Strikethrough text"))
-            self.textView.registerMarkdownFormattingSymbol("`", withTitle: NSLocalizedString("Code", comment: "Code block"))
+            self.textView.registerMarkdownFormattingSymbol("**", withTitle: TalkLocalizedString("Bold", comment: "Bold text"))
+            self.textView.registerMarkdownFormattingSymbol("_", withTitle: TalkLocalizedString("Italic", comment: "Italic text"))
+            self.textView.registerMarkdownFormattingSymbol("~~", withTitle: TalkLocalizedString("Strikethrough", comment: "Strikethrough text"))
+            self.textView.registerMarkdownFormattingSymbol("`", withTitle: TalkLocalizedString("Code", comment: "Code block"))
         }
 
         self.tableView?.clipsToBounds = true
@@ -373,7 +373,7 @@ import UIKit
         // Int.max is problematic when running on MacOS, so we use Int32.max here
         titleView.frame = .init(x: 0, y: 0, width: Int(Int32.max), height: 30)
         titleView.delegate = self
-        titleView.titleTextView.accessibilityHint = NSLocalizedString("Double tap to go to conversation information", comment: "")
+        titleView.titleTextView.accessibilityHint = TalkLocalizedString("Double tap to go to conversation information", comment: "")
 
         if #available(iOS 26.0, *) {
             // Need to constraint the height here, otherwise we render way too large

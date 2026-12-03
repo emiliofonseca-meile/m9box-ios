@@ -41,8 +41,8 @@ enum RoomAvatarInfoSection: Int {
         self.headerView.scopeButton.isHidden = true
         self.headerView.nameLabel.isHidden = true
 
-        self.descriptionHeaderView.label.text = NSLocalizedString("Description", comment: "").uppercased()
-        self.descriptionHeaderView.button.setTitle(NSLocalizedString("Save", comment: "Save conversation description"), for: .normal)
+        self.descriptionHeaderView.label.text = TalkLocalizedString("Description", comment: "").uppercased()
+        self.descriptionHeaderView.button.setTitle(TalkLocalizedString("Save", comment: "Save conversation description"), for: .normal)
         self.descriptionHeaderView.button.addTarget(self, action: #selector(setButtonPressed), for: .touchUpInside)
         self.descriptionHeaderView.button.isHidden = true
         self.currentDescription = self.room.roomDescription
@@ -59,7 +59,7 @@ enum RoomAvatarInfoSection: Int {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Conversation details", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Conversation details", comment: "")
 
         self.tableView.register(TextFieldTableViewCell.self, forCellReuseIdentifier: TextFieldTableViewCell.identifier)
         self.tableView.register(TextViewTableViewCell.self, forCellReuseIdentifier: TextViewTableViewCell.identifier)
@@ -143,9 +143,9 @@ enum RoomAvatarInfoSection: Int {
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if section == RoomAvatarInfoSection.kRoomNameSection.rawValue {
-            return NSLocalizedString("Name", comment: "")
+            return TalkLocalizedString("Name", comment: "")
         } else if section == RoomAvatarInfoSection.kRoomDescriptionSection.rawValue {
-            return NSLocalizedString("Description", comment: "")
+            return TalkLocalizedString("Description", comment: "")
         }
 
         return nil
@@ -157,10 +157,10 @@ enum RoomAvatarInfoSection: Int {
         // Always add the footer to the last cell
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.roomDescription, forAccountId: self.room.accountId) {
             if section == RoomAvatarInfoSection.kRoomDescriptionSection.rawValue {
-                return NSLocalizedString("This conversation is attached to a calendar event. Edit the event to change the name/description of the conversation.", comment: "")
+                return TalkLocalizedString("This conversation is attached to a calendar event. Edit the event to change the name/description of the conversation.", comment: "")
             }
         } else if section == RoomAvatarInfoSection.kRoomNameSection.rawValue {
-            return NSLocalizedString("This conversation is attached to a calendar event. Edit the event to change the name/description of the conversation.", comment: "")
+            return TalkLocalizedString("This conversation is attached to a calendar event. Edit the event to change the name/description of the conversation.", comment: "")
         }
 
         return nil
@@ -192,7 +192,7 @@ enum RoomAvatarInfoSection: Int {
 
         NCAPIController.sharedInstance().setRoomDescription(currentDescription, forRoom: room.token, forAccount: account) { error in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("An error occurred while setting description", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("An error occurred while setting description", comment: ""), withMessage: nil)
             }
 
             self.updateRoomAndRemoveModifyingView()
@@ -231,8 +231,8 @@ enum RoomAvatarInfoSection: Int {
             return
         }
 
-        let alertTitle = NSLocalizedString("Could not access camera", comment: "")
-        let alertMessage = NSLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
+        let alertTitle = TalkLocalizedString("Could not access camera", comment: "")
+        let alertMessage = TalkLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
         NCUserInterfaceController.sharedInstance().presentAlert(withTitle: alertTitle, withMessage: alertMessage)
     }
 
@@ -301,7 +301,7 @@ enum RoomAvatarInfoSection: Int {
 
     func textViewCellDidExceedCharacterLimit(_ cell: TextViewTableViewCell) {
         NotificationPresenter.shared().present(
-            text: NSLocalizedString("Description cannot be longer than 500 characters", comment: ""),
+            text: TalkLocalizedString("Description cannot be longer than 500 characters", comment: ""),
             dismissAfterDelay: 3.0,
             includedStyle: .warning)
     }
@@ -317,8 +317,8 @@ enum RoomAvatarInfoSection: Int {
 
             NCAPIController.sharedInstance().setAvatar(forRoom: self.room.token, withImage: image, forAccount: .activeAccount) { error in
                 if error != nil {
-                    let errorDialog = UIAlertController(title: NSLocalizedString("An error occurred while setting the avatar", comment: ""), message: nil, preferredStyle: .alert)
-                    let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+                    let errorDialog = UIAlertController(title: TalkLocalizedString("An error occurred while setting the avatar", comment: ""), message: nil, preferredStyle: .alert)
+                    let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
                     errorDialog.addAction(okAction)
                     self.present(errorDialog, animated: true, completion: nil)
                 }
@@ -353,7 +353,7 @@ enum RoomAvatarInfoSection: Int {
 
         NCAPIController.sharedInstance().removeAvatar(forRoom: room) { error in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("An error occurred while removing the avatar", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("An error occurred while removing the avatar", comment: ""), withMessage: nil)
             }
 
             self.updateRoomAndRemoveModifyingView()
@@ -367,8 +367,8 @@ enum RoomAvatarInfoSection: Int {
 
         NCAPIController.sharedInstance().setEmojiAvatar(forRoom: room.token, withEmoji: emoji as String, withColor: color as String, forAccount: .activeAccount) { error in
             if error != nil {
-                let errorDialog = UIAlertController(title: NSLocalizedString("An error occurred while setting the avatar", comment: ""), message: nil, preferredStyle: .alert)
-                let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+                let errorDialog = UIAlertController(title: TalkLocalizedString("An error occurred while setting the avatar", comment: ""), message: nil, preferredStyle: .alert)
+                let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
                 errorDialog.addAction(okAction)
                 self.present(errorDialog, animated: true, completion: nil)
             }
@@ -389,8 +389,8 @@ enum RoomAvatarInfoSection: Int {
         }
 
         if newRoomValue.isEmpty {
-            let alertTitle = NSLocalizedString("Could not set conversation name", comment: "")
-            let alertMessage = NSLocalizedString("Conversation name cannot be empty", comment: "")
+            let alertTitle = TalkLocalizedString("Could not set conversation name", comment: "")
+            let alertMessage = TalkLocalizedString("Conversation name cannot be empty", comment: "")
             NCUserInterfaceController.sharedInstance().presentAlert(withTitle: alertTitle, withMessage: alertMessage)
 
             self.tableView.reloadData()
@@ -404,7 +404,7 @@ enum RoomAvatarInfoSection: Int {
 
         NCAPIController.sharedInstance().renameRoom(self.room.token, forAccount: account, withName: newRoomValue) { error in
             if error != nil {
-                let alertTitle = NSLocalizedString("Could not rename the conversation", comment: "")
+                let alertTitle = TalkLocalizedString("Could not rename the conversation", comment: "")
                 NCUserInterfaceController.sharedInstance().presentAlert(withTitle: alertTitle, withMessage: nil)
             }
 

@@ -80,7 +80,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        rlmNotificationToken = NCRoom.allObjects().addNotificationBlock { [weak self] _, _, _ in
+        rlmNotificationToken = NCRoom.allObjects(in: M9TalkRealm.default).addNotificationBlock { [weak self] _, _, _ in
             self?.refreshRoomList()
         }
 
@@ -127,7 +127,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         unreadMentionsBottomButton.titleLabel?.numberOfLines = 1
         unreadMentionsBottomButton.titleLabel?.adjustsFontSizeToFitWidth = true
 
-        let unreadMentionsString = NSLocalizedString("Unread mentions", comment: "")
+        let unreadMentionsString = TalkLocalizedString("Unread mentions", comment: "")
         let buttonText = "↓ \(unreadMentionsString)"
         let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 14)]
         let textSize = NSString(string: buttonText).boundingRect(with: CGSize(width: 300, height: 28), options: .usesLineFragmentOrigin, attributes: attributes, context: nil)
@@ -142,7 +142,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         self.tableView.tintColor = .clear
 
         // The title is used when long-pressing the back button in a conversation
-        self.navigationItem.backButtonTitle = NSLocalizedString("Conversations", comment: "")
+        self.navigationItem.backButtonTitle = TalkLocalizedString("Conversations", comment: "")
 
         let views: [String: Any] = ["unreadMentionsButton": unreadMentionsBottomButton as Any]
         let metrics: [String: Any] = ["buttonWidth": buttonWidth]
@@ -244,7 +244,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             NCDatabaseManager.sharedInstance().serverHasTalkCapability(.listableRooms) {
 
             let newConversationButton = UIBarButtonItem(image: UIImage(systemName: "plus.circle.fill"), style: .plain, target: self, action: #selector(presentNewRoomViewController))
-            newConversationButton.accessibilityLabel = NSLocalizedString("Create or join a conversation", comment: "")
+            newConversationButton.accessibilityLabel = TalkLocalizedString("Create or join a conversation", comment: "")
             self.newConversationButton = newConversationButton
             rightItems.append(newConversationButton)
         }
@@ -253,7 +253,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         if !hasFilterAndSortMenuInToolbar() {
             let filterButton = UIBarButtonItem(image: nil, menu: getFilterAndSortMenu())
             filterButton.image = UIImage(systemName: (activeFilter != .all) ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-            filterButton.accessibilityLabel = NSLocalizedString("Filter and sort conversations", comment: "")
+            filterButton.accessibilityLabel = TalkLocalizedString("Filter and sort conversations", comment: "")
             self.filterButton = filterButton
             rightItems.append(filterButton)
         } else {
@@ -629,7 +629,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                 }
 
                 if account.unreadBadgeNumber > 0 {
-                    switchAccountAction.subtitle = String.localizedStringWithFormat(NSLocalizedString("%ld notifications", comment: ""), account.unreadBadgeNumber)
+                    switchAccountAction.subtitle = String.localizedStringWithFormat(TalkLocalizedString("%ld notifications", comment: ""), account.unreadBadgeNumber)
                 } else {
                     switchAccountAction.subtitle = account.server.replacingOccurrences(of: "https://", with: "")
                 }
@@ -673,14 +673,14 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         var optionItems: [UIMenuElement] = []
 
         if multiAccountEnabled.boolValue {
-            let addAccountOption = UIAction(title: NSLocalizedString("Add account", comment: ""), image: UIImage(systemName: "person.crop.circle.badge.plus")?.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal), identifier: nil) { _ in
+            let addAccountOption = UIAction(title: TalkLocalizedString("Add account", comment: ""), image: UIImage(systemName: "person.crop.circle.badge.plus")?.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal), identifier: nil) { _ in
                 NCUserInterfaceController.sharedInstance().presentLoginViewController()
             }
 
             optionItems.append(addAccountOption)
         }
 
-        let openSettingsOption = UIAction(title: NSLocalizedString("Settings", comment: ""), image: UIImage(systemName: "gear")?.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal), identifier: nil) { _ in
+        let openSettingsOption = UIAction(title: TalkLocalizedString("Settings", comment: ""), image: UIImage(systemName: "gear")?.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal), identifier: nil) { _ in
             NCDatabaseManager.sharedInstance().removeUnreadNotificationForInactiveAccounts()
             self.setUnreadMessageForInactiveAccountsIndicator()
             AppStoreReviewController.recordAction(AppStoreReviewController.visitAppSettings)
@@ -838,7 +838,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             let loadMoreButton = UIButton(frame: CGRect(x: 0, y: 0, width: self.tableView.frame.size.width, height: 44))
             loadMoreButton.titleLabel?.font = .systemFont(ofSize: 15)
             loadMoreButton.setTitleColor(.systemBlue, for: .normal)
-            loadMoreButton.setTitle(NSLocalizedString("Load more results", comment: ""), for: .normal)
+            loadMoreButton.setTitle(TalkLocalizedString("Load more results", comment: ""), for: .normal)
             loadMoreButton.addTarget(self, action: #selector(loadMoreMessagesWithCurrentSearchTerm), for: .touchUpInside)
             resultTableViewController.tableView.tableFooterView = loadMoreButton
         } else {
@@ -938,7 +938,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     }
 
     private func buildTagFilterChips() -> [TagFilterChip] {
-        let allChipTitle = NSLocalizedString("All", comment: "'All' meaning 'All conversations', shown when no tag filter is applied in conversations list")
+        let allChipTitle = TalkLocalizedString("All", comment: "'All' meaning 'All conversations', shown when no tag filter is applied in conversations list")
         var chips = [TagFilterChip(id: TagFilterChip.allChipId, title: allChipTitle)]
 
         let visibleRooms = allRooms.filter { $0.isVisible && !$0.isArchived }
@@ -947,7 +947,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             let isFavoritesTag = tag.type == NCConversationTagTypeFavorites
             let taggedRooms = visibleRooms.filter { isFavoritesTag ? $0.isFavorite : $0.tagIdList.contains(tag.tagId) }
             let unreadRooms = taggedRooms.filter { $0.unreadMessages > 0 }
-            let title = isFavoritesTag ? NSLocalizedString("Favorites", comment: "'Favorites' meaning 'Favorite conversations'") : tag.name
+            let title = isFavoritesTag ? TalkLocalizedString("Favorites", comment: "'Favorites' meaning 'Favorite conversations'") : tag.name
 
             chips.append(TagFilterChip(id: tag.tagId,
                                        title: title,
@@ -958,7 +958,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         let account = NCDatabaseManager.sharedInstance().activeAccount()
         if account.hasThreads || (threads?.count ?? 0) > 0 {
-            let threadsTitle = NSLocalizedString("Threads", comment: "")
+            let threadsTitle = TalkLocalizedString("Threads", comment: "")
             chips.append(TagFilterChip(id: TagFilterChip.threadsChipId, title: threadsTitle, icon: UIImage(systemName: "bubble.left.and.bubble.right")))
         }
 
@@ -982,7 +982,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     }
 
     private func archivedChip() -> TagFilterChip {
-        let title = NSLocalizedString("Archived", comment: "'Archived' meaning 'Archived conversations'")
+        let title = TalkLocalizedString("Archived", comment: "'Archived' meaning 'Archived conversations'")
 
         // No unread numbers for archived conversations, so they don't grab too much attention.
         // Just show an indicator when there is an unread mention.
@@ -1007,13 +1007,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     private func filterName(_ filter: RoomsFilter) -> String {
         switch filter {
         case .all:
-            return NSLocalizedString("No filter", comment: "'No filter' meaning 'No filter will be applied in conversations list'")
+            return TalkLocalizedString("No filter", comment: "'No filter' meaning 'No filter will be applied in conversations list'")
         case .unread:
-            return NSLocalizedString("Unread", comment: "'Unread' meaning 'Unread conversations'")
+            return TalkLocalizedString("Unread", comment: "'Unread' meaning 'Unread conversations'")
         case .mentioned:
-            return NSLocalizedString("Mentioned", comment: "'Mentioned' meaning 'Mentioned conversations'")
+            return TalkLocalizedString("Mentioned", comment: "'Mentioned' meaning 'Mentioned conversations'")
         case .event:
-            return NSLocalizedString("Meetings", comment: "'Meetings' meaning 'Conversations that were created from a calendar event'")
+            return TalkLocalizedString("Meetings", comment: "'Meetings' meaning 'Conversations that were created from a calendar event'")
         }
     }
 
@@ -1041,13 +1041,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     private func filterPlaceholderText(_ filter: RoomsFilter) -> String? {
         switch filter {
         case .all:
-            return NSLocalizedString("You are not part of any conversation. Press + to start a new one.", comment: "")
+            return TalkLocalizedString("You are not part of any conversation. Press + to start a new one.", comment: "")
         case .unread:
-            return NSLocalizedString("You have no unread messages.", comment: "")
+            return TalkLocalizedString("You have no unread messages.", comment: "")
         case .mentioned:
-            return NSLocalizedString("You have no unread mentions.", comment: "")
+            return TalkLocalizedString("You have no unread mentions.", comment: "")
         case .event:
-            return NSLocalizedString("You have no meetings scheduled.", comment: "")
+            return TalkLocalizedString("You have no meetings scheduled.", comment: "")
         }
     }
 
@@ -1058,19 +1058,19 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         let serverCapabilities = NCDatabaseManager.sharedInstance().serverCapabilities(forAccountId: account.accountId)
         let currentSort = NCRoomSortOrder(rawValue: serverCapabilities?.roomsSortOrder ?? 0) ?? .activity
 
-        let byActivity = UIAction(title: NSLocalizedString("By activity", comment: "Sort conversations by recent activity"), image: UIImage(systemName: "clock"), identifier: nil) { [weak self] _ in
+        let byActivity = UIAction(title: TalkLocalizedString("By activity", comment: "Sort conversations by recent activity"), image: UIImage(systemName: "clock"), identifier: nil) { [weak self] _ in
             self?.applySortOrder(.activity)
         }
         byActivity.state = (currentSort == .activity) ? .on : .off
 
-        let alphabetically = UIAction(title: NSLocalizedString("Alphabetically", comment: "Sort conversations alphabetically"), image: UIImage(systemName: "character.square"), identifier: nil) { [weak self] _ in
+        let alphabetically = UIAction(title: TalkLocalizedString("Alphabetically", comment: "Sort conversations alphabetically"), image: UIImage(systemName: "character.square"), identifier: nil) { [weak self] _ in
             self?.applySortOrder(.alphabetical)
         }
         alphabetically.state = (currentSort == .alphabetical) ? .on : .off
 
         let children: [UIMenuElement] = reversed ? [alphabetically, byActivity] : [byActivity, alphabetically]
 
-        return UIMenu(title: NSLocalizedString("Sort conversations", comment: "Title for conversations sorting options"), image: nil, identifier: nil, options: .displayInline, children: children)
+        return UIMenu(title: TalkLocalizedString("Sort conversations", comment: "Title for conversations sorting options"), image: nil, identifier: nil, options: .displayInline, children: children)
     }
 
     private func getGroupModeSection(reversed: Bool) -> UIMenu {
@@ -1078,17 +1078,17 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         let serverCapabilities = NCDatabaseManager.sharedInstance().serverCapabilities(forAccountId: account.accountId)
         let currentGroup = NCRoomGroupMode(rawValue: serverCapabilities?.roomsGroupMode ?? 0) ?? .none
 
-        let noGrouping = UIAction(title: NSLocalizedString("No grouping", comment: "Do not group conversations by type"), image: UIImage(systemName: "list.bullet"), identifier: nil) { [weak self] _ in
+        let noGrouping = UIAction(title: TalkLocalizedString("No grouping", comment: "Do not group conversations by type"), image: UIImage(systemName: "list.bullet"), identifier: nil) { [weak self] _ in
             self?.applyGroupMode(.none)
         }
         noGrouping.state = (currentGroup == .none) ? .on : .off
 
-        let privateFirst = UIAction(title: NSLocalizedString("Private first", comment: "Show private conversations before group ones"), image: UIImage(systemName: "person"), identifier: nil) { [weak self] _ in
+        let privateFirst = UIAction(title: TalkLocalizedString("Private first", comment: "Show private conversations before group ones"), image: UIImage(systemName: "person"), identifier: nil) { [weak self] _ in
             self?.applyGroupMode(.privateFirst)
         }
         privateFirst.state = (currentGroup == .privateFirst) ? .on : .off
 
-        let groupFirst = UIAction(title: NSLocalizedString("Group first", comment: "Show group conversations before private ones"), image: UIImage(systemName: "person.2"), identifier: nil) { [weak self] _ in
+        let groupFirst = UIAction(title: TalkLocalizedString("Group first", comment: "Show group conversations before private ones"), image: UIImage(systemName: "person.2"), identifier: nil) { [weak self] _ in
             self?.applyGroupMode(.groupFirst)
         }
         groupFirst.state = (currentGroup == .groupFirst) ? .on : .off
@@ -1117,7 +1117,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         let children: [UIMenuElement] = reversed ? filterActions.reversed() : filterActions
 
-        return UIMenu(title: NSLocalizedString("Filters", comment: "Title for available conversations filters"), image: nil, identifier: nil, options: .displayInline, children: children)
+        return UIMenu(title: TalkLocalizedString("Filters", comment: "Title for available conversations filters"), image: nil, identifier: nil, options: .displayInline, children: children)
     }
 
     private func getFilterAndSortMenu() -> UIMenu {
@@ -1241,7 +1241,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         // The attribute filter takes precedence, since removing it can be enough to get a non-empty list
         if activeFilter == .all, activeConversationTagFilter() != nil {
-            roomsBackgroundView.placeholderTextView.text = NSLocalizedString("You have no conversations with this tag.", comment: "")
+            roomsBackgroundView.placeholderTextView.text = TalkLocalizedString("You have no conversations with this tag.", comment: "")
         } else {
             roomsBackgroundView.placeholderTextView.text = filterPlaceholderText(activeFilter)
         }
@@ -1373,7 +1373,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     private func setProfileButton() {
         profileButton = UIButton(type: .custom)
         profileButton.frame = CGRect(x: 0, y: 0, width: 38, height: 38)
-        profileButton.accessibilityLabel = NSLocalizedString("User profile and settings", comment: "")
+        profileButton.accessibilityLabel = TalkLocalizedString("User profile and settings", comment: "")
 
         settingsButton = UIBarButtonItem(customView: profileButton)
 
@@ -1507,7 +1507,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             Task { @MainActor in
                 let success = await NCAPIController.sharedInstance().setNotificationLevel(level: level, forRoom: room.token, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
                 if success {
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                 } else {
                     NSLog("Error setting notification level")
                 }
@@ -1604,11 +1604,11 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     }
 
     private func leaveRoom(_ room: NCRoom) {
-        let title = String(format: NSLocalizedString("Leave conversation \"%@\"", comment: "Where \"%@\" is the name of the conversation"), room.displayName)
+        let title = String(format: TalkLocalizedString("Leave conversation \"%@\"", comment: "Where \"%@\" is the name of the conversation"), room.displayName)
         let confirmDialog = UIAlertController(title: title,
-                                              message: NSLocalizedString("Once a conversation is left, to rejoin a closed conversation, an invite is needed. An open conversation can be rejoined at any time.", comment: ""),
+                                              message: TalkLocalizedString("Once a conversation is left, to rejoin a closed conversation, an invite is needed. An open conversation can be rejoined at any time.", comment: ""),
                                               preferredStyle: .alert)
-        let confirmAction = UIAlertAction(title: NSLocalizedString("Leave", comment: "Button to leave a conversation"), style: .destructive) { _ in
+        let confirmAction = UIAlertAction(title: TalkLocalizedString("Leave", comment: "Button to leave a conversation"), style: .destructive) { _ in
             NCLog.log("About to leave room with token \(room.token ?? "Unknown") and name '\(room.displayName ?? "Unknown")'")
             NCUserInterfaceController.sharedInstance().presentConversationsList()
 
@@ -1634,7 +1634,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             }
         }
         confirmDialog.addAction(confirmAction)
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         confirmDialog.addAction(cancelAction)
         self.present(confirmDialog, animated: true)
     }
@@ -1692,11 +1692,11 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
     }
 
     private func showLeaveRoomLastModeratorError(forRoom room: NCRoom) {
-        let leaveRoomFailedDialog = UIAlertController(title: NSLocalizedString("Could not leave conversation", comment: ""),
-                                                      message: String(format: NSLocalizedString("You need to promote a new moderator before you can leave %@.", comment: ""), room.displayName),
+        let leaveRoomFailedDialog = UIAlertController(title: TalkLocalizedString("Could not leave conversation", comment: ""),
+                                                      message: String(format: TalkLocalizedString("You need to promote a new moderator before you can leave %@.", comment: ""), room.displayName),
                                                       preferredStyle: .alert)
 
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         leaveRoomFailedDialog.addAction(okAction)
 
         self.present(leaveRoomFailedDialog, animated: true)
@@ -1723,7 +1723,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                             self?.presentChat(inRoom: room, inThread: thread, forMessageId: messageId)
                         }
                     } else {
-                        let errorMessage = NSLocalizedString("Unable to get conversation of the message", comment: "")
+                        let errorMessage = TalkLocalizedString("Unable to get conversation of the message", comment: "")
                         NotificationPresenter.shared().present(text: errorMessage, dismissAfterDelay: 5.0, includedStyle: .dark)
                     }
                 }
@@ -1869,7 +1869,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             // Pending federation invitations
             let account = NCDatabaseManager.sharedInstance().activeAccount()
 
-            let pendingInvitationsString = String.localizedStringWithFormat(NSLocalizedString("You have %ld pending invitations", comment: ""), account.pendingFederationInvitations)
+            let pendingInvitationsString = String.localizedStringWithFormat(TalkLocalizedString("You have %ld pending invitations", comment: ""), account.pendingFederationInvitations)
             let resultFont = UIFont.preferredFont(forTextStyle: .headline)
 
             let pendingInvitationsAttachment = NSTextAttachment()
@@ -1951,7 +1951,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         if let lastFailure = uploadSummary.lastFailure {
             if lastFailure >= room.lastActivity, !room.isFutureEvent {
-                let text = String.localizedStringWithFormat(NSLocalizedString("%ld files failed to send", comment: "Shown in the conversation list"), uploadSummary.failedFileCount)
+                let text = String.localizedStringWithFormat(TalkLocalizedString("%ld files failed to send", comment: "Shown in the conversation list"), uploadSummary.failedFileCount)
                 let failedText = self.symbolString("exclamationmark.circle", color: .systemRed, font: cell.subtitleLabel.font)
                 failedText.append(NSAttributedString(string: " \(text)", attributes: [.foregroundColor: UIColor.systemRed]))
 
@@ -2088,7 +2088,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         let favImageName = room.isFavorite ? "star.slash" : "star"
         let favImage = UIImage(systemName: favImageName)?.withTintColor(.systemYellow, renderingMode: .alwaysOriginal)
-        let favActionName = room.isFavorite ? NSLocalizedString("Remove from favorites", comment: "") : NSLocalizedString("Add to favorites", comment: "")
+        let favActionName = room.isFavorite ? TalkLocalizedString("Remove from favorites", comment: "") : TalkLocalizedString("Add to favorites", comment: "")
         let favAction = UIAction(title: favActionName, image: favImage, identifier: nil) { [weak self] _ in
             self?.contextMenuActionBlock = {
                 if room.isFavorite {
@@ -2103,7 +2103,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
         // Assign tags
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.conversationTags) {
-            let tagsAction = UIAction(title: NSLocalizedString("Tags", comment: "'Tags' meaning 'Conversation tags'"), image: UIImage(systemName: "tag")) { [weak self] _ in
+            let tagsAction = UIAction(title: TalkLocalizedString("Tags", comment: "'Tags' meaning 'Conversation tags'"), image: UIImage(systemName: "tag")) { [weak self] _ in
                 self?.contextMenuActionBlock = {
                     self?.presentTagsAssignment(for: room)
                 }
@@ -2117,7 +2117,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
             (!room.isFederated || NCDatabaseManager.sharedInstance().serverHasTalkCapability(.chatReadLast)) {
             if room.unreadMessages > 0 {
                 // Mark room as read
-                let markReadAction = UIAction(title: NSLocalizedString("Mark as read", comment: ""), image: UIImage(systemName: "checkmark.bubble"), identifier: nil) { [weak self] _ in
+                let markReadAction = UIAction(title: TalkLocalizedString("Mark as read", comment: ""), image: UIImage(systemName: "checkmark.bubble"), identifier: nil) { [weak self] _ in
                     self?.contextMenuActionBlock = {
                         self?.markRoomAsRead(room)
                     }
@@ -2126,7 +2126,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                 actions.append(markReadAction)
             } else if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.chatUnread) {
                 // Mark room as unread
-                let markUnreadAction = UIAction(title: NSLocalizedString("Mark as unread", comment: ""), image: UIImage(named: "custom.bubble.badge"), identifier: nil) { [weak self] _ in
+                let markUnreadAction = UIAction(title: TalkLocalizedString("Mark as unread", comment: ""), image: UIImage(named: "custom.bubble.badge"), identifier: nil) { [weak self] _ in
                     self?.contextMenuActionBlock = {
                         self?.markRoomAsUnread(room)
                     }
@@ -2149,13 +2149,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
             // Call notification
             if NCDatabaseManager.sharedInstance().roomHasTalkCapability(.notificationCalls, for: room) && room.supportsCalling {
-                let callNotificationAction = UIAction(title: NSLocalizedString("Notify about calls", comment: ""), image: nil, identifier: nil) { action in
+                let callNotificationAction = UIAction(title: TalkLocalizedString("Notify about calls", comment: ""), image: nil, identifier: nil) { action in
                     let newState = !(action.state == .on)
 
                     Task { @MainActor in
                         let success = await NCAPIController.sharedInstance().setCallNotificationLevel(enabled: newState, forRoom: room.token, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
                         if success {
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                         } else {
                             NSLog("Error setting call notification")
                         }
@@ -2174,13 +2174,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
             // Important conversation
             if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.importantConversations) {
-                let importantConversationAction = UIAction(title: NSLocalizedString("Important conversation", comment: ""), image: nil, identifier: nil) { action in
+                let importantConversationAction = UIAction(title: TalkLocalizedString("Important conversation", comment: ""), image: nil, identifier: nil) { action in
                     let newState = !(action.state == .on)
 
                     Task { @MainActor in
                         do {
                             _ = try await NCAPIController.sharedInstance().setImportantState(enabled: newState, forRoom: room.token, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                         } catch {
                             NSLog("Error setting call notification: %@", error.localizedDescription)
                         }
@@ -2191,7 +2191,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                     }
                 }
 
-                importantConversationAction.subtitle = NSLocalizedString("'Do not disturb' user status is ignored for important conversations", comment: "")
+                importantConversationAction.subtitle = TalkLocalizedString("'Do not disturb' user status is ignored for important conversations", comment: "")
 
                 if room.isImportant {
                     importantConversationAction.state = .on
@@ -2203,13 +2203,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
 
             // Sensitive conversation
             if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.sensitiveConversations) {
-                let sensitiveConversationAction = UIAction(title: NSLocalizedString("Sensitive conversation", comment: ""), image: nil, identifier: nil) { action in
+                let sensitiveConversationAction = UIAction(title: TalkLocalizedString("Sensitive conversation", comment: ""), image: nil, identifier: nil) { action in
                     let newState = !(action.state == .on)
 
                     Task { @MainActor in
                         do {
                             _ = try await NCAPIController.sharedInstance().setSensitiveState(enabled: newState, forRoom: room.token, forAccount: NCDatabaseManager.sharedInstance().activeAccount())
-                            NotificationPresenter.shared().present(text: NSLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                            NotificationPresenter.shared().present(text: TalkLocalizedString("Updated notification settings", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                         } catch {
                             NSLog("Error setting call notification: %@", error.localizedDescription)
                         }
@@ -2220,7 +2220,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                     }
                 }
 
-                sensitiveConversationAction.subtitle = NSLocalizedString("Message preview will be disabled in conversation list and notifications", comment: "")
+                sensitiveConversationAction.subtitle = TalkLocalizedString("Message preview will be disabled in conversation list and notifications", comment: "")
 
                 if room.isSensitive {
                     sensitiveConversationAction.state = .on
@@ -2230,14 +2230,14 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
                 notificationActions.append(sensitiveConversationMenu)
             }
 
-            let notificationMenu = UIMenu(title: NSLocalizedString("Notifications", comment: ""), image: UIImage(systemName: "bell"), identifier: nil, options: [], children: notificationActions)
+            let notificationMenu = UIMenu(title: TalkLocalizedString("Notifications", comment: ""), image: UIImage(systemName: "bell"), identifier: nil, options: [], children: notificationActions)
 
             actions.append(notificationMenu)
         }
 
         // Share link
         if room.type != .changelog && room.type != .noteToSelf {
-            let shareLinkAction = UIAction(title: NSLocalizedString("Share link", comment: ""), image: UIImage(systemName: "square.and.arrow.up"), identifier: nil) { [weak self] _ in
+            let shareLinkAction = UIAction(title: TalkLocalizedString("Share link", comment: ""), image: UIImage(systemName: "square.and.arrow.up"), identifier: nil) { [weak self] _ in
                 self?.shareLink(fromRoom: room)
             }
 
@@ -2247,13 +2247,13 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         // Archive conversation
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.archivedConversationsV2) {
             if room.isArchived {
-                let unarchiveAction = UIAction(title: NSLocalizedString("Unarchive conversation", comment: ""), image: UIImage(systemName: "arrow.up.bin"), identifier: nil) { [weak self] _ in
+                let unarchiveAction = UIAction(title: TalkLocalizedString("Unarchive conversation", comment: ""), image: UIImage(systemName: "arrow.up.bin"), identifier: nil) { [weak self] _ in
                     self?.unarchiveRoom(room)
                 }
 
                 actions.append(unarchiveAction)
             } else {
-                let archiveAction = UIAction(title: NSLocalizedString("Archive conversation", comment: ""), image: UIImage(systemName: "archivebox"), identifier: nil) { [weak self] _ in
+                let archiveAction = UIAction(title: TalkLocalizedString("Archive conversation", comment: ""), image: UIImage(systemName: "archivebox"), identifier: nil) { [weak self] _ in
                     self?.archiveRoom(room)
                 }
 
@@ -2262,7 +2262,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         }
 
         // Room info
-        let roomInfoAction = UIAction(title: NSLocalizedString("Conversation settings", comment: ""), image: UIImage(systemName: "gearshape"), identifier: nil) { [weak self] _ in
+        let roomInfoAction = UIAction(title: TalkLocalizedString("Conversation settings", comment: ""), image: UIImage(systemName: "gearshape"), identifier: nil) { [weak self] _ in
             self?.presentRoomInfo(forRoom: room)
         }
 
@@ -2271,7 +2271,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         var destructiveActions: [UIMenuElement] = []
 
         if room.canLeaveConversation {
-            let leaveAction = UIAction(title: NSLocalizedString("Leave conversation", comment: ""), image: UIImage(systemName: "arrow.right.square"), identifier: nil) { [weak self] _ in
+            let leaveAction = UIAction(title: TalkLocalizedString("Leave conversation", comment: ""), image: UIImage(systemName: "arrow.right.square"), identifier: nil) { [weak self] _ in
                 self?.leaveRoom(room)
             }
 
@@ -2280,7 +2280,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         }
 
         if room.canDeleteConversation {
-            let deleteAction = UIAction(title: NSLocalizedString("Delete conversation", comment: ""), image: UIImage(systemName: "trash"), identifier: nil) { [weak self] _ in
+            let deleteAction = UIAction(title: TalkLocalizedString("Delete conversation", comment: ""), image: UIImage(systemName: "trash"), identifier: nil) { [weak self] _ in
                 self?.deleteRoom(room)
             }
 

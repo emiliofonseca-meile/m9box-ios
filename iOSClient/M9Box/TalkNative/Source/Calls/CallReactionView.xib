@@ -7,7 +7,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CallReactionView" customModule="NextcloudTalk" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CallReactionView" customModule="Nextcloud" customModuleProvider="target">
             <connections>
                 <outlet property="actorLabel" destination="baK-5w-yBh" id="KPi-q7-cLI"/>
                 <outlet property="actorLabelView" destination="bdL-Go-Q3E" id="jYc-Ly-74d"/>

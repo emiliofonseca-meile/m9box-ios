@@ -39,12 +39,12 @@ class FederationInvitationCell: UITableViewCell {
         self.federationInvitation = invitation
 
         self.conversationNameLabel.text = invitation.remoteConversationName ?? ""
-        self.detailsLabel.text = String(format: NSLocalizedString("from %@ at %@", comment: "from Alice at nextcloud.local"),
-                                        invitation.inviterDisplayName ?? NSLocalizedString("Unknown", comment: ""),
-                                        invitation.remoteServer ?? NSLocalizedString("Unknown", comment: ""))
+        self.detailsLabel.text = String(format: TalkLocalizedString("from %@ at %@", comment: "from Alice at nextcloud.local"),
+                                        invitation.inviterDisplayName ?? TalkLocalizedString("Unknown", comment: ""),
+                                        invitation.remoteServer ?? TalkLocalizedString("Unknown", comment: ""))
 
-        self.acceptButton.setTitle(NSLocalizedString("Accept", comment: ""), for: .normal)
-        self.rejectButton.setTitle(NSLocalizedString("Reject", comment: ""), for: .normal)
+        self.acceptButton.setTitle(TalkLocalizedString("Accept", comment: ""), for: .normal)
+        self.rejectButton.setTitle(TalkLocalizedString("Reject", comment: ""), for: .normal)
         self.acceptButton.setButtonStyle(style: .primary)
         self.rejectButton.setButtonStyle(style: .secondary)
 

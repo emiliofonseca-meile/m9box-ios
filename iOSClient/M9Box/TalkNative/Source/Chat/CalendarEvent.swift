@@ -79,14 +79,14 @@ public struct CalendarEvent {
         if let endDate = self.endDate() {
             // When we have an end date, we can check if the meeting is actually ongoing
             if endDate <= now {
-                return NSLocalizedString("Meeting ended", comment: "")
+                return TalkLocalizedString("Meeting ended", comment: "")
             } else if startDate <= now {
-                return NSLocalizedString("Now", comment: "Indicates an event happening right now")
+                return TalkLocalizedString("Now", comment: "Indicates an event happening right now")
             }
         } else {
             // Fallback for "upcoming events" that don't serve an end date on the API
             if startDate <= now {
-                return NSLocalizedString("Now", comment: "Indicates an event happening right now")
+                return TalkLocalizedString("Now", comment: "Indicates an event happening right now")
             }
         }
 

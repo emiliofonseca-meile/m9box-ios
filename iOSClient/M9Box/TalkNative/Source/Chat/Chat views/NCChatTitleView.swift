@@ -79,9 +79,9 @@ public class NCChatTitleView: UIView {
             } else {
                 // We don't have a dedicated statusMessage -> check the room status itself
                 if room.status == kUserStatusDND {
-                    subtitle = NSLocalizedString("Do not disturb", comment: "")
+                    subtitle = TalkLocalizedString("Do not disturb", comment: "")
                 } else if room.status == kUserStatusAway {
-                    subtitle = NSLocalizedString("Away", comment: "")
+                    subtitle = TalkLocalizedString("Away", comment: "")
                 }
             }
         }
@@ -95,7 +95,7 @@ public class NCChatTitleView: UIView {
     }
 
     public func updateForScheduledMessages(in room: NCRoom) {
-        setTitle(NSLocalizedString("Scheduled messages", comment: ""), withSubtitle: room.displayName)
+        setTitle(TalkLocalizedString("Scheduled messages", comment: ""), withSubtitle: room.displayName)
     }
 
     public func update(for thread: NCThread) {
@@ -103,7 +103,7 @@ public class NCChatTitleView: UIView {
         avatarView.setThreadAvatar(forThread: thread)
 
         // Set thread title and number of replies
-        let repliesString = String.localizedStringWithFormat(NSLocalizedString("%ld replies", comment: "Replies in a thread"), thread.numReplies)
+        let repliesString = String.localizedStringWithFormat(TalkLocalizedString("%ld replies", comment: "Replies in a thread"), thread.numReplies)
         setTitle(thread.title, withSubtitle: repliesString)
     }
 

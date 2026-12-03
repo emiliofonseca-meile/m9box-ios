@@ -34,7 +34,7 @@ import UIKit
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Poll results", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Poll results", comment: "")
     }
 
     func cancelButtonPressed() {

@@ -54,12 +54,12 @@ import Foundation
         self.url = url
 
         if reference["error"] != nil {
-            referenceTitle.text = NSLocalizedString("Zammad API error", comment: "'Zammad' is a product name")
+            referenceTitle.text = TalkLocalizedString("Zammad API error", comment: "'Zammad' is a product name")
 
             if let error = reference["error"] as? String, !error.isEmpty {
                 referenceBody.text = error
             } else {
-                referenceBody.text = NSLocalizedString("Unknown error", comment: "")
+                referenceBody.text = TalkLocalizedString("Unknown error", comment: "")
             }
 
             return
@@ -92,7 +92,7 @@ import Foundation
 
             referenceBody.attributedText = bodyText
         } else {
-            referenceBody.text = NSLocalizedString("No description provided", comment: "")
+            referenceBody.text = TalkLocalizedString("No description provided", comment: "")
         }
     }
 }

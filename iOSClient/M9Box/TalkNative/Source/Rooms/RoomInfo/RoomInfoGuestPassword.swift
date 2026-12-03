@@ -49,12 +49,12 @@ struct RoomInfoGuestPassword: View {
 
         NCAPIController.sharedInstance().setPassword(value, forRoom: room.token, forAccount: account) { error, errorDescription in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change password protection settings", comment: ""), withMessage: errorDescription)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change password protection settings", comment: ""), withMessage: errorDescription)
             }
 
             let message = value.isEmpty ?
-            NSLocalizedString("Conversation password has been removed", comment: "") :
-            NSLocalizedString("Conversation password has been saved", comment: "")
+            TalkLocalizedString("Conversation password has been removed", comment: "") :
+            TalkLocalizedString("Conversation password has been saved", comment: "")
             NotificationPresenter.shared().present(text: message, dismissAfterDelay: 5.0, includedStyle: .success)
             NCRoomsManager.shared.updateRoom(room.token, forAccount: account)
             isActionRunning = false

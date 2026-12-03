@@ -84,7 +84,7 @@ struct DatePickerTextFieldWrapper: UIViewRepresentable {
                 self.resignFirstResponder()
             })
         } else {
-            leftButton = UIBarButtonItem(title: NSLocalizedString("Remove", comment: ""), primaryAction: UIAction { [weak self] _ in
+            leftButton = UIBarButtonItem(title: TalkLocalizedString("Remove", comment: ""), primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
 
                 self.completion?(.remove, nil)

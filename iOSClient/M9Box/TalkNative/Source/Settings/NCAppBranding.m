@@ -10,7 +10,7 @@
 #import "ServerCapabilities.h"
 #import "FederatedCapabilities.h"
 
-#import "NextcloudTalk-Swift.h"
+#import "Nextcloud-Swift.h"
 
 typedef enum NCTextColorStyle {
     NCTextColorStyleLight = 0,
@@ -263,7 +263,7 @@ BOOL const useServerThemimg = YES;
         searchTextField.textColor = [NCAppBranding themeTextColor];
         dispatch_async(dispatch_get_main_queue(), ^{
             // Search bar placeholder
-            searchTextField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:NSLocalizedString(@"Search", nil)
+            searchTextField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:TalkLocalizedString(@"Search", nil)
                                                                                     attributes:@{NSForegroundColorAttributeName:[[NCAppBranding themeTextColor] colorWithAlphaComponent:0.5]}];
             // Search bar search icon
             UIImageView *searchImageView = (UIImageView *)searchTextField.leftView;

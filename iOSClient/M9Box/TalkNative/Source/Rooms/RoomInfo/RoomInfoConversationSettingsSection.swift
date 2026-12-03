@@ -69,7 +69,7 @@ struct RoomInfoConversationSettingsSection: View {
                                     if activeBots == 0 {
                                         Text("No active bots").foregroundStyle(.secondary)
                                     } else {
-                                        let sublabelText = String.localizedStringWithFormat(NSLocalizedString("%ld active bots", comment: "'5 active bots' in this conversation"), activeBots)
+                                        let sublabelText = String.localizedStringWithFormat(TalkLocalizedString("%ld active bots", comment: "'5 active bots' in this conversation"), activeBots)
                                         Text(sublabelText).foregroundStyle(.secondary)
                                     }
                                 }
@@ -174,7 +174,7 @@ struct RoomInfoConversationSettingsSection: View {
         do {
             try await NCAPIController.sharedInstance().setMessageExpiration(messageExpiration: newValue, forRoom: room.token, forAccount: room.account!)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not set message expiration time", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not set message expiration time", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -184,7 +184,7 @@ struct RoomInfoConversationSettingsSection: View {
         do {
             try await NCAPIController.sharedInstance().setListableScope(scope: newScope, forRoom: room.token, forAccount: room.account!)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change listable scope of the conversation", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change listable scope of the conversation", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -193,7 +193,7 @@ struct RoomInfoConversationSettingsSection: View {
     func setMentionPermissions(to newPermission: NCRoomMentionPermissions) {
         NCAPIController.sharedInstance().setMentionPermissions(newPermission, forRoom: room.token, forAccount: room.account!) { error in
             if error != nil {
-                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change mention permissions of the conversation", comment: ""), withMessage: nil)
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change mention permissions of the conversation", comment: ""), withMessage: nil)
             }
 
             NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)
@@ -204,7 +204,7 @@ struct RoomInfoConversationSettingsSection: View {
         do {
             try await NCAPIController.sharedInstance().setReadOnlyState(state: newState, forRoom: room.token, forAccount: room.account!)
         } catch {
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Could not change read-only state of the conversation", comment: ""), withMessage: nil)
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Could not change read-only state of the conversation", comment: ""), withMessage: nil)
         }
 
         NCRoomsManager.shared.updateRoom(room.token, forAccount: room.account!)

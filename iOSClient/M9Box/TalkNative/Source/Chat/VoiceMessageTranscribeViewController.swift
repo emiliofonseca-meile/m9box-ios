@@ -29,7 +29,7 @@ class VoiceMessageTranscribeViewController: UIViewController {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Transcript", comment: "TRANSLATORS transcript of a voice-message")
+        self.navigationItem.title = TalkLocalizedString("Transcript", comment: "TRANSLATORS transcript of a voice-message")
 
         let cancelButton = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(closeViewController))
         self.navigationController?.navigationBar.topItem?.leftBarButtonItem = cancelButton
@@ -85,7 +85,7 @@ class VoiceMessageTranscribeViewController: UIViewController {
             })
         }
 
-        optionsActionSheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { [weak self] _ in
+        optionsActionSheet.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel) { [weak self] _ in
             self?.closeViewController()
         })
 
@@ -113,11 +113,11 @@ class VoiceMessageTranscribeViewController: UIViewController {
     }
 
     private func showSpeechRecognitionError(_ errorDescription: String) {
-        let alert = UIAlertController(title: NSLocalizedString("Speech recognition failed", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Speech recognition failed", comment: ""),
                                       message: errorDescription,
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
             self?.closeViewController()
         })
 
@@ -125,11 +125,11 @@ class VoiceMessageTranscribeViewController: UIViewController {
     }
 
     private func showSpeechRecognitionNotAvailable() {
-        let alert = UIAlertController(title: NSLocalizedString("Could not access speech recognition", comment: ""),
-                                      message: NSLocalizedString("Speech recognition access is not allowed. Check your settings.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Could not access speech recognition", comment: ""),
+                                      message: TalkLocalizedString("Speech recognition access is not allowed. Check your settings.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("Settings", comment: ""), style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("Settings", comment: ""), style: .default) { [weak self] _ in
             self?.closeViewController()
 
             if let settingsUrl = URL(string: UIApplication.openSettingsURLString) {
@@ -137,7 +137,7 @@ class VoiceMessageTranscribeViewController: UIViewController {
             }
         })
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel) { [weak self] _ in
             self?.closeViewController()
         })
 

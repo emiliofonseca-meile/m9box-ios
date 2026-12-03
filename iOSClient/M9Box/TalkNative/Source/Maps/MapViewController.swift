@@ -36,7 +36,7 @@ class MapViewController: UIViewController,
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Shared location", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Shared location", comment: "")
 
         locationManager = CLLocationManager()
         locationManager.delegate = self
@@ -64,14 +64,14 @@ class MapViewController: UIViewController,
     private func shareOptionsMenu() -> UIMenu {
         var actions: [UIAction] = []
 
-        actions.append(UIAction(title: NSLocalizedString("Open in Maps", comment: ""), image: nil, identifier: nil) { [weak self] _ in
+        actions.append(UIAction(title: TalkLocalizedString("Open in Maps", comment: ""), image: nil, identifier: nil) { [weak self] _ in
             guard let self else { return }
 
             self.openInMaps(self.sharedLocationAnnotation.coordinate)
         })
 
         if let googleMapsUrl = URL(string: "comgooglemaps://"), UIApplication.shared.canOpenURL(googleMapsUrl) {
-            actions.append(UIAction(title: NSLocalizedString("Open in Google Maps", comment: ""), image: nil, identifier: nil) { [weak self] _ in
+            actions.append(UIAction(title: TalkLocalizedString("Open in Google Maps", comment: ""), image: nil, identifier: nil) { [weak self] _ in
                 guard let self else { return }
 
                 self.openInGoogleMaps(self.sharedLocationAnnotation.coordinate)
@@ -94,7 +94,7 @@ class MapViewController: UIViewController,
 
     private func openInMaps(_ coordinate: CLLocationCoordinate2D) {
         let mapItem = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
-        mapItem.name = NSLocalizedString("Shared location", comment: "")
+        mapItem.name = TalkLocalizedString("Shared location", comment: "")
 
         mapItem.openInMaps(launchOptions: [MKLaunchOptionsMapCenterKey: NSValue(mkCoordinate: coordinate)])
     }

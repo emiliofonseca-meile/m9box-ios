@@ -31,17 +31,17 @@ extension UserProfileTableViewController {
     }
 
     func showLogoutConfirmationDialog() {
-        let alertTitle = multiAccountEnabled.boolValue ? NSLocalizedString("Remove account", comment: "") : NSLocalizedString("Log out", comment: "")
-        let alertMessageAccountRemove = NSLocalizedString("Do you really want to remove this account?", comment: "")
-        let alertMessageAccountLogout = NSLocalizedString("Do you really want to log out from this account?", comment: "")
+        let alertTitle = multiAccountEnabled.boolValue ? TalkLocalizedString("Remove account", comment: "") : TalkLocalizedString("Log out", comment: "")
+        let alertMessageAccountRemove = TalkLocalizedString("Do you really want to remove this account?", comment: "")
+        let alertMessageAccountLogout = TalkLocalizedString("Do you really want to log out from this account?", comment: "")
         let alertMessage = multiAccountEnabled.boolValue ? alertMessageAccountRemove : alertMessageAccountLogout
-        let actionTitle = multiAccountEnabled.boolValue ? NSLocalizedString("Remove", comment: "Generic 'Remove' button label, e.g. an account or a date") : NSLocalizedString("Log out", comment: "")
+        let actionTitle = multiAccountEnabled.boolValue ? TalkLocalizedString("Remove", comment: "Generic 'Remove' button label, e.g. an account or a date") : TalkLocalizedString("Log out", comment: "")
         let confirmDialog = UIAlertController(title: alertTitle, message: alertMessage, preferredStyle: .alert)
         let confirmAction = UIAlertAction(title: actionTitle, style: .destructive) { _ in
             self.logout()
         }
         confirmDialog.addAction(confirmAction)
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         confirmDialog.addAction(cancelAction)
         self.present(confirmDialog, animated: true, completion: nil)
     }
@@ -55,7 +55,7 @@ extension UserProfileTableViewController {
     }
 
     func presentSetPhoneNumberDialog() {
-        let setPhoneNumberDialog = UIAlertController(title: NSLocalizedString("Phone number", comment: ""), message: nil, preferredStyle: .alert)
+        let setPhoneNumberDialog = UIAlertController(title: TalkLocalizedString("Phone number", comment: ""), message: nil, preferredStyle: .alert)
         let hasPhone = !account.phone.isEmpty
         setPhoneNumberDialog.addTextField { [self] textField in
             let regionCode = NSLocale.current.regionCode
@@ -74,7 +74,7 @@ extension UserProfileTableViewController {
                 textField.tag = self.kPhoneTextFieldTag
             }
         }
-        setPhoneAction = UIAlertAction(title: NSLocalizedString("Set", comment: "Button to set a phone number"), style: .default, handler: { _ in
+        setPhoneAction = UIAlertAction(title: TalkLocalizedString("Set", comment: "Button to set a phone number"), style: .default, handler: { _ in
             let phoneNumber = setPhoneNumberDialog.textFields?[0].text
             if let phoneNumber = phoneNumber {
                 self.setPhoneNumber(phoneNumber)
@@ -83,12 +83,12 @@ extension UserProfileTableViewController {
         setPhoneAction.isEnabled = false
         setPhoneNumberDialog.addAction(setPhoneAction)
         if hasPhone {
-            let removeAction = UIAlertAction(title: NSLocalizedString("Remove", comment: ""), style: .destructive) { _ in
+            let removeAction = UIAlertAction(title: TalkLocalizedString("Remove", comment: ""), style: .destructive) { _ in
                 self.setPhoneNumber("")
             }
             setPhoneNumberDialog.addAction(removeAction)
         }
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         setPhoneNumberDialog.addAction(cancelAction)
         self.present(setPhoneNumberDialog, animated: true, completion: nil)
     }

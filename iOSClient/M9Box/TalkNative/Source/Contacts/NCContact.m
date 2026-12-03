@@ -6,7 +6,7 @@
 #import "NCContact.h"
 
 #import "ABContact.h"
-#import "NextcloudTalk-Swift.h"
+#import "Nextcloud-Swift.h"
 
 @implementation NCContact
 
@@ -51,7 +51,7 @@
 {
     if (self.identifier) {
         ABContact *unmanagedABContact = nil;
-        ABContact *managedABContact = [ABContact objectsWhere:@"identifier = %@", self.identifier].firstObject;
+        ABContact *managedABContact = [ABContact objectsInRealm:[M9TalkRealm defaultRealm] where:@"identifier = %@", self.identifier].firstObject;
         if (managedABContact) {
             unmanagedABContact = [[ABContact alloc] initWithValue:managedABContact];
         }
@@ -70,7 +70,7 @@
 
 + (NSArray<NCUser *> *)contactsForAccountId:(NSString *)accountId contains:(NSString *)searchString
 {
-    RLMResults *managedContacts = [NCContact objectsWhere:@"accountId = %@", accountId];
+    RLMResults *managedContacts = [NCContact objectsInRealm:[M9TalkRealm defaultRealm] where:@"accountId = %@", accountId];
     NSMutableArray *filteredContacts = nil;
     // Create an unmanaged copy of the stored contacts
     NSMutableArray *contacts = [NSMutableArray new];

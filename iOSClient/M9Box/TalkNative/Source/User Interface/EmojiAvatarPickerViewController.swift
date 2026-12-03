@@ -11,7 +11,7 @@ import UIKit
 
 @objcMembers class EmojiAvatarPickerViewController: UIViewController, UITextFieldDelegate {
 
-    @IBOutlet weak var emojiTextField: EmojiTextField!
+    @IBOutlet weak var emojiTextField: TalkEmojiTextField!
     @IBOutlet weak var emojiContainerView: UIView!
 
     @IBOutlet weak var colorsStackView: UIStackView!
@@ -118,7 +118,7 @@ import UIKit
     }
 
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        if textField is EmojiTextField {
+        if textField is TalkEmojiTextField {
             if string.isSingleEmoji == false {
                 self.selectedEmoji = ""
                 self.emojiTextField.text = ""

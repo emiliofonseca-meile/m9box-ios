@@ -253,28 +253,28 @@ class CallViewController: UIViewController,
         self.airplayView.tintColor = .white
         self.airplayView.activeTintColor = .white
 
-        self.audioMuteButton.accessibilityLabel = NSLocalizedString("Microphone", comment: "")
-        self.audioMuteButton.accessibilityValue = NSLocalizedString("Microphone enabled", comment: "")
-        self.audioMuteButton.accessibilityHint = NSLocalizedString("Double tap to enable or disable the microphone", comment: "")
-        self.speakerButton.accessibilityLabel = NSLocalizedString("Speaker", comment: "speaker = Loudspeaker, device")
-        self.speakerButton.accessibilityValue = NSLocalizedString("Speaker disabled", comment: "speaker = Loudspeaker, device")
-        self.speakerButton.accessibilityHint = NSLocalizedString("Double tap to enable or disable the speaker", comment: "speaker = Loudspeaker, device")
-        self.videoDisableButton.accessibilityLabel = NSLocalizedString("Camera", comment: "")
-        self.videoDisableButton.accessibilityValue = NSLocalizedString("Camera enabled", comment: "")
-        self.videoDisableButton.accessibilityHint = NSLocalizedString("Double tap to enable or disable the camera", comment: "")
-        self.hangUpButton.accessibilityLabel = NSLocalizedString("Hang up", comment: "")
-        self.hangUpButton.accessibilityHint = NSLocalizedString("Double tap to hang up the call", comment: "")
-        self.videoCallButton.accessibilityLabel = NSLocalizedString("Camera", comment: "")
-        self.videoCallButton.accessibilityHint = NSLocalizedString("Double tap to upgrade this voice call to a video call", comment: "")
-        self.toggleChatButton.accessibilityLabel = NSLocalizedString("Chat", comment: "")
-        self.toggleChatButton.accessibilityHint = NSLocalizedString("Double tap to show or hide chat view", comment: "")
+        self.audioMuteButton.accessibilityLabel = TalkLocalizedString("Microphone", comment: "")
+        self.audioMuteButton.accessibilityValue = TalkLocalizedString("Microphone enabled", comment: "")
+        self.audioMuteButton.accessibilityHint = TalkLocalizedString("Double tap to enable or disable the microphone", comment: "")
+        self.speakerButton.accessibilityLabel = TalkLocalizedString("Speaker", comment: "speaker = Loudspeaker, device")
+        self.speakerButton.accessibilityValue = TalkLocalizedString("Speaker disabled", comment: "speaker = Loudspeaker, device")
+        self.speakerButton.accessibilityHint = TalkLocalizedString("Double tap to enable or disable the speaker", comment: "speaker = Loudspeaker, device")
+        self.videoDisableButton.accessibilityLabel = TalkLocalizedString("Camera", comment: "")
+        self.videoDisableButton.accessibilityValue = TalkLocalizedString("Camera enabled", comment: "")
+        self.videoDisableButton.accessibilityHint = TalkLocalizedString("Double tap to enable or disable the camera", comment: "")
+        self.hangUpButton.accessibilityLabel = TalkLocalizedString("Hang up", comment: "")
+        self.hangUpButton.accessibilityHint = TalkLocalizedString("Double tap to hang up the call", comment: "")
+        self.videoCallButton.accessibilityLabel = TalkLocalizedString("Camera", comment: "")
+        self.videoCallButton.accessibilityHint = TalkLocalizedString("Double tap to upgrade this voice call to a video call", comment: "")
+        self.toggleChatButton.accessibilityLabel = TalkLocalizedString("Chat", comment: "")
+        self.toggleChatButton.accessibilityHint = TalkLocalizedString("Double tap to show or hide chat view", comment: "")
         self.toggleChatButton.accessibilityIdentifier = "toggleChatButton"
-        self.recordingButton.accessibilityLabel = NSLocalizedString("Recording", comment: "Accessibility label of the button shown while the call is being recorded")
-        self.recordingButton.accessibilityHint = NSLocalizedString("Double tap to stop recording", comment: "")
-        self.lowerHandButton.accessibilityLabel = NSLocalizedString("Lower hand", comment: "")
-        self.lowerHandButton.accessibilityHint = NSLocalizedString("Double tap to lower hand", comment: "")
-        self.moreMenuButton.accessibilityLabel = NSLocalizedString("More actions", comment: "")
-        self.moreMenuButton.accessibilityHint = NSLocalizedString("Double tap to show more actions", comment: "")
+        self.recordingButton.accessibilityLabel = TalkLocalizedString("Recording", comment: "Accessibility label of the button shown while the call is being recorded")
+        self.recordingButton.accessibilityHint = TalkLocalizedString("Double tap to stop recording", comment: "")
+        self.lowerHandButton.accessibilityLabel = TalkLocalizedString("Lower hand", comment: "")
+        self.lowerHandButton.accessibilityHint = TalkLocalizedString("Double tap to lower hand", comment: "")
+        self.moreMenuButton.accessibilityLabel = TalkLocalizedString("More actions", comment: "")
+        self.moreMenuButton.accessibilityHint = TalkLocalizedString("Double tap to show more actions", comment: "")
         self.moreMenuButton.accessibilityIdentifier = "moreMenuButton"
 
         // More menu
@@ -312,8 +312,8 @@ class CallViewController: UIViewController,
 
         self.viewModeButton.showsMenuAsPrimaryAction = true
         self.viewModeButton.menu = UIMenu(children: [deferredViewModeMenu])
-        self.viewModeButton.accessibilityLabel = NSLocalizedString("Call view mode", comment: "")
-        self.viewModeButton.accessibilityHint = NSLocalizedString("Double tap to change between grid and speaker view", comment: "")
+        self.viewModeButton.accessibilityLabel = TalkLocalizedString("Call view mode", comment: "")
+        self.viewModeButton.accessibilityHint = TalkLocalizedString("Double tap to change between grid and speaker view", comment: "")
         self.viewModeButton.isHidden = true
         self.updateViewModeButton()
 
@@ -732,20 +732,20 @@ class CallViewController: UIViewController,
     }
 
     func getViewModeMenuItems() -> [UIMenuElement] {
-        let gridAction = UIAction(title: NSLocalizedString("Grid view", comment: "Call view mode which shows all participants in a grid"),
+        let gridAction = UIAction(title: TalkLocalizedString("Grid view", comment: "Call view mode which shows all participants in a grid"),
                                   image: UIImage(systemName: viewModeImageName(mode: .grid, stripeHidden: false))) { [unowned self] _ in
             self.setCallViewMode(.grid)
         }
         gridAction.state = callViewMode == .grid ? .on : .off
 
-        let speakerAction = UIAction(title: NSLocalizedString("Speaker view", comment: "Call view mode which shows the current speaker in fullscreen"),
+        let speakerAction = UIAction(title: TalkLocalizedString("Speaker view", comment: "Call view mode which shows the current speaker in fullscreen"),
                                      image: UIImage(systemName: viewModeImageName(mode: .speaker, stripeHidden: true))) { [unowned self] _ in
             self.setStripeVisibleInSpeakerView(false)
             self.setCallViewMode(.speaker)
         }
         speakerAction.state = (callViewMode == .speaker && isStripeHiddenInSpeakerView) ? .on : .off
 
-        let speakerWithStripeAction = UIAction(title: NSLocalizedString("Speaker view with participant bar", comment: "Call view mode which shows the current speaker in fullscreen and the other participants in a bar at the bottom"),
+        let speakerWithStripeAction = UIAction(title: TalkLocalizedString("Speaker view with participant bar", comment: "Call view mode which shows the current speaker in fullscreen and the other participants in a bar at the bottom"),
                                                image: UIImage(systemName: viewModeImageName(mode: .speaker, stripeHidden: false))) { [unowned self] _ in
             self.setStripeVisibleInSpeakerView(true)
             self.setCallViewMode(.speaker)
@@ -1091,7 +1091,7 @@ class CallViewController: UIViewController,
             let textViewController = MessageTextViewController(messageText: debugInfo)
             textViewController.loadViewIfNeeded()
             textViewController.messageTextView.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
-            textViewController.navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Copy", comment: ""), primaryAction: UIAction { _ in
+            textViewController.navigationItem.rightBarButtonItem = UIBarButtonItem(title: TalkLocalizedString("Copy", comment: ""), primaryAction: UIAction { _ in
                 UIPasteboard.general.string = debugInfo
                 NotificationPresenter.shared().present(text: "Debug info copied", dismissAfterDelay: 3.0, includedStyle: .dark)
             })
@@ -1626,7 +1626,7 @@ class CallViewController: UIViewController,
         guard !reaction.isEmpty else { return }
 
         DispatchQueue.main.async {
-            var user = NSLocalizedString("Guest", comment: "")
+            var user = TalkLocalizedString("Guest", comment: "")
 
             if let peerName = peer.peerName, !peerName.isEmpty {
                 user = peerName
@@ -1666,14 +1666,14 @@ class CallViewController: UIViewController,
         self.adjustBars()
 
         DispatchQueue.main.async {
-            var notificationText = NSLocalizedString("Call recording stopped", comment: "")
+            var notificationText = TalkLocalizedString("Call recording stopped", comment: "")
 
             if self.room.callRecording == .videoStarting || self.room.callRecording == .audioStarting {
-                notificationText = NSLocalizedString("Call recording is starting", comment: "")
+                notificationText = TalkLocalizedString("Call recording is starting", comment: "")
             } else if self.room.callRecording == .videoRunning || self.room.callRecording == .audioRunning {
-                notificationText = NSLocalizedString("Call recording started", comment: "")
+                notificationText = TalkLocalizedString("Call recording started", comment: "")
             } else if self.room.callRecording == .failed && self.room.isUserOwnerOrModerator {
-                notificationText = NSLocalizedString("Call recording failed. Please contact your administrator", comment: "")
+                notificationText = TalkLocalizedString("Call recording failed. Please contact your administrator", comment: "")
             }
 
             NotificationPresenter.shared().present(text: notificationText, dismissAfterDelay: 7.0, includedStyle: .dark)
@@ -1846,18 +1846,18 @@ class CallViewController: UIViewController,
     }
 
     func setWaitingScreenText() {
-        var waitingMessage = NSLocalizedString("Waiting for others to join call …", comment: "")
+        var waitingMessage = TalkLocalizedString("Waiting for others to join call …", comment: "")
 
         if self.room.type == .oneToOne {
-            waitingMessage = String(format: NSLocalizedString("Waiting for %@ to join call …", comment: ""), self.room.displayName)
+            waitingMessage = String(format: TalkLocalizedString("Waiting for %@ to join call …", comment: ""), self.room.displayName)
         }
 
         if currentCallState == .reconnecting {
-            waitingMessage = NSLocalizedString("Connecting to the call …", comment: "")
+            waitingMessage = TalkLocalizedString("Connecting to the call …", comment: "")
         }
 
         if currentCallState == .switchingToAnotherRoom {
-            waitingMessage = NSLocalizedString("Switching to another conversation …", comment: "")
+            waitingMessage = TalkLocalizedString("Switching to another conversation …", comment: "")
         }
 
         self.waitingLabel.text = waitingMessage
@@ -1993,10 +1993,10 @@ class CallViewController: UIViewController,
             var micStatusString: String
 
             if isActive {
-                micStatusString = NSLocalizedString("Microphone enabled", comment: "")
+                micStatusString = TalkLocalizedString("Microphone enabled", comment: "")
                 self.audioMuteButton.setImage(.init(systemName: "mic.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             } else {
-                micStatusString = NSLocalizedString("Microphone disabled", comment: "")
+                micStatusString = TalkLocalizedString("Microphone disabled", comment: "")
                 self.audioMuteButton.setImage(.init(systemName: "mic.slash.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             }
 
@@ -2015,10 +2015,10 @@ class CallViewController: UIViewController,
             var cameraStatusString: String
 
             if isActive {
-                cameraStatusString = NSLocalizedString("Camera enabled", comment: "")
+                cameraStatusString = TalkLocalizedString("Camera enabled", comment: "")
                 self.videoDisableButton.setImage(.init(systemName: "video.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             } else {
-                cameraStatusString = NSLocalizedString("Camera disabled", comment: "")
+                cameraStatusString = TalkLocalizedString("Camera disabled", comment: "")
                 self.videoDisableButton.setImage(.init(systemName: "video.slash.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             }
 
@@ -2095,11 +2095,11 @@ class CallViewController: UIViewController,
                 var alternativeHangUpAction: UIAction
 
                 if self.room.type == .oneToOne {
-                    alternativeHangUpAction = UIAction(title: NSLocalizedString("Leave call", comment: ""), image: .init(systemName: "phone.down.fill"), handler: { [unowned self] _ in
+                    alternativeHangUpAction = UIAction(title: TalkLocalizedString("Leave call", comment: ""), image: .init(systemName: "phone.down.fill"), handler: { [unowned self] _ in
                         self.hangup(forAll: false)
                     })
                 } else {
-                    alternativeHangUpAction = UIAction(title: NSLocalizedString("End call for everyone", comment: ""), image: .init(systemName: "phone.down.fill"), handler: { [unowned self] _ in
+                    alternativeHangUpAction = UIAction(title: TalkLocalizedString("End call for everyone", comment: ""), image: .init(systemName: "phone.down.fill"), handler: { [unowned self] _ in
                         self.hangup(forAll: true)
                     })
                 }
@@ -2113,7 +2113,7 @@ class CallViewController: UIViewController,
 
     func setHangUpButtonWithTitle(_ showTitle: Bool) {
         if showTitle {
-            self.hangUpButton.setTitle(NSLocalizedString("End call", comment: ""), for: .normal)
+            self.hangUpButton.setTitle(TalkLocalizedString("End call", comment: ""), for: .normal)
             self.hangUpButton.setTitleColor(.gray, for: .highlighted)
             self.hangUpButton.contentEdgeInsets = .init(top: 0, left: 16, bottom: 0, right: 24)
             self.hangUpButton.titleEdgeInsets = .init(top: 0, left: 8, bottom: 0, right: -8)
@@ -2175,7 +2175,7 @@ class CallViewController: UIViewController,
                 temporaryReactionMenus.append(inlineReactionMenu)
             }
 
-            return UIMenu(title: NSLocalizedString("Send a reaction", comment: ""), image: .init(systemName: "face.smiling"), children: temporaryReactionMenus)
+            return UIMenu(title: TalkLocalizedString("Send a reaction", comment: ""), image: .init(systemName: "face.smiling"), children: temporaryReactionMenus)
         }
 
         return nil
@@ -2186,7 +2186,7 @@ class CallViewController: UIViewController,
 
         // Add participant to a one2one call
         if self.room.type == .oneToOne && self.room.canAddParticipants {
-            moderatorItems.append(UIAction(title: NSLocalizedString("Add participants", comment: ""), subtitle: NSLocalizedString("Start a new group conversation", comment: ""), image: .init(systemName: "person.badge.plus"), handler: { [unowned self] _ in
+            moderatorItems.append(UIAction(title: TalkLocalizedString("Add participants", comment: ""), subtitle: TalkLocalizedString("Start a new group conversation", comment: ""), image: .init(systemName: "person.badge.plus"), handler: { [unowned self] _ in
                 let addParticipantsVC = AddParticipantsTableViewController(for: self.room)
                 self.present(NCNavigationController(rootViewController: addParticipantsVC), animated: true)
             }))
@@ -2194,7 +2194,7 @@ class CallViewController: UIViewController,
 
         // Mute others
         if self.room.canModerate {
-            moderatorItems.append(UIAction(title: NSLocalizedString("Mute others", comment: ""), image: .init(systemName: "mic.slash.fill"), handler: { [unowned self] _ in
+            moderatorItems.append(UIAction(title: TalkLocalizedString("Mute others", comment: ""), image: .init(systemName: "mic.slash.fill"), handler: { [unowned self] _ in
                 self.callController?.forceMuteOthers()
             }))
         }
@@ -2202,11 +2202,11 @@ class CallViewController: UIViewController,
         // Start/Stop recording. Recording is disabled in classified conversations.
         if self.room.isUserOwnerOrModerator, !self.room.isClassified, NCSettingsController.sharedInstance().isRecordingEnabled() {
             var recordingImage = UIImage(systemName: "record.circle.fill")
-            var recordingActionTitle = NSLocalizedString("Start recording", comment: "")
+            var recordingActionTitle = TalkLocalizedString("Start recording", comment: "")
 
             if self.room.callRecordingIsInActiveState {
                 recordingImage = UIImage(systemName: "stop.circle.fill")
-                recordingActionTitle = NSLocalizedString("Stop recording", comment: "")
+                recordingActionTitle = TalkLocalizedString("Stop recording", comment: "")
             }
 
             moderatorItems.append(UIAction(title: recordingActionTitle, image: recordingImage, handler: { [unowned self] _ in
@@ -2231,17 +2231,17 @@ class CallViewController: UIViewController,
         let audioController = NCAudioController.shared
         if self.speakerButton.isHidden, audioController.isAudioRouteChangeable {
             var speakerImage = UIImage(systemName: "speaker.slash.fill")
-            var speakerActionTitle = NSLocalizedString("Disable speaker", comment: "speaker = Loudspeaker, device")
+            var speakerActionTitle = TalkLocalizedString("Disable speaker", comment: "speaker = Loudspeaker, device")
 
             if !audioController.isSpeakerActive {
                 speakerImage = UIImage(systemName: "speaker.wave.3.fill")
-                speakerActionTitle = NSLocalizedString("Enable speaker", comment: "")
+                speakerActionTitle = TalkLocalizedString("Enable speaker", comment: "")
             }
 
             let shouldShowAirPlayButton = audioController.numberOfAvailableInputs > 1
             if shouldShowAirPlayButton {
                 speakerImage = UIImage(systemName: "airplayaudio")
-                speakerActionTitle = NSLocalizedString("Audio options", comment: "")
+                speakerActionTitle = TalkLocalizedString("Audio options", comment: "")
             }
 
             let action = UIAction(title: speakerActionTitle, image: speakerImage) { [unowned self] _ in
@@ -2257,10 +2257,10 @@ class CallViewController: UIViewController,
 
         // Raise hand
         if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.raiseHand) {
-            var raiseHandTitle = NSLocalizedString("Raise hand", comment: "")
+            var raiseHandTitle = TalkLocalizedString("Raise hand", comment: "")
 
             if isHandRaised {
-                raiseHandTitle = NSLocalizedString("Lower hand", comment: "")
+                raiseHandTitle = TalkLocalizedString("Lower hand", comment: "")
             }
 
             // Since iOS 27 UIKit keeps the last resolved menu items alive after the call ended, so the handlers must not capture the call controller
@@ -2278,7 +2278,7 @@ class CallViewController: UIViewController,
 
         // Switch back to a voice only call
         if !self.isAudioOnly, callController.supportsCallUpgradeUsingRenegotiation {
-            items.append(UIAction(title: NSLocalizedString("Switch to voice-only call", comment: ""), image: .init(systemName: "video.slash"), handler: { [unowned self] _ in
+            items.append(UIAction(title: TalkLocalizedString("Switch to voice-only call", comment: ""), image: .init(systemName: "video.slash"), handler: { [unowned self] _ in
                 self.switchToVoiceOnlyCall()
             }))
         }
@@ -2286,11 +2286,11 @@ class CallViewController: UIViewController,
         // Background blur
         if !self.isAudioOnly, self.room.canPublishVideo {
             var blurActionImage = UIImage(systemName: "person.and.background.dotted")
-            var blurActionTitle = NSLocalizedString("Enable blur", comment: "")
+            var blurActionTitle = TalkLocalizedString("Enable blur", comment: "")
 
             if callController.isBackgroundBlurEnabled() {
                 blurActionImage = UIImage(systemName: "person.crop.rectangle")
-                blurActionTitle = NSLocalizedString("Disable blur", comment: "")
+                blurActionTitle = TalkLocalizedString("Disable blur", comment: "")
             }
 
             items.append(UIAction(title: blurActionTitle, image: blurActionImage, handler: { [unowned self] _ in
@@ -2303,11 +2303,11 @@ class CallViewController: UIViewController,
         // Screensharing
         if self.room.canPublishScreen {
             var screensharingImage = UIImage(systemName: "rectangle.inset.filled.on.rectangle")
-            var screensharingActionTitle = NSLocalizedString("Enable screensharing", comment: "")
+            var screensharingActionTitle = TalkLocalizedString("Enable screensharing", comment: "")
             
             if callController.screensharingActive {
                 screensharingImage = UIImage(systemName: "rectangle.on.rectangle.slash")
-                screensharingActionTitle = NSLocalizedString("Stop screensharing", comment: "")
+                screensharingActionTitle = TalkLocalizedString("Stop screensharing", comment: "")
             }
             
             items.append(UIAction(title: screensharingActionTitle, image: screensharingImage, handler: { [unowned self] _ in
@@ -2355,14 +2355,14 @@ class CallViewController: UIViewController,
     }
 
     func presentJoinError(_ message: String) {
-        var alertTitle = String(format: NSLocalizedString("Could not join %@ call", comment: ""), self.room.displayName)
+        var alertTitle = String(format: TalkLocalizedString("Could not join %@ call", comment: ""), self.room.displayName)
 
         if room.type == .oneToOne {
-            alertTitle = String(format: NSLocalizedString("Could not join call with %@", comment: ""), self.room.displayName)
+            alertTitle = String(format: TalkLocalizedString("Could not join call with %@", comment: ""), self.room.displayName)
         }
 
         let alert = UIAlertController(title: alertTitle, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { _ in
             self.hangup(forAll: false)
         })
 
@@ -2452,7 +2452,7 @@ class CallViewController: UIViewController,
         }
 
         if callDuration == oneHourInSeconds {
-            let callRunningFor1h = NSLocalizedString("The call has been running for one hour", comment: "")
+            let callRunningFor1h = TalkLocalizedString("The call has been running for one hour", comment: "")
             NotificationPresenter.shared().present(text: callRunningFor1h, dismissAfterDelay: 7.0, includedStyle: .dark)
         }
     }
@@ -2515,8 +2515,8 @@ class CallViewController: UIViewController,
     }
 
     private func presentForceMutedNotification() {
-        let micDisabledString = NSLocalizedString("Microphone disabled", comment: "")
-        let forceMutedString = NSLocalizedString("You have been muted by a moderator", comment: "")
+        let micDisabledString = TalkLocalizedString("Microphone disabled", comment: "")
+        let forceMutedString = TalkLocalizedString("You have been muted by a moderator", comment: "")
 
         DispatchQueue.main.async {
             NotificationPresenter.shared().present(title: micDisabledString, subtitle: forceMutedString, includedStyle: .dark)
@@ -2525,8 +2525,8 @@ class CallViewController: UIViewController,
     }
 
     private func presentUnmuteNotPossibleYetNotification() {
-        let forceMutedString = NSLocalizedString("Muted by a moderator", comment: "")
-        let cooldownString = NSLocalizedString("You can enable your microphone again in a few seconds", comment: "")
+        let forceMutedString = TalkLocalizedString("Muted by a moderator", comment: "")
+        let cooldownString = TalkLocalizedString("You can enable your microphone again in a few seconds", comment: "")
 
         DispatchQueue.main.async {
             NotificationPresenter.shared().present(title: forceMutedString, subtitle: cooldownString, includedStyle: .dark)
@@ -2662,23 +2662,23 @@ class CallViewController: UIViewController,
             let speakerStatusString: String
 
             if active {
-                speakerStatusString = NSLocalizedString("Speaker enabled", comment: "speaker = Loudspeaker, device")
+                speakerStatusString = TalkLocalizedString("Speaker enabled", comment: "speaker = Loudspeaker, device")
                 self.speakerButton.setImage(.init(systemName: "speaker.wave.3.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             } else {
-                speakerStatusString = NSLocalizedString("Speaker disabled", comment: "speaker = Loudspeaker, device")
+                speakerStatusString = TalkLocalizedString("Speaker disabled", comment: "speaker = Loudspeaker, device")
                 self.speakerButton.setImage(.init(systemName: "speaker.slash.fill", withConfiguration: self.barButtonsConfiguration), for: .normal)
             }
 
             self.speakerButton.accessibilityValue = speakerStatusString
-            self.speakerButton.accessibilityHint = NSLocalizedString("Double tap to enable or disable the speaker", comment: "")
+            self.speakerButton.accessibilityHint = TalkLocalizedString("Double tap to enable or disable the speaker", comment: "")
         }
     }
 
     func setSpeakerButtonWithAirplayButton() {
         DispatchQueue.main.async {
             self.speakerButton.setImage(nil, for: .normal)
-            self.speakerButton.accessibilityValue = NSLocalizedString("AirPlay button", comment: "")
-            self.speakerButton.accessibilityHint = NSLocalizedString("Double tap to select different audio routes", comment: "")
+            self.speakerButton.accessibilityValue = TalkLocalizedString("AirPlay button", comment: "")
+            self.speakerButton.accessibilityHint = TalkLocalizedString("Double tap to select different audio routes", comment: "")
             self.speakerButton.addSubview(self.airplayView)
         }
     }
@@ -2752,20 +2752,20 @@ class CallViewController: UIViewController,
     }
 
     func showUpgradeToVideoCallDialog() {
-        let confirmTitle = NSLocalizedString("Do you want to enable your camera?", comment: "")
+        let confirmTitle = TalkLocalizedString("Do you want to enable your camera?", comment: "")
         var confirmMessage: String?
 
         // Without renegotiation support the call needs to be restarted to be upgraded to a video call
         if callController?.supportsCallUpgradeUsingRenegotiation != true {
-            confirmMessage = NSLocalizedString("If you enable your camera, this call will be interrupted for a few seconds.", comment: "")
+            confirmMessage = TalkLocalizedString("If you enable your camera, this call will be interrupted for a few seconds.", comment: "")
         }
 
         let confirmDialog = UIAlertController(title: confirmTitle, message: confirmMessage, preferredStyle: .alert)
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Enable", comment: ""), style: .default) { _ in
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Enable", comment: ""), style: .default) { _ in
             self.upgradeToVideoCall()
         })
 
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
         self.present(confirmDialog, animated: true)
     }
 
@@ -3055,7 +3055,7 @@ class CallViewController: UIViewController,
 
     @IBAction func videoRecordingButtonPressed(_ sender: Any) {
         if !room.canModerate {
-            let notificationText = NSLocalizedString("This call is being recorded", comment: "")
+            let notificationText = TalkLocalizedString("This call is being recorded", comment: "")
             NotificationPresenter.shared().present(text: notificationText, dismissAfterDelay: 7.0, includedStyle: .dark)
 
             return
@@ -3065,15 +3065,15 @@ class CallViewController: UIViewController,
     }
 
     func showStopRecordingConfirmationDialog() {
-        let confirmTitle = NSLocalizedString("Stop recording", comment: "")
-        let confirmMessage = NSLocalizedString("Do you want to stop the recording?", comment: "")
+        let confirmTitle = TalkLocalizedString("Stop recording", comment: "")
+        let confirmMessage = TalkLocalizedString("Do you want to stop the recording?", comment: "")
 
         let confirmDialog = UIAlertController(title: confirmTitle, message: confirmMessage, preferredStyle: .alert)
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Stop", comment: "Action to 'Stop' a recording"), style: .destructive) { _ in
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Stop", comment: "Action to 'Stop' a recording"), style: .destructive) { _ in
             self.callController?.stopRecording()
         })
 
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
         self.present(confirmDialog, animated: true)
     }
 
@@ -3146,7 +3146,7 @@ class CallViewController: UIViewController,
             self.screensharingView.bringSubviewToFront(self.closeScreensharingButton)
 
             // The screenPeer does not have a name associated to it, try to get the nonScreenPeer
-            var peerDisplayName = NSLocalizedString("Guest", comment: "")
+            var peerDisplayName = TalkLocalizedString("Guest", comment: "")
 
             if let nonScreenPeer = self.peerConnection(forPeerId: peer.peerId), let peerName = nonScreenPeer.peerName, !peerName.isEmpty {
                 peerDisplayName = peerName

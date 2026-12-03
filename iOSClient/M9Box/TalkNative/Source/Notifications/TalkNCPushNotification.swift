@@ -25,7 +25,7 @@ enum NCPushNotificationType: Int {
     case reminder
 }
 
-public class NCPushNotification {
+public class TalkNCPushNotification {
 
     private static let talkAppId = "spreed"
     private static let adminNotificationAppId = "admin_notification_talk"
@@ -49,15 +49,15 @@ public class NCPushNotification {
         self.accountId = accountId ?? ""
 
         let app = jsonDict["app"] as? String
-        guard app == NCPushNotification.talkAppId else {
+        guard app == TalkNCPushNotification.talkAppId else {
             guard self.parseNonTalkPushNotification(jsonDict) else { return nil }
             return
         }
 
-        self.app = NCPushNotification.talkAppId
+        self.app = TalkNCPushNotification.talkAppId
         self.subject = jsonDict["subject"] as? String ?? ""
         self.roomToken = jsonDict["id"] as? String ?? ""
-        self.notificationId = NCPushNotification.intValue(jsonDict["nid"])
+        self.notificationId = TalkNCPushNotification.intValue(jsonDict["nid"])
         self.jsonString = decryptedString
 
         switch jsonDict["type"] as? String {
@@ -80,16 +80,16 @@ public class NCPushNotification {
 
     private func parseNonTalkPushNotification(_ jsonDict: [String: Any]) -> Bool {
         if jsonDict["delete"] != nil {
-            self.notificationId = NCPushNotification.intValue(jsonDict["nid"])
+            self.notificationId = TalkNCPushNotification.intValue(jsonDict["nid"])
             self.type = .delete
         } else if jsonDict["delete-all"] != nil {
             self.type = .deleteAll
         } else if jsonDict["delete-multiple"] != nil {
             self.notificationIds = jsonDict["nids"] as? [NSNumber]
             self.type = .deleteMultiple
-        } else if jsonDict["app"] as? String == NCPushNotification.adminNotificationAppId {
+        } else if jsonDict["app"] as? String == TalkNCPushNotification.adminNotificationAppId {
             self.subject = jsonDict["subject"] as? String ?? ""
-            self.notificationId = NCPushNotification.intValue(jsonDict["nid"])
+            self.notificationId = TalkNCPushNotification.intValue(jsonDict["nid"])
             self.type = .adminNotification
         } else {
             return false

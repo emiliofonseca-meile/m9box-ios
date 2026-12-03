@@ -70,18 +70,18 @@ import SwiftyAttributes
             var localizedAttributedString: NSAttributedString?
 
             if self.typingUsers.count == 1 {
-                let unformattedAttributedString = NSLocalizedString("%@ is typing…", comment: "Alice is typing…").withTextColor(.tertiaryLabel)
+                let unformattedAttributedString = TalkLocalizedString("%@ is typing…", comment: "Alice is typing…").withTextColor(.tertiaryLabel)
                 localizedAttributedString = NSAttributedString(format: unformattedAttributedString,
                                                                self.typingUsers[0].displayName.withTextColor(.secondaryLabel))
 
             } else if self.typingUsers.count == 2 {
-                let unformattedAttributedString = NSLocalizedString("%1$@ and %2$@ are typing…", comment: "Alice and Bob are typing…").withTextColor(.tertiaryLabel)
+                let unformattedAttributedString = TalkLocalizedString("%1$@ and %2$@ are typing…", comment: "Alice and Bob are typing…").withTextColor(.tertiaryLabel)
                 localizedAttributedString = NSAttributedString(format: unformattedAttributedString,
                                                                self.typingUsers[0].displayName.withTextColor(.secondaryLabel),
                                                                self.typingUsers[1].displayName.withTextColor(.secondaryLabel))
 
             } else if self.typingUsers.count == 3 {
-                let unformattedAttributedString = NSLocalizedString("%1$@, %2$@ and %3$@ are typing…", comment: "Alice, Bob and Charlie are typing…").withTextColor(.tertiaryLabel)
+                let unformattedAttributedString = TalkLocalizedString("%1$@, %2$@ and %3$@ are typing…", comment: "Alice, Bob and Charlie are typing…").withTextColor(.tertiaryLabel)
                 localizedAttributedString = NSAttributedString(format: unformattedAttributedString,
                                                                self.typingUsers[0].displayName.withTextColor(.secondaryLabel),
                                                                self.typingUsers[1].displayName.withTextColor(.secondaryLabel),
@@ -93,7 +93,7 @@ import SwiftyAttributes
                 // Resolve the plural form of the string first, passing the name placeholders through
                 // unchanged, so the attributed display names can still be substituted afterwards.
                 let pluralFormat = String.localizedStringWithFormat(
-                    NSLocalizedString("%1$@, %2$@, %3$@ and %4$ld others are typing…", comment: "Alice, Bob, Charlie and 3 others are typing…"),
+                    TalkLocalizedString("%1$@, %2$@, %3$@ and %4$ld others are typing…", comment: "Alice, Bob, Charlie and 3 others are typing…"),
                     "%1$@", "%2$@", "%3$@", othersCount)
 
                 let unformattedAttributedString = pluralFormat.withTextColor(.tertiaryLabel)

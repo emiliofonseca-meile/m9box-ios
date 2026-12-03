@@ -115,7 +115,7 @@ public class NCChatController: NSObject {
             predicate = NSPredicate(format: "internalId = %@ AND threadId = 0", room.internalId)
         }
 
-        return NCChatBlock.objects(with: predicate).sortedResults(usingKeyPath: "newestMessageId", ascending: true)
+        return NCChatBlock.objects(in: M9TalkRealm.default, with: predicate).sortedResults(usingKeyPath: "newestMessageId", ascending: true)
     }
 
     private func chatBlocksForRoomOrThread() -> [NCChatBlock] {
@@ -150,7 +150,7 @@ public class NCChatController: NSObject {
             }
         }
 
-        let managedSortedMessages = NCChatMessage.objects(with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
+        let managedSortedMessages = NCChatMessage.objects(in: M9TalkRealm.default, with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
 
         // Create an unmanaged copy of the messages
         var sortedMessages: [NCChatMessage] = []
@@ -204,7 +204,7 @@ public class NCChatController: NSObject {
             query = NSPredicate(format: "accountId = %@ AND token = %@ AND messageId > %ld AND messageId <= %ld", account.accountId, room.token, messageId, blockNewest)
         }
 
-        let managedSortedMessages = NCChatMessage.objects(with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
+        let managedSortedMessages = NCChatMessage.objects(in: M9TalkRealm.default, with: query).sortedResults(usingKeyPath: "messageId", ascending: true)
 
         // Create an unmanaged copy of the messages
         var sortedMessages: [NCChatMessage] = []
@@ -261,16 +261,16 @@ public class NCChatController: NSObject {
 
     public func hasOlderStoredMessagesThanMessageId(_ messageId: Int) -> Bool {
         let query = NSPredicate(format: "accountId = %@ AND token = %@ AND messageId < %ld", account.accountId, room.token, messageId)
-        return NCChatMessage.objects(with: query).count > 0
+        return NCChatMessage.objects(in: M9TalkRealm.default, with: query).count > 0
     }
 
     private func removeAllStoredMessagesAndChatBlocks() {
         RLMRealm.writeTransaction { realm in
             let query = NSPredicate(format: "accountId = %@ AND token = %@", self.account.accountId, self.room.token)
-            realm.deleteObjects(NCChatMessage.objects(with: query))
-            realm.deleteObjects(NCChatBlock.objects(with: query))
+            realm.deleteObjects(NCChatMessage.objects(in: M9TalkRealm.default, with: query))
+            realm.deleteObjects(NCChatBlock.objects(in: M9TalkRealm.default, with: query))
             let threadsQuery = NSPredicate(format: "accountId = %@ AND roomToken = %@", self.account.accountId, self.room.token)
-            realm.deleteObjects(NCThread.objects(with: threadsQuery))
+            realm.deleteObjects(NCThread.objects(in: M9TalkRealm.default, with: threadsQuery))
         }
     }
 
@@ -279,7 +279,7 @@ public class NCChatController: NSObject {
 
         RLMRealm.writeTransaction { realm in
             let query = NSPredicate(format: "accountId = %@ AND token = %@ AND expirationTimestamp > 0 AND expirationTimestamp <= %ld", self.account.accountId, self.room.token, currentTimestamp)
-            realm.deleteObjects(NCChatMessage.objects(with: query))
+            realm.deleteObjects(NCChatMessage.objects(in: M9TalkRealm.default, with: query))
         }
     }
 
@@ -295,7 +295,7 @@ public class NCChatController: NSObject {
     }
 
     func messageExists(_ messageId: Int) -> Bool {
-        return NCChatMessage.object(forPrimaryKey: "\(account.accountId)@\(room.token ?? "")@\(messageId)") != nil
+        return NCChatMessage.object(in: M9TalkRealm.default, forPrimaryKey: "\(account.accountId)@\(room.token ?? "")@\(messageId)") != nil
     }
 
     private func updateChatBlocks(withLastKnown lastKnown: Int) {
@@ -791,7 +791,7 @@ public class NCChatController: NSObject {
 
     public func getTemporaryMessages() -> [NCChatMessage] {
         let query = NSPredicate(format: "accountId = %@ AND token = %@ AND isTemporary = true", account.accountId, room.token)
-        let managedTemporaryMessages = NCChatMessage.objects(with: query)
+        let managedTemporaryMessages = NCChatMessage.objects(in: M9TalkRealm.default, with: query)
         let managedSortedTemporaryMessages = managedTemporaryMessages.sortedResults(usingKeyPath: "timestamp", ascending: true)
 
         // Mark temporary messages sent more than 12 hours ago as failed-to-send messages
@@ -892,7 +892,7 @@ public class NCChatController: NSObject {
                 // Since we end up here from a different thread, the cached information might be outdated,
                 // e.g. when deleting a message, the original message might still be cached in realm.
                 // Therefore we need to ensure to refresh Realm here
-                RLMRealm.default().refresh()
+                M9TalkRealm.default.refresh()
                 self.notify(forNewMessages: storedMessages)
             }
         }
@@ -1465,7 +1465,7 @@ public class NCChatController: NSObject {
 
     public func getSingleMessage(withMessageId messageId: Int, completionBlock block: ((_ message: NCChatMessage?) -> Void)?) {
         let query = NSPredicate(format: "accountId = %@ AND token = %@ AND messageId == %ld", account.accountId, room.token, messageId)
-        if let message = NCChatMessage.objects(with: query).firstObject() as? NCChatMessage {
+        if let message = NCChatMessage.objects(in: M9TalkRealm.default, with: query).firstObject() as? NCChatMessage {
             // Return an unmanaged copy, since callers might retain it beyond the lifetime of the stored message
             block?(NCChatMessage(value: message))
             return

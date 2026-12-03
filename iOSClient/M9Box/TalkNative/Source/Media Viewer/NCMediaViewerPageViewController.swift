@@ -102,7 +102,7 @@ import SwiftyGif
 
         let errorText = UILabel()
         errorText.translatesAutoresizingMaskIntoConstraints = false
-        errorText.text = NSLocalizedString("An error occurred downloading the picture", comment: "")
+        errorText.text = TalkLocalizedString("An error occurred downloading the picture", comment: "")
         errorText.numberOfLines = 0
         errorText.textAlignment = .center
 
@@ -127,7 +127,7 @@ import SwiftyGif
     private var playerViewController: AVPlayerViewController?
 
     private lazy var activityIndicator = {
-        let indicator = NCActivityIndicator(frame: .init(x: 0, y: 0, width: 100, height: 100))
+        let indicator = TalkActivityIndicator(frame: .init(x: 0, y: 0, width: 100, height: 100))
         indicator.translatesAutoresizingMaskIntoConstraints = false
         indicator.cycleColors = [.lightGray]
 
@@ -149,7 +149,7 @@ import SwiftyGif
         videoPlayButton.translatesAutoresizingMaskIntoConstraints = false
         videoPlayButton.setImage(UIImage(systemName: "play.circle.fill")?.withConfiguration(configuration), for: .normal)
         videoPlayButton.isHidden = true
-        videoPlayButton.accessibilityLabel = NSLocalizedString("Play", comment: "Start playing a video")
+        videoPlayButton.accessibilityLabel = TalkLocalizedString("Play", comment: "Start playing a video")
         videoPlayButton.addAction(UIAction { [weak self] _ in
             self?.startDownloadNow()
         }, for: .touchUpInside)

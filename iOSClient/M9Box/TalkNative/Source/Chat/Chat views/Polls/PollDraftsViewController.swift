@@ -31,10 +31,10 @@ class PollDraftsViewController: UITableViewController {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Poll drafts", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Poll drafts", comment: "")
 
         let closeButton = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        closeButton.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        closeButton.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.rightBarButtonItems = [closeButton]
@@ -47,7 +47,7 @@ class PollDraftsViewController: UITableViewController {
     private func setupBackgroundView() {
         pollDraftsBackgroundView.placeholderView.isHidden = true
         pollDraftsBackgroundView.loadingView.startAnimating()
-        pollDraftsBackgroundView.placeholderTextView.text = NSLocalizedString("No poll drafts saved yet", comment: "")
+        pollDraftsBackgroundView.placeholderTextView.text = TalkLocalizedString("No poll drafts saved yet", comment: "")
         pollDraftsBackgroundView.setImage(UIImage(systemName: "chart.bar"))
 
         tableView.backgroundView = pollDraftsBackgroundView
@@ -70,10 +70,10 @@ class PollDraftsViewController: UITableViewController {
 
     // MARK: - Error dialogs
     func showDeletionError() {
-        let alert = UIAlertController(title: NSLocalizedString("Deleting poll draft failed", comment: ""),
-                                      message: NSLocalizedString("An error occurred while deleting the poll draft", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Deleting poll draft failed", comment: ""),
+                                      message: TalkLocalizedString("An error occurred while deleting the poll draft", comment: ""),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .cancel, handler: nil))
         self.present(alert, animated: true)
     }
 
@@ -90,7 +90,7 @@ class PollDraftsViewController: UITableViewController {
         cell.imageView?.image = UIImage(systemName: "chart.bar")
         cell.imageView?.tintColor = UIColor.label
         cell.textLabel?.text = draft.question
-        cell.detailTextLabel?.text = NSLocalizedString("Poll draft", comment: "") + " • " + String.localizedStringWithFormat(NSLocalizedString("%d options", comment: "Number of options in a poll"), draft.options.count)
+        cell.detailTextLabel?.text = TalkLocalizedString("Poll draft", comment: "") + " • " + String.localizedStringWithFormat(TalkLocalizedString("%d options", comment: "Number of options in a poll"), draft.options.count)
 
         return cell
     }
@@ -107,7 +107,7 @@ class PollDraftsViewController: UITableViewController {
         guard let account = room.account else { return nil }
 
         return UIContextMenuConfiguration(identifier: indexPath as NSIndexPath, previewProvider: nil) { _ in
-            let deleteAction = UIAction(title: NSLocalizedString("Delete", comment: ""), image: UIImage(systemName: "trash"), attributes: .destructive) { [unowned self] _ in
+            let deleteAction = UIAction(title: TalkLocalizedString("Delete", comment: ""), image: UIImage(systemName: "trash"), attributes: .destructive) { [unowned self] _ in
                 let draft = self.drafts[indexPath.row]
                 NCAPIController.sharedInstance().closePoll(withId: draft.pollId, inRoom: room.token, forAccount: account) { _, error in
                     if error == nil {
@@ -119,7 +119,7 @@ class PollDraftsViewController: UITableViewController {
             }
 
             if NCDatabaseManager.sharedInstance().serverHasTalkCapability(.editDraftPoll, forAccountId: self.room.accountId) {
-                let editAction = UIAction(title: NSLocalizedString("Edit", comment: ""), image: UIImage(systemName: "pencil")) { [unowned self] _ in
+                let editAction = UIAction(title: TalkLocalizedString("Edit", comment: ""), image: UIImage(systemName: "pencil")) { [unowned self] _ in
                     dismiss(animated: true) {
                         let draft = self.drafts[indexPath.row]
                         self.delegate?.didSelectPollDraft(draft: draft, forEditing: true)

@@ -246,7 +246,7 @@ import AVFoundation
         if calendar.isDateInToday(date) {
             return self.getTime(fromDate: date)
         } else if calendar.isDateInYesterday(date) {
-            return NSLocalizedString("Yesterday", comment: "")
+            return TalkLocalizedString("Yesterday", comment: "")
         } else if isDateWithinLastDays(date: date, days: 6) {
             // Within last 6 days (e.g. Monday)
             let weekdayFormatter = DateFormatter()
@@ -298,19 +298,19 @@ import AVFoundation
 
         if ti < 60 {
             // This minute
-            return NSLocalizedString("less than a minute ago", comment: "")
+            return TalkLocalizedString("less than a minute ago", comment: "")
         } else if ti < 3600 {
             // This hour
             let diff = Int(round(ti / 60))
-            return String.localizedStringWithFormat(NSLocalizedString("%d minutes ago", comment: ""), diff)
+            return String.localizedStringWithFormat(TalkLocalizedString("%d minutes ago", comment: ""), diff)
         } else if ti < 86400 {
             // This day
             let diff = Int(round(ti / 60 / 60))
-            return String.localizedStringWithFormat(NSLocalizedString("%d hours ago", comment: ""), diff)
+            return String.localizedStringWithFormat(TalkLocalizedString("%d hours ago", comment: ""), diff)
         } else if ti < 86400 * 30 {
             // This month
             let diff = Int(round(ti / 60 / 60 / 24))
-            return String.localizedStringWithFormat(NSLocalizedString("%d days ago", comment: ""), diff)
+            return String.localizedStringWithFormat(TalkLocalizedString("%d days ago", comment: ""), diff)
         }
 
         let dateFormatter = DateFormatter()

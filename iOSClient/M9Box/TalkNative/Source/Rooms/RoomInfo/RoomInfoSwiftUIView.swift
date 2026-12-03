@@ -93,7 +93,7 @@ struct RoomInfoSwiftUIView: View {
         let wrapper = HostingControllerWrapper()
         let roomInfoView = RoomInfoSwiftUIView(hostingWrapper: wrapper, scrollToParticipantsSectionOnAppear: scrollToParticipantsSectionOnAppear, room: room, showDestructiveActions: showDestructiveActions)
         let hostingController = UIHostingController(rootView: roomInfoView)
-        hostingController.title = NSLocalizedString("Conversation settings", comment: "")
+        hostingController.title = TalkLocalizedString("Conversation settings", comment: "")
         NCAppBranding.styleViewController(hostingController)
 
         wrapper.controller = hostingController

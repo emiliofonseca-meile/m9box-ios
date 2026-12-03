@@ -23,7 +23,7 @@ class ResultMultiSelectionTableViewController: UITableViewController {
         self.tableView.tableFooterView = UIView(frame: .zero)
 
         contactsBackgroundView.setImage(UIImage(named: "contacts-placeholder"))
-        contactsBackgroundView.placeholderTextView.text = NSLocalizedString("No results found", comment: "")
+        contactsBackgroundView.placeholderTextView.text = TalkLocalizedString("No results found", comment: "")
         showSearchingUI()
         self.tableView.backgroundView = contactsBackgroundView
     }

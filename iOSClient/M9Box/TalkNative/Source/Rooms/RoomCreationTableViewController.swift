@@ -77,7 +77,7 @@ enum RoomVisibilityOption: Int {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("New conversation", comment: "")
+        self.navigationItem.title = TalkLocalizedString("New conversation", comment: "")
 
         self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(self.cancelButtonPressed))
 
@@ -91,11 +91,11 @@ enum RoomVisibilityOption: Int {
         self.tableView.tableHeaderView = self.headerView
         self.tableView.keyboardDismissMode = .onDrag
 
-        self.participantsSectionHeaderView.button.setTitle(NSLocalizedString("Edit", comment: "Edit a message or room participants"), for: .normal)
+        self.participantsSectionHeaderView.button.setTitle(TalkLocalizedString("Edit", comment: "Edit a message or room participants"), for: .normal)
         self.participantsSectionHeaderView.button.addTarget(self, action: #selector(editParticipantsButtonPressed), for: .touchUpInside)
 
-        self.createButton = UIBarButtonItem(title: NSLocalizedString("Create", comment: ""), style: .done, target: self, action: #selector(createRoom))
-        self.createButton.accessibilityHint = NSLocalizedString("Double tap to end editing profile", comment: "")
+        self.createButton = UIBarButtonItem(title: TalkLocalizedString("Create", comment: ""), style: .done, target: self, action: #selector(createRoom))
+        self.createButton.accessibilityHint = TalkLocalizedString("Double tap to end editing profile", comment: "")
         self.createButton.isEnabled = false
         self.navigationItem.rightBarButtonItem = self.createButton
 
@@ -339,11 +339,11 @@ enum RoomVisibilityOption: Int {
     }
 
     func presentRoomCreationFailedErrorDialog() {
-        let alert = UIAlertController(title: NSLocalizedString("Conversation creation failed", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Conversation creation failed", comment: ""),
                                       message: self.roomCreationErrors.joined(separator: "\n"),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         self.present(alert, animated: true)
     }
@@ -359,18 +359,18 @@ enum RoomVisibilityOption: Int {
     // MARK: - Room password
 
     func presentRoomPasswordOptions() {
-        passwordDialog = UIAlertController(title: NSLocalizedString("Password protection", comment: ""), message: nil, preferredStyle: .alert)
+        passwordDialog = UIAlertController(title: TalkLocalizedString("Password protection", comment: ""), message: nil, preferredStyle: .alert)
         setDefaultPasswordDialogMessage()
 
         passwordDialog.addTextField { [weak self] textField in
             guard let self else { return }
             textField.tag = self.kPasswordTextFieldTag
-            textField.placeholder = NSLocalizedString("Password", comment: "")
+            textField.placeholder = TalkLocalizedString("Password", comment: "")
             textField.isSecureTextEntry = true
             textField.delegate = self
         }
 
-        let actionTitle = self.roomPassword.isEmpty ? NSLocalizedString("OK", comment: "") : NSLocalizedString("Change password", comment: "")
+        let actionTitle = self.roomPassword.isEmpty ? TalkLocalizedString("OK", comment: "") : TalkLocalizedString("Change password", comment: "")
         self.setPasswordAction = UIAlertAction(title: actionTitle, style: .default) { [weak self] _ in
             guard let self else { return }
             self.roomPassword = self.passwordDialog.textFields?[0].text?.trimmingCharacters(in: .whitespaces) ?? ""
@@ -380,24 +380,24 @@ enum RoomVisibilityOption: Int {
         passwordDialog.addAction(self.setPasswordAction)
 
         if !self.roomPassword.isEmpty {
-            passwordDialog.addAction(UIAlertAction(title: NSLocalizedString("Remove password", comment: ""), style: .destructive, handler: { _ in
+            passwordDialog.addAction(UIAlertAction(title: TalkLocalizedString("Remove password", comment: ""), style: .destructive, handler: { _ in
                 self.roomPassword = ""
                 self.updateVisibilitySection()
             }))
         }
 
-        passwordDialog.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
+        passwordDialog.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel))
 
         self.present(passwordDialog, animated: true)
     }
 
     func setDefaultPasswordDialogMessage() {
-        passwordDialog.message = self.roomPassword.isEmpty ? NSLocalizedString("Enter a password", comment: "") : NSLocalizedString("Enter a new password", comment: "")
+        passwordDialog.message = self.roomPassword.isEmpty ? TalkLocalizedString("Enter a password", comment: "") : TalkLocalizedString("Enter a new password", comment: "")
     }
 
     func setMinLengthPasswordDialogMessage() {
         let minLength = NCSettingsController.sharedInstance().passwordPolicyMinLength()
-        passwordDialog.message = String.localizedStringWithFormat(NSLocalizedString("Password needs to be at least %d characters long", comment: ""), minLength)
+        passwordDialog.message = String.localizedStringWithFormat(TalkLocalizedString("Password needs to be at least %d characters long", comment: ""), minLength)
     }
 
     // MARK: - TableView
@@ -414,7 +414,7 @@ enum RoomVisibilityOption: Int {
         let sections = getRoomCreationSections()
         let roomCreationSection = sections[section]
         if roomCreationSection == RoomCreationSection.kRoomParticipantsSection.rawValue {
-            self.participantsSectionHeaderView.label.text = NSLocalizedString("Participants", comment: "").uppercased()
+            self.participantsSectionHeaderView.label.text = TalkLocalizedString("Participants", comment: "").uppercased()
             self.participantsSectionHeaderView.button.isHidden = self.roomParticipants.isEmpty
             return participantsSectionHeaderView
         }
@@ -457,7 +457,7 @@ enum RoomVisibilityOption: Int {
         } else if roomCreationSection == RoomCreationSection.kRoomParticipantsSection.rawValue {
             if self.roomParticipants.isEmpty {
                 let addParticipantCell = tableView.dequeueOrCreateCell(withIdentifier: "AddParticipantCellIdentifier")
-                addParticipantCell.textLabel?.text = NSLocalizedString("Add participants", comment: "")
+                addParticipantCell.textLabel?.text = TalkLocalizedString("Add participants", comment: "")
                 addParticipantCell.imageView?.image = UIImage(systemName: "person.badge.plus")
                 addParticipantCell.imageView?.tintColor = .secondaryLabel
                 addParticipantCell.imageView?.contentMode = .scaleAspectFit
@@ -481,7 +481,7 @@ enum RoomVisibilityOption: Int {
             switch option {
             case RoomVisibilityOption.kAllowGuestsOption.rawValue:
                 roomVisibilityOptionCell = tableView.dequeueOrCreateCell(withIdentifier: "AllowGuestsCellIdentifier")
-                roomVisibilityOptionCell.textLabel?.text = NSLocalizedString("Allow guests to join this conversation via link", comment: "")
+                roomVisibilityOptionCell.textLabel?.text = TalkLocalizedString("Allow guests to join this conversation via link", comment: "")
                 let optionSwicth = UISwitch()
                 optionSwicth.isOn = self.isPublic
                 optionSwicth.addTarget(self, action: #selector(allowGuestValueChanged(_:)), for: .valueChanged)
@@ -489,11 +489,11 @@ enum RoomVisibilityOption: Int {
                 roomVisibilityOptionCell.imageView?.image = UIImage(named: "link")?.withRenderingMode(.alwaysTemplate)
             case RoomVisibilityOption.kPasswordProtectionOption.rawValue:
                 roomVisibilityOptionCell = tableView.dequeueOrCreateCell(withIdentifier: "SetPasswordCellIdentifier")
-                roomVisibilityOptionCell.textLabel?.text = self.roomPassword.isEmpty ? NSLocalizedString("Set password", comment: "") : NSLocalizedString("Change password", comment: "")
+                roomVisibilityOptionCell.textLabel?.text = self.roomPassword.isEmpty ? TalkLocalizedString("Set password", comment: "") : TalkLocalizedString("Change password", comment: "")
                 roomVisibilityOptionCell.imageView?.image = self.roomPassword.isEmpty ? UIImage(systemName: "lock.open") : UIImage(systemName: "lock")
             case RoomVisibilityOption.kOpenConversationOption.rawValue:
                 roomVisibilityOptionCell = tableView.dequeueOrCreateCell(withIdentifier: "OpenConversationCellIdentifier")
-                roomVisibilityOptionCell.textLabel?.text = NSLocalizedString("Open conversation to registered users", comment: "")
+                roomVisibilityOptionCell.textLabel?.text = TalkLocalizedString("Open conversation to registered users", comment: "")
                 let optionSwicth = UISwitch()
                 optionSwicth.isOn = self.isOpenConversation
                 optionSwicth.addTarget(self, action: #selector(openConversationValueChanged(_:)), for: .valueChanged)
@@ -501,7 +501,7 @@ enum RoomVisibilityOption: Int {
                 roomVisibilityOptionCell.imageView?.image = UIImage(systemName: "list.bullet")
             case RoomVisibilityOption.kOpenConversationGuestsOption.rawValue:
                 roomVisibilityOptionCell = tableView.dequeueOrCreateCell(withIdentifier: "OpenConversationGuestsCellIdentifier")
-                roomVisibilityOptionCell.textLabel?.text = NSLocalizedString("Also open to guest app users", comment: "")
+                roomVisibilityOptionCell.textLabel?.text = TalkLocalizedString("Also open to guest app users", comment: "")
                 let optionSwicth = UISwitch()
                 optionSwicth.isOn = self.isOpenForGuests
                 optionSwicth.addTarget(self, action: #selector(openForGuestsValueChanged(_:)), for: .valueChanged)
@@ -528,11 +528,11 @@ enum RoomVisibilityOption: Int {
         let roomCreationSection = sections[section]
 
         if roomCreationSection == RoomCreationSection.kRoomNameSection.rawValue {
-            return NSLocalizedString("Name", comment: "")
+            return TalkLocalizedString("Name", comment: "")
         } else if roomCreationSection == RoomCreationSection.kRoomDescriptionSection.rawValue {
-            return NSLocalizedString("Description", comment: "")
+            return TalkLocalizedString("Description", comment: "")
         } else if roomCreationSection == RoomCreationSection.kRoomVisibilitySection.rawValue {
-            return NSLocalizedString("Visibility", comment: "Conversation visibility settings")
+            return TalkLocalizedString("Visibility", comment: "Conversation visibility settings")
         }
 
         return nil
@@ -587,8 +587,8 @@ enum RoomVisibilityOption: Int {
             return
         }
 
-        let alertTitle = NSLocalizedString("Could not access camera", comment: "")
-        let alertMessage = NSLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
+        let alertTitle = TalkLocalizedString("Could not access camera", comment: "")
+        let alertMessage = TalkLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
         NCUserInterfaceController.sharedInstance().presentAlert(withTitle: alertTitle, withMessage: alertMessage)
     }
 
@@ -659,7 +659,7 @@ enum RoomVisibilityOption: Int {
 
     func textViewCellDidExceedCharacterLimit(_ cell: TextViewTableViewCell) {
         NotificationPresenter.shared().present(
-            text: NSLocalizedString("Description cannot be longer than 500 characters", comment: ""),
+            text: TalkLocalizedString("Description cannot be longer than 500 characters", comment: ""),
             dismissAfterDelay: 3.0,
             includedStyle: .warning)
     }
@@ -771,19 +771,19 @@ enum RoomVisibilityOption: Int {
                     try? await Task.sleep(for: .seconds(1))
                     guard !Task.isCancelled else { return }
 
-                    self.passwordDialog.message = NSLocalizedString("Validating password…", comment: "")
+                    self.passwordDialog.message = TalkLocalizedString("Validating password…", comment: "")
 
                     do {
                         let result = try await NCAPIController.sharedInstance().validatePassword(password: updatedText, forAccount: self.account)
                         if result.passed {
-                            self.passwordDialog.message = NSLocalizedString("Password is secure", comment: "")
+                            self.passwordDialog.message = TalkLocalizedString("Password is secure", comment: "")
                         } else {
                             self.passwordDialog.message = result.reason
                         }
                         self.setPasswordAction.isEnabled = result.passed
                     } catch {
                         self.setPasswordAction.isEnabled = false
-                        self.passwordDialog.message = NSLocalizedString("Unable to validate password right now", comment: "")
+                        self.passwordDialog.message = TalkLocalizedString("Unable to validate password right now", comment: "")
                     }
                 }
             } else {

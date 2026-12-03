@@ -87,7 +87,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Settings", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Settings", comment: "")
 
         if #unavailable(iOS 26.0) {
             self.cancelButton.tintColor = NCAppBranding.themeTextColor()
@@ -331,8 +331,8 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
     }
 
     func presentSetPhoneNumberDialog() {
-        let alertTitle = NSLocalizedString("Phone number", comment: "")
-        let alertMessage = NSLocalizedString("You can set your phone number so other users will be able to find you", comment: "")
+        let alertTitle = TalkLocalizedString("Phone number", comment: "")
+        let alertMessage = TalkLocalizedString("You can set your phone number so other users will be able to find you", comment: "")
         let setPhoneNumberDialog = UIAlertController(title: alertTitle, message: alertMessage, preferredStyle: .alert)
 
         setPhoneNumberDialog.addTextField { [self] textField in
@@ -348,7 +348,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
             textField.delegate = self
             textField.tag = kPhoneTextFieldTag
         }
-        setPhoneAction = UIAlertAction(title: NSLocalizedString("Set", comment: ""), style: .default, handler: { _ in
+        setPhoneAction = UIAlertAction(title: TalkLocalizedString("Set", comment: ""), style: .default, handler: { _ in
             guard let phoneNumber = setPhoneNumberDialog.textFields?[0].text else { return }
 
             NCAPIController.sharedInstance().setUserProfileField(UserProfileField.phone, withValue: phoneNumber, forAccount: self.activeAccount) { error in
@@ -356,7 +356,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
                     self.presentPhoneNumberErrorDialog(phoneNumber: phoneNumber)
                     print("Error setting phone number ", error ?? "")
                 } else {
-                    NotificationPresenter.shared().present(text: NSLocalizedString("Phone number set successfully", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
+                    NotificationPresenter.shared().present(text: TalkLocalizedString("Phone number set successfully", comment: ""), dismissAfterDelay: 5.0, includedStyle: .success)
                 }
                 self.refreshUserProfile()
             }
@@ -365,7 +365,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
             setPhoneAction.isEnabled = false
             setPhoneNumberDialog.addAction(setPhoneAction)
         }
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Skip", comment: "Button to skip setting a phone number"), style: .default) { _ in
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Skip", comment: "Button to skip setting a phone number"), style: .default) { _ in
             self.refreshUserProfile()
         }
         setPhoneNumberDialog.addAction(cancelAction)
@@ -373,11 +373,11 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
     }
 
     func presentPhoneNumberErrorDialog(phoneNumber: String) {
-        let alertTitle = NSLocalizedString("Could not set phone number", comment: "")
-        var alertMessage = NSLocalizedString("An error occurred while setting phone number", comment: "")
+        let alertTitle = TalkLocalizedString("Could not set phone number", comment: "")
+        var alertMessage = TalkLocalizedString("An error occurred while setting phone number", comment: "")
         let failedPhoneNumber = try? NBPhoneNumberUtil.sharedInstance().parse(phoneNumber, defaultRegion: nil)
         if let formattedPhoneNumber = try? NBPhoneNumberUtil.sharedInstance().format(failedPhoneNumber, numberFormat: NBEPhoneNumberFormat.INTERNATIONAL) {
-            alertMessage = String(format: NSLocalizedString("An error occurred while setting %@ as phone number", comment: "'%@' is a phone number"), formattedPhoneNumber)
+            alertMessage = String(format: TalkLocalizedString("An error occurred while setting %@ as phone number", comment: "'%@' is a phone number"), formattedPhoneNumber)
         }
 
         let failedPhoneNumberDialog = UIAlertController(
@@ -385,12 +385,12 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
             message: alertMessage,
             preferredStyle: .alert)
 
-        let retryAction = UIAlertAction(title: NSLocalizedString("Retry", comment: "Button to retry a failed operation"), style: .default) { _ in
+        let retryAction = UIAlertAction(title: TalkLocalizedString("Retry", comment: "Button to retry a failed operation"), style: .default) { _ in
             self.presentSetPhoneNumberDialog()
         }
         failedPhoneNumberDialog.addAction(retryAction)
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         failedPhoneNumberDialog.addAction(cancelAction)
 
         self.present(failedPhoneNumberDialog, animated: true, completion: nil)
@@ -414,7 +414,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
         let videoResolutions = NCSettingsController.sharedInstance().videoSettingsModel.availableVideoResolutions()
         let storedResolution = NCSettingsController.sharedInstance().videoSettingsModel.currentVideoResolutionSettingFromStore()
 
-        let optionsActionSheet = UIAlertController(title: NSLocalizedString("Video quality", comment: ""), message: nil, preferredStyle: .actionSheet)
+        let optionsActionSheet = UIAlertController(title: TalkLocalizedString("Video quality", comment: ""), message: nil, preferredStyle: .actionSheet)
 
         for resolution in videoResolutions {
             let readableResolution = NCSettingsController.sharedInstance().videoSettingsModel.readableResolution(resolution)
@@ -432,7 +432,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
             optionsActionSheet.addAction(action)
         }
 
-        optionsActionSheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
+        optionsActionSheet.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil))
 
         // Presentation on iPads
         optionsActionSheet.popoverPresentationController?.sourceView = self.tableView
@@ -485,10 +485,10 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
         readStatusSwitch.isEnabled = true
         self.tableView.reloadData()
         let errorDialog = UIAlertController(
-            title: NSLocalizedString("An error occurred changing read status setting", comment: ""),
+            title: TalkLocalizedString("An error occurred changing read status setting", comment: ""),
             message: nil,
             preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         errorDialog.addAction(okAction)
         self.present(errorDialog, animated: true, completion: nil)
     }
@@ -516,10 +516,10 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
         self.typingIndicatorSwitch.isEnabled = true
         self.tableView.reloadData()
         let errorDialog = UIAlertController(
-            title: NSLocalizedString("An error occurred changing typing privacy setting", comment: ""),
+            title: TalkLocalizedString("An error occurred changing typing privacy setting", comment: ""),
             message: nil,
             preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         errorDialog.addAction(okAction)
         self.present(errorDialog, animated: true, completion: nil)
     }
@@ -539,11 +539,11 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
     func cachedImagesPressed() {
         let clearCacheDialog = UIAlertController(
-            title: NSLocalizedString("Clear cache", comment: ""),
-            message: NSLocalizedString("Do you really want to clear the image cache?", comment: ""),
+            title: TalkLocalizedString("Clear cache", comment: ""),
+            message: TalkLocalizedString("Do you really want to clear the image cache?", comment: ""),
             preferredStyle: .alert)
 
-        let clearAction = UIAlertAction(title: NSLocalizedString("Clear cache", comment: ""), style: .destructive) { _ in
+        let clearAction = UIAlertAction(title: TalkLocalizedString("Clear cache", comment: ""), style: .destructive) { _ in
             URLCache.shared.removeAllCachedResponses()
             SDImageCache.shared.clearMemory()
             NCAPIController.giphyImageCache.clearMemory()
@@ -558,7 +558,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
         }
         clearCacheDialog.addAction(clearAction)
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         clearCacheDialog.addAction(cancelAction)
 
         self.present(clearCacheDialog, animated: true, completion: nil)
@@ -566,11 +566,11 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
     func cachedFilesPressed() {
         let clearCacheDialog = UIAlertController(
-            title: NSLocalizedString("Clear cache", comment: ""),
-            message: NSLocalizedString("Do you really want to clear the file cache?", comment: ""),
+            title: TalkLocalizedString("Clear cache", comment: ""),
+            message: TalkLocalizedString("Do you really want to clear the file cache?", comment: ""),
             preferredStyle: .alert)
 
-        let clearAction = UIAlertAction(title: NSLocalizedString("Clear cache", comment: ""), style: .destructive) { _ in
+        let clearAction = UIAlertAction(title: TalkLocalizedString("Clear cache", comment: ""), style: .destructive) { _ in
             let talkAccounts = NCDatabaseManager.sharedInstance().allAccounts()
 
             for account in talkAccounts {
@@ -582,7 +582,7 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
         }
         clearCacheDialog.addAction(clearAction)
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
         clearCacheDialog.addAction(cancelAction)
 
         self.present(clearCacheDialog, animated: true, completion: nil)
@@ -652,13 +652,13 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
         switch settingsSection {
         case SettingsSection.kSettingsSectionOtherAccounts.rawValue:
-            return NSLocalizedString("Other Accounts", comment: "")
+            return TalkLocalizedString("Other Accounts", comment: "")
         case SettingsSection.kSettingsSectionConfiguration.rawValue:
-            return NSLocalizedString("Configuration", comment: "")
+            return TalkLocalizedString("Configuration", comment: "")
         case SettingsSection.kSettingsSectionAdvanced.rawValue:
-            return NSLocalizedString("Advanced", comment: "")
+            return TalkLocalizedString("Advanced", comment: "")
         case SettingsSection.kSettingsSectionAbout.rawValue:
-            return NSLocalizedString("About", comment: "")
+            return TalkLocalizedString("About", comment: "")
         default:
             break
         }
@@ -677,20 +677,20 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
         if settingsSection == SettingsSection.kSettingsSectionAccountSettings.rawValue && contactSyncSwitch.isOn {
             if NCContactsManager.sharedInstance().isContactAccessDetermined() && !NCContactsManager.sharedInstance().isContactAccessAuthorized() {
-                return NSLocalizedString("Contact access has been denied", comment: "")
+                return TalkLocalizedString("Contact access has been denied", comment: "")
             }
             if activeAccount.lastContactSync > 0 {
                 let lastUpdate = Date(timeIntervalSince1970: TimeInterval(activeAccount.lastContactSync))
                 let dateFormatter = DateFormatter()
                 dateFormatter.dateStyle = .medium
                 dateFormatter.timeStyle = .short
-                return String(format: NSLocalizedString("Last sync: %@", comment: "'Last sync: 12 May 2026' - when the contacts were last updated"), dateFormatter.string(from: lastUpdate))
+                return String(format: TalkLocalizedString("Last sync: %@", comment: "'Last sync: 12 May 2026' - when the contacts were last updated"), dateFormatter.string(from: lastUpdate))
             }
         }
 
         if settingsSection == SettingsSection.kSettingsSectionUser.rawValue && contactSyncSwitch.isOn {
             if activeAccount.phone.isEmpty {
-                let missingPhoneString = NSLocalizedString("Missing phone number information", comment: "")
+                let missingPhoneString = TalkLocalizedString("Missing phone number information", comment: "")
                 return "⚠ " + missingPhoneString
             }
         }
@@ -721,12 +721,12 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
                     cell.textLabel?.text = statusMessage
                 }
                 if activeUserStatus!.status == kUserStatusDND {
-                    cell.detailTextLabel?.text = NSLocalizedString("All notifications are muted", comment: "")
+                    cell.detailTextLabel?.text = TalkLocalizedString("All notifications are muted", comment: "")
                 }
                 let statusImage = activeUserStatus!.getSFUserStatusIcon()
                 cell.imageView?.image = statusImage
             } else {
-                cell.textLabel?.text = NSLocalizedString("Fetching status …", comment: "")
+                cell.textLabel?.text = TalkLocalizedString("Fetching status …", comment: "")
             }
             return cell
 
@@ -857,7 +857,7 @@ extension SettingsTableViewController {
         switch option {
         case AccountSettingsOptions.kAccountSettingsReadStatusPrivacy.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: userSettingsCellIdentifier, style: .subtitle)
-            cell.textLabel?.text = NSLocalizedString("Read status", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Read status", comment: "")
             cell.setSettingsImage(image: UIImage(named: "check-all"))
             cell.accessoryView = readStatusSwitch
             readStatusSwitch.isOn = !(serverCapabilities?.readStatusPrivacy ?? true)
@@ -866,7 +866,7 @@ extension SettingsTableViewController {
 
         case AccountSettingsOptions.kAccountSettingsTypingPrivacy.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: userSettingsCellIdentifier, style: .subtitle)
-            cell.textLabel?.text = NSLocalizedString("Typing indicator", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Typing indicator", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "rectangle.and.pencil.and.ellipsis")?.applyingSymbolConfiguration(iconConfiguration))
             cell.accessoryView = typingIndicatorSwitch
             typingIndicatorSwitch.isOn = !(serverCapabilities?.typingPrivacy ?? true)
@@ -874,7 +874,7 @@ extension SettingsTableViewController {
 
             let externalSignalingController = NCSettingsController.sharedInstance().externalSignalingController(forAccountId: activeAccount.accountId)
             if externalSignalingController == nil {
-                cell.detailTextLabel?.text = NSLocalizedString("Typing indicators are only available when using a high performance backend (HPB)",
+                cell.detailTextLabel?.text = TalkLocalizedString("Typing indicators are only available when using a high performance backend (HPB)",
                                                                comment: "")
             }
 
@@ -882,8 +882,8 @@ extension SettingsTableViewController {
 
         case AccountSettingsOptions.kAccountSettingsContactsSync.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: userSettingsCellIdentifier, style: .subtitle)
-            cell.textLabel?.text = NSLocalizedString("Phone number integration", comment: "")
-            cell.detailTextLabel?.text = NSLocalizedString("Match system contacts", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Phone number integration", comment: "")
+            cell.detailTextLabel?.text = TalkLocalizedString("Match system contacts", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "iphone")?.applyingSymbolConfiguration(iconConfiguration))
             cell.accessoryView = contactSyncSwitch
             contactSyncSwitch.isOn = NCSettingsController.sharedInstance().isContactSyncEnabled()
@@ -927,7 +927,7 @@ extension SettingsTableViewController {
         switch option {
         case ConfigurationSectionOption.kConfigurationSectionOptionVideo.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: configurationCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Video quality", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Video quality", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "video")?.applyingSymbolConfiguration(iconConfiguration))
 
             let resolution = NCSettingsController.sharedInstance().videoSettingsModel.currentVideoResolutionSettingFromStore()
@@ -941,7 +941,7 @@ extension SettingsTableViewController {
 
         case ConfigurationSectionOption.kConfigurationSectionOptionRecents.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: configurationCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Include calls in call history", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Include calls in call history", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "clock.arrow.circlepath")?.applyingSymbolConfiguration(iconConfiguration))
             cell.selectionStyle = .none
             cell.accessoryView = includeInRecentsSwitch
@@ -962,21 +962,21 @@ extension SettingsTableViewController {
         switch option {
         case AdvancedSectionOption.kAdvancedSectionOptionDiagnostics.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: advancedCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Diagnostics", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Diagnostics", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "gear")?.applyingSymbolConfiguration(iconConfiguration))
             cell.accessoryType = .disclosureIndicator
             return cell
 
         case AdvancedSectionOption.kAdvancedSectionOptionCertificates.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: advancedCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Certificates", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Certificates", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "checkmark.shield")?.applyingSymbolConfiguration(iconConfiguration))
             cell.accessoryType = .disclosureIndicator
             return cell
 
         case AdvancedSectionOption.kAdvancedSectionOptionCallFromOldAccount.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: advancedCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Calls from old accounts", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Calls from old accounts", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "exclamationmark.triangle.fill")?.applyingSymbolConfiguration(iconConfiguration))
             cell.accessoryType = .disclosureIndicator
             return cell
@@ -987,7 +987,7 @@ extension SettingsTableViewController {
             byteFormatter.countStyle = .file
 
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: advancedCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Cached images", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Cached images", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "photo")?.applyingSymbolConfiguration(iconConfiguration))
 
             let byteCounterLabel = UILabel()
@@ -1004,7 +1004,7 @@ extension SettingsTableViewController {
             byteFormatter.countStyle = .file
 
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: advancedCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Cached files", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Cached files", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "doc")?.applyingSymbolConfiguration(iconConfiguration))
 
             let byteCounterLabel = UILabel()
@@ -1029,13 +1029,13 @@ extension SettingsTableViewController {
         switch option {
         case AboutSection.kAboutSectionPrivacy.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: aboutCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Privacy", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Privacy", comment: "")
             cell.setSettingsImage(image: UIImage(systemName: "lock.shield")?.applyingSymbolConfiguration(iconConfiguration))
             return cell
 
         case AboutSection.kAboutSectionSourceCode.rawValue:
             let cell: SettingsTableViewCell = tableView.dequeueOrCreateCell(withIdentifier: aboutCellIdentifier, style: .default)
-            cell.textLabel?.text = NSLocalizedString("Get source code", comment: "")
+            cell.textLabel?.text = TalkLocalizedString("Get source code", comment: "")
             cell.setSettingsImage(image: UIImage(named: "github"))
             return cell
 

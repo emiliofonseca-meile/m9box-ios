@@ -62,7 +62,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    public func processBackgroundPushNotification(_ pushNotification: NCPushNotification?) {
+    public func processBackgroundPushNotification(_ pushNotification: TalkNCPushNotification?) {
         guard let pushNotification else {
             return
         }
@@ -85,33 +85,33 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
 
         switch type {
         case .missedCall:
-            let missedCallTranslation = NSLocalizedString("Missed call from %@", comment: "'%@' being the display name of the caller")
+            let missedCallTranslation = TalkLocalizedString("Missed call from %@", comment: "'%@' being the display name of the caller")
             let missedCallString = String(format: missedCallTranslation, userInfo[stringForKey: "displayName"] ?? "")
             content.body = "☎️ \(missedCallString)"
             content.userInfo = userInfo
         case .cancelledCall:
-            let cancelledCallString = NSLocalizedString("Cancelled call from another account", comment: "")
+            let cancelledCallString = TalkLocalizedString("Cancelled call from another account", comment: "")
             content.body = "☎️ \(cancelledCallString)"
             content.userInfo = userInfo
         case .failedSendChat:
-            content.body = NSLocalizedString("Failed to send message", comment: "")
+            content.body = TalkLocalizedString("Failed to send message", comment: "")
             content.userInfo = userInfo
         case .callFromOldAccount:
-            content.body = NSLocalizedString("Received call from an old account", comment: "")
+            content.body = TalkLocalizedString("Received call from an old account", comment: "")
             content.userInfo = userInfo
         case .failedToShareRecording:
-            content.body = NSLocalizedString("Failed to share recording", comment: "")
+            content.body = TalkLocalizedString("Failed to share recording", comment: "")
             content.userInfo = userInfo
         case .failedToAcceptInvitation:
-            content.body = NSLocalizedString("Failed to accept invitation", comment: "")
+            content.body = TalkLocalizedString("Failed to accept invitation", comment: "")
             content.userInfo = userInfo
         case .recordingConsentRequired:
-            let consentRequiredTranslation = NSLocalizedString("Recording consent required for joining the call %@", comment: "'%@' being the display name of the call")
+            let consentRequiredTranslation = TalkLocalizedString("Recording consent required for joining the call %@", comment: "'%@' being the display name of the call")
             let consentRequiredString = String(format: consentRequiredTranslation, userInfo[stringForKey: "displayName"] ?? "")
             content.body = "⚠️ \(consentRequiredString)"
             content.userInfo = userInfo
         case .endToEndEncryptionUnsupported:
-            let endToEndEncryptionUnsupported = NSLocalizedString("Calling is currently not supported because end-to-end-encryption is enabled on the server", comment: "")
+            let endToEndEncryptionUnsupported = TalkLocalizedString("Calling is currently not supported because end-to-end-encryption is enabled on the server", comment: "")
             content.body = "⚠️ \(endToEndEncryptionUnsupported)"
             content.userInfo = userInfo
         default:
@@ -128,7 +128,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         self.updateAppIconBadgeNumber()
     }
 
-    public func showLocalNotificationForIncomingCall(withPushNotificaion pushNotification: NCPushNotification) {
+    public func showLocalNotificationForIncomingCall(withPushNotificaion pushNotification: TalkNCPushNotification) {
         let content = UNMutableNotificationContent()
         content.body = pushNotification.bodyForRemoteAlerts()
         content.threadIdentifier = pushNotification.roomToken
@@ -149,9 +149,9 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         self.updateAppIconBadgeNumber()
     }
 
-    public func showIncomingCall(forPushNotification pushNotification: NCPushNotification, completion: @escaping () -> Void) {
+    public func showIncomingCall(forPushNotification pushNotification: TalkNCPushNotification, completion: @escaping () -> Void) {
         if CallKitManager.isCallKitAvailable() {
-            CallKitManager.sharedInstance().reportIncomingCall(pushNotification.roomToken, withDisplayName: NSLocalizedString("Incoming call", comment: ""), forAccountId: pushNotification.accountId, completion: completion)
+            CallKitManager.sharedInstance().reportIncomingCall(pushNotification.roomToken, withDisplayName: TalkLocalizedString("Incoming call", comment: ""), forAccountId: pushNotification.accountId, completion: completion)
         } else {
             CallKitManager.sharedInstance().reportIncomingCallForNonCallKitDevices(withPushNotification: pushNotification, completion: completion)
         }
@@ -161,7 +161,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         CallKitManager.sharedInstance().reportIncomingCallForOldAccount(completion: completion)
     }
 
-    public func showLocalNotification(forChatNotification notification: NCNotification, forAccountId accountId: String) {
+    public func showLocalNotification(forChatNotification notification: TalkNCNotification, forAccountId accountId: String) {
         let content = UNMutableNotificationContent()
         content.title = notification.chatMessageTitle
         content.body = notification.message
@@ -385,15 +385,15 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         // Push notification
         let notificationString = userInfo["pushNotification"] as? String
         let notificationAccountId = userInfo["accountId"] as? String
-        var pushNotification: NCPushNotification?
+        var pushNotification: TalkNCPushNotification?
         if let notificationString {
-            pushNotification = NCPushNotification(fromDecryptedString: notificationString, withAccountId: notificationAccountId)
+            pushNotification = TalkNCPushNotification(fromDecryptedString: notificationString, withAccountId: notificationAccountId)
         }
 
         // Server notification (only available if the Notification Service Extension was able to fetch it)
         let serverNotificationDict = userInfo["serverNotification"] as? [String: Any]
         let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: notificationAccountId ?? "")
-        let serverNotification = NCNotification(dictionary: serverNotificationDict)
+        let serverNotification = TalkNCNotification(dictionary: serverNotificationDict)
 
         // Update push notification with server notification
         pushNotification?.threadId = serverNotification?.threadId ?? 0
@@ -419,7 +419,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         completionHandler()
     }
 
-    private func handlePushNotificationResponse(withUserText pushNotification: NCPushNotification) {
+    private func handlePushNotificationResponse(withUserText pushNotification: TalkNCPushNotification) {
         NSLog("Received push-notification with user input -> sending chat message")
 
         guard let pushAccount = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: pushNotification.accountId) else {
@@ -461,7 +461,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    private func handlePushNotificationResponseForFederation(_ serverNotification: NCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
+    private func handlePushNotificationResponseForFederation(_ serverNotification: TalkNCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
         guard let account, let serverNotification else {
             return
         }
@@ -514,7 +514,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    private func handlePushNotificationResponseForRecording(_ serverNotification: NCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
+    private func handlePushNotificationResponseForRecording(_ serverNotification: TalkNCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
         guard let account, let serverNotification else {
             return
         }
@@ -566,7 +566,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
 
             if notificationActions.isEmpty {
                 // Make sure that we have at least a way to dismiss the notification, if there are no actions
-                let okButton = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+                let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
                 alert.addAction(okButton)
             }
 
@@ -576,7 +576,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    private func handlePushNotificationResponseForReminder(_ serverNotification: NCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
+    private func handlePushNotificationResponseForReminder(_ serverNotification: TalkNCNotification?, withActionIdentifier actionIdentifier: String, forAccount account: TalkAccount?) {
         guard let account, let serverNotification else {
             return
         }
@@ -606,7 +606,7 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    private func handlePushNotificationResponse(_ pushNotification: NCPushNotification) {
+    private func handlePushNotificationResponse(_ pushNotification: TalkNCPushNotification) {
         if NCRoomsManager.shared.callViewController != nil {
             return
         }

@@ -328,10 +328,10 @@ class BaseChatTableViewCell: UITableViewCell, AudioPlayerViewDelegate, Reactions
             var editedString = ""
 
             if message.lastEditActorId == message.actorId, message.lastEditActorType == "users" {
-                editedString = NSLocalizedString("edited", comment: "A message was edited")
+                editedString = TalkLocalizedString("edited", comment: "A message was edited")
                 editedString = " (\(editedString))"
             } else {
-                editedString = NSLocalizedString("edited by", comment: "A message was edited by ...")
+                editedString = TalkLocalizedString("edited by", comment: "A message was edited by ...")
                 editedString = " (\(editedString) \(lastEditActorDisplayName))"
             }
 
@@ -708,10 +708,10 @@ class BaseChatTableViewCell: UITableViewCell, AudioPlayerViewDelegate, Reactions
     func showThreadRepliesButton() {
         let replies = message?.threadReplies ?? 0
         if replies > 0 {
-            let repliesString = String.localizedStringWithFormat(NSLocalizedString("%ld replies", comment: "Replies in a thread"), replies)
+            let repliesString = String.localizedStringWithFormat(TalkLocalizedString("%ld replies", comment: "Replies in a thread"), replies)
             self.threadRepliesButton.setTitle(repliesString, for: .normal)
         } else {
-            self.threadRepliesButton.setTitle(NSLocalizedString("Reply", comment: "Action to reply to a message"), for: .normal)
+            self.threadRepliesButton.setTitle(TalkLocalizedString("Reply", comment: "Action to reply to a message"), for: .normal)
         }
 
         self.reactionPart.isHidden = false
@@ -774,7 +774,7 @@ class BaseChatTableViewCell: UITableViewCell, AudioPlayerViewDelegate, Reactions
                   let userActions = userActionsDict["actions"] as? [[String: String]],
                   let userId = userActionsDict["userId"] as? String
             else {
-                let errorAction = UIAction(title: NSLocalizedString("No actions available", comment: "")) { _ in }
+                let errorAction = UIAction(title: TalkLocalizedString("No actions available", comment: "")) { _ in }
                 errorAction.attributes = .disabled
                 completionBlock([errorAction])
 

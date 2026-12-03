@@ -82,7 +82,7 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
                    let shareConfirmationVC = ShareConfirmationViewController(room: room, thread: nil, account: intentAccount, serverCapabilities: serverCapabilities) {
 
                     shareConfirmationVC.delegate = self
-                    shareConfirmationVC.isModal = true
+                    shareConfirmationVC.talkIsModal = true
                     self.setSharedItems(to: shareConfirmationVC)
                     self.navigationController?.pushViewController(shareConfirmationVC, animated: true)
 
@@ -117,10 +117,10 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = forwarding ? NSLocalizedString("Forward to", comment: "") : NSLocalizedString("Share with", comment: "")
+        self.navigationItem.title = forwarding ? TalkLocalizedString("Forward to", comment: "") : TalkLocalizedString("Share with", comment: "")
 
         let cancelButton = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelButtonPressed))
-        cancelButton.accessibilityHint = NSLocalizedString("Double tap to dismiss sharing options", comment: "")
+        cancelButton.accessibilityHint = TalkLocalizedString("Double tap to dismiss sharing options", comment: "")
         self.navigationController?.navigationBar.topItem?.leftBarButtonItem = cancelButton
 
         // Place resultTableViewController correctly
@@ -128,14 +128,14 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
 
         roomsBackgroundView = PlaceholderView()
         roomsBackgroundView.setImage(UIImage(named: "conversations-placeholder"))
-        roomsBackgroundView.placeholderTextView.text = NSLocalizedString("You are not part of any conversation", comment: "")
+        roomsBackgroundView.placeholderTextView.text = TalkLocalizedString("You are not part of any conversation", comment: "")
         roomsBackgroundView.placeholderView.isHidden = !rooms.isEmpty
         roomsBackgroundView.loadingView.isHidden = true
         self.tableView.backgroundView = roomsBackgroundView
 
         roomSearchBackgroundView = PlaceholderView()
         roomSearchBackgroundView.setImage(UIImage(named: "conversations-placeholder"))
-        roomSearchBackgroundView.placeholderTextView.text = NSLocalizedString("No results found", comment: "")
+        roomSearchBackgroundView.placeholderTextView.text = TalkLocalizedString("No results found", comment: "")
         roomSearchBackgroundView.placeholderView.isHidden = true
         roomSearchBackgroundView.loadingView.isHidden = true
         resultTableViewController.tableView.backgroundView = roomSearchBackgroundView
@@ -201,8 +201,8 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
         let profileButton = UIButton(type: .custom)
         profileButton.addTarget(self, action: #selector(showAccountSelector), for: .touchUpInside)
         profileButton.frame = CGRect(x: 0, y: 0, width: 30, height: 30)
-        profileButton.accessibilityLabel = NSLocalizedString("User profile and settings", comment: "")
-        profileButton.accessibilityHint = NSLocalizedString("Double tap to go to user profile and application settings", comment: "")
+        profileButton.accessibilityLabel = TalkLocalizedString("User profile and settings", comment: "")
+        profileButton.accessibilityHint = TalkLocalizedString("Double tap to go to user profile and application settings", comment: "")
 
         if let profileImage = NCAPIController.sharedInstance().userProfileImage(forAccount: account, withStyle: self.traitCollection.userInterfaceStyle) {
             let format = UIGraphicsImageRendererFormat()
@@ -260,7 +260,7 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
     @objc private func showAccountSelector() {
         guard let realm else { return }
 
-        let optionsActionSheet = UIAlertController(title: NSLocalizedString("Accounts", comment: ""), message: nil, preferredStyle: .actionSheet)
+        let optionsActionSheet = UIAlertController(title: TalkLocalizedString("Accounts", comment: ""), message: nil, preferredStyle: .actionSheet)
 
         for case let managedAccount as TalkAccount in TalkAccount.allObjects(in: realm) {
             let account = TalkAccount(value: managedAccount)
@@ -276,7 +276,7 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
             optionsActionSheet.addAction(action)
         }
 
-        optionsActionSheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
+        optionsActionSheet.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel))
 
         // Presentation on iPads
         optionsActionSheet.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItem
@@ -481,18 +481,18 @@ class ShareViewController: UITableViewController, UISearchControllerDelegate, UI
     // MARK: - Alerts
 
     private func showChatPermissionAlert() {
-        self.showAlert(title: NSLocalizedString("Cannot share to conversation", comment: ""),
-                       message: NSLocalizedString("Either you don't have chat permission or the conversation is read-only.", comment: ""))
+        self.showAlert(title: TalkLocalizedString("Cannot share to conversation", comment: ""),
+                       message: TalkLocalizedString("Either you don't have chat permission or the conversation is read-only.", comment: ""))
     }
 
     private func showFederatedAlert() {
-        self.showAlert(title: NSLocalizedString("Cannot share to conversation", comment: ""),
-                       message: NSLocalizedString("Sharing to a federated conversation is not supported.", comment: ""))
+        self.showAlert(title: TalkLocalizedString("Cannot share to conversation", comment: ""),
+                       message: TalkLocalizedString("Sharing to a federated conversation is not supported.", comment: ""))
     }
 
     private func showAlert(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
 
         self.present(alert, animated: true)
     }

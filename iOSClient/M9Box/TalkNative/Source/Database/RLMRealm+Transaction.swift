@@ -19,7 +19,7 @@ extension RLMRealm {
         let bgTask = BGTaskHelper.startBackgroundTask(withName: name)
         defer { bgTask.stopBackgroundTask() }
 
-        let realm = RLMRealm.default()
+        let realm = M9TalkRealm.default
         var result: T?
 
         do {

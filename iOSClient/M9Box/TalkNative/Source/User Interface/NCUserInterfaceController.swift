@@ -16,7 +16,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
 
     private var loginViewController: LoginViewController?
     private var authViewController: AuthenticationViewController?
-    private var pendingPushNotification: NCPushNotification?
+    private var pendingPushNotification: TalkNCPushNotification?
     private var pendingCallKitCall: [String: Any]?
     private var pendingLocalNotification: [AnyHashable: Any]?
     private var pendingURL: NSURLComponents?
@@ -90,11 +90,11 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentLoggedOutInvalidCredentialsAlert() {
-        let alert = UIAlertController(title: NSLocalizedString("Logged out", comment: ""),
-                                      message: NSLocalizedString("Credentials for this account were no longer valid", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Logged out", comment: ""),
+                                      message: TalkLocalizedString("Credentials for this account were no longer valid", comment: ""),
                                       preferredStyle: .alert)
 
-        let okButton = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { _ in
             // Check the app state here, as this alert may have blocked the login view from being presented (if no other accounts are configured)
             NCConnectionController.shared.checkAppState()
         }
@@ -104,20 +104,20 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentOfflineWarningAlert() {
-        let alert = UIAlertController(title: NSLocalizedString("Disconnected", comment: ""),
-                                      message: NSLocalizedString("It seems that there is no internet connection.", comment: ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Disconnected", comment: ""),
+                                      message: TalkLocalizedString("It seems that there is no internet connection.", comment: ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         mainViewController.present(alert, animated: true)
     }
 
     func presentTalkNotInstalledWarningAlert() {
-        let alert = UIAlertController(title: String(format: NSLocalizedString("%@ not installed", comment: "{app name} is not installed"), talkAppName),
-                                      message: String(format: NSLocalizedString("It seems that %@ is not installed in your server.", comment: "It seems that {app name} is not installed in your server."), talkAppName),
+        let alert = UIAlertController(title: String(format: TalkLocalizedString("%@ not installed", comment: "{app name} is not installed"), talkAppName),
+                                      message: String(format: TalkLocalizedString("It seems that %@ is not installed in your server.", comment: "It seems that {app name} is not installed in your server."), talkAppName),
                                       preferredStyle: .alert)
 
-        let okButton = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
             self?.logOutCurrentUser()
         }
 
@@ -126,11 +126,11 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentTalkOutdatedWarningAlert() {
-        let alert = UIAlertController(title: String(format: NSLocalizedString("%@ version not supported", comment: "{app name} version not supported"), talkAppName),
-                                      message: String(format: NSLocalizedString("Please update your server with the latest %@ version available.", comment: "Please update your server with the latest {app name} version available."), talkAppName),
+        let alert = UIAlertController(title: String(format: TalkLocalizedString("%@ version not supported", comment: "{app name} version not supported"), talkAppName),
+                                      message: String(format: TalkLocalizedString("Please update your server with the latest %@ version available.", comment: "Please update your server with the latest {app name} version available."), talkAppName),
                                       preferredStyle: .alert)
 
-        let okButton = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
             self?.logOutCurrentUser()
         }
 
@@ -139,11 +139,11 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentAccountNotConfiguredAlert(forUser user: String?, inServer server: String?) {
-        let alert = UIAlertController(title: NSLocalizedString("Account not configured", comment: ""),
-                                      message: String(format: NSLocalizedString("There is no account for user %@ in server %@ configured in this app.", comment: ""), user ?? "", server ?? ""),
+        let alert = UIAlertController(title: TalkLocalizedString("Account not configured", comment: ""),
+                                      message: String(format: TalkLocalizedString("There is no account for user %@ in server %@ configured in this app.", comment: ""), user ?? "", server ?? ""),
                                       preferredStyle: .alert)
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alert.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         mainViewController.present(alert, animated: true)
     }
 
@@ -152,7 +152,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         let accountId = notification.userInfo?["accountId"] as? String
 
         if let accountId, activeAccount.accountId == accountId {
-            NotificationPresenter.shared().present(text: NSLocalizedString("Server is currently in maintenance mode", comment: ""), dismissAfterDelay: 4.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Server is currently in maintenance mode", comment: ""), dismissAfterDelay: 4.0, includedStyle: .error)
         }
     }
 
@@ -183,7 +183,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         NotificationCenter.default.post(name: .NCLocalNotificationJoinChat, object: self, userInfo: userInfo)
     }
 
-    func presentChat(for pushNotification: NCPushNotification) {
+    func presentChat(for pushNotification: TalkNCPushNotification) {
         if NCConnectionController.shared.appState != .ready {
             waitingForServerCapabilities = true
             pendingPushNotification = pushNotification
@@ -194,7 +194,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         NotificationCenter.default.post(name: .NCPushNotificationJoinChat, object: self, userInfo: userInfo)
     }
 
-    func presentAlert(for pushNotification: NCPushNotification) {
+    func presentAlert(for pushNotification: TalkNCPushNotification) {
         if NCConnectionController.shared.appState != .ready {
             waitingForServerCapabilities = true
             pendingPushNotification = pushNotification
@@ -202,20 +202,20 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         }
 
         let alert = UIAlertController(title: pushNotification.bodyForRemoteAlerts(),
-                                      message: NSLocalizedString("Do you want to join this call?", comment: ""),
+                                      message: TalkLocalizedString("Do you want to join this call?", comment: ""),
                                       preferredStyle: .alert)
 
-        let joinAudioButton = UIAlertAction(title: NSLocalizedString("Join call (audio only)", comment: ""), style: .default) { _ in
+        let joinAudioButton = UIAlertAction(title: TalkLocalizedString("Join call (audio only)", comment: ""), style: .default) { _ in
             let userInfo = ["pushNotification": pushNotification]
             NotificationCenter.default.post(name: .NCPushNotificationJoinAudioCallAccepted, object: self, userInfo: userInfo)
         }
 
-        let joinVideoButton = UIAlertAction(title: NSLocalizedString("Join call with video", comment: ""), style: .default) { _ in
+        let joinVideoButton = UIAlertAction(title: TalkLocalizedString("Join call with video", comment: ""), style: .default) { _ in
             let userInfo = ["pushNotification": pushNotification]
             NotificationCenter.default.post(name: .NCPushNotificationJoinVideoCallAccepted, object: self, userInfo: userInfo)
         }
 
-        let cancelButton = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel)
+        let cancelButton = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel)
 
         joinAudioButton.setValue(UIImage(systemName: "phone"), forKey: "image")
         joinVideoButton.setValue(UIImage(systemName: "video"), forKey: "image")
@@ -250,7 +250,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
 
     func presentAlert(withTitle title: String, withMessage message: String?) {
         let alertDialog = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alertDialog.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        alertDialog.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         presentAlertViewController(alertDialog)
     }
 
@@ -340,7 +340,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
 
             self.popToConversationsList()
 
-            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+            let storyboard = UIStoryboard(name: "TalkMain", bundle: nil)
             let settingsNC = storyboard.instantiateViewController(withIdentifier: "settingsNC")
             self.mainViewController.present(settingsNC, animated: true)
         }
@@ -354,7 +354,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         let items = [roomLinkURL]
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
 
-        let emailSubject = String(format: NSLocalizedString("%@ invitation", comment: ""), talkAppName)
+        let emailSubject = String(format: TalkLocalizedString("%@ invitation", comment: ""), talkAppName)
         controller.setValue(emailSubject, forKey: "subject")
 
         // Presentation on iPads
@@ -378,18 +378,18 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
 
     func presentVoiceRoomJoinAlert(for room: NCRoom) {
         let alert = UIAlertController(title: room.displayName,
-                                      message: NSLocalizedString("How do you want to join the call?", comment: ""),
+                                      message: TalkLocalizedString("How do you want to join the call?", comment: ""),
                                       preferredStyle: .actionSheet)
 
-        let audioAction = UIAlertAction(title: NSLocalizedString("Audio only", comment: "Join a call in audio only mode"), style: .default) { _ in
+        let audioAction = UIAlertAction(title: TalkLocalizedString("Audio only", comment: "Join a call in audio only mode"), style: .default) { _ in
             self.startCall(in: room, withVideo: false)
         }
 
-        let videoAction = UIAlertAction(title: NSLocalizedString("Video call", comment: "Join a call in video call mode"), style: .default) { _ in
+        let videoAction = UIAlertAction(title: TalkLocalizedString("Video call", comment: "Join a call in video call mode"), style: .default) { _ in
             self.startCall(in: room, withVideo: true)
         }
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel)
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel)
 
         audioAction.setValue(UIImage(systemName: "mic"), forKey: "image")
         videoAction.setValue(UIImage(systemName: "video"), forKey: "image")
@@ -418,16 +418,16 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentRecordingConsentAlert(for room: NCRoom, confirmed completion: ((Bool) -> Void)?) {
-        let title = "⚠️ " + NSLocalizedString("The call might be recorded", comment: "")
-        let message = NSLocalizedString("The recording might include your voice, video from camera, and screen share. Your consent is required before joining the call.", comment: "")
+        let title = "⚠️ " + TalkLocalizedString("The call might be recorded", comment: "")
+        let message = TalkLocalizedString("The recording might include your voice, video from camera, and screen share. Your consent is required before joining the call.", comment: "")
 
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
 
-        let joinAction = UIAlertAction(title: NSLocalizedString("Give consent and join call", comment: "Give consent to the recording of the call and join that call"), style: .default) { _ in
+        let joinAction = UIAlertAction(title: TalkLocalizedString("Give consent and join call", comment: "Give consent to the recording of the call and join that call"), style: .default) { _ in
             completion?(true)
         }
 
-        let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+        let cancelAction = UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
             completion?(false)
         }
 
@@ -483,9 +483,9 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
 
         switch connectionState {
         case .disconnected:
-            NotificationPresenter.shared().present(text: NSLocalizedString("Network not available", comment: ""), dismissAfterDelay: 4.0, includedStyle: .error)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Network not available", comment: ""), dismissAfterDelay: 4.0, includedStyle: .error)
         case .connected:
-            NotificationPresenter.shared().present(text: NSLocalizedString("Network available", comment: ""), dismissAfterDelay: 4.0, includedStyle: .success)
+            NotificationPresenter.shared().present(text: TalkLocalizedString("Network available", comment: ""), dismissAfterDelay: 4.0, includedStyle: .success)
         default:
             break
         }

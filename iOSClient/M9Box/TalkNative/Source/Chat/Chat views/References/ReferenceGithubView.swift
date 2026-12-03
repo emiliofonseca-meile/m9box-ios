@@ -93,14 +93,14 @@ import Foundation
 
         if let type = reference["github_type"] as? String {
             if type == "pr-error" || type == "issue-error" {
-                referenceTitle.text = NSLocalizedString("GitHub API error", comment: "")
+                referenceTitle.text = TalkLocalizedString("GitHub API error", comment: "")
 
                 if let bodyDict = reference["body"] as? [String: String],
                     let body = bodyDict["message"] {
 
                     referenceBody.text = body
                 } else {
-                    referenceBody.text = NSLocalizedString("Unknown error", comment: "")
+                    referenceBody.text = TalkLocalizedString("Unknown error", comment: "")
                 }
 
                 referenceTypeIcon.image = UIImage(named: "github")?.withTintColor(UIColor.systemGray)
@@ -118,7 +118,7 @@ import Foundation
         if let body = reference["body"] as? String {
             referenceBody.text = body
         } else {
-            referenceBody.text = NSLocalizedString("No description provided", comment: "")
+            referenceBody.text = TalkLocalizedString("No description provided", comment: "")
         }
     }
 }

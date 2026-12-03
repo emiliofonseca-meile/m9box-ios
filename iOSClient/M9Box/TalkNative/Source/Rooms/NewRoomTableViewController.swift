@@ -50,7 +50,7 @@ enum NewRoomOption: Int {
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("New conversation", comment: "")
+        self.navigationItem.title = TalkLocalizedString("New conversation", comment: "")
 
         self.resultTableViewController.tableView.delegate = self
         self.searchController.searchResultsUpdater = self
@@ -163,11 +163,11 @@ enum NewRoomOption: Int {
             switch option {
             case .createNewRoom:
                 newRoomOptionCell = tableView.dequeueReusableCell(withIdentifier: "NewGroupRoomCellIdentifier") ?? UITableViewCell(style: .default, reuseIdentifier: "NewGroupRoomCellIdentifier")
-                newRoomOptionCell.textLabel?.text = NSLocalizedString("Create a new conversation", comment: "")
+                newRoomOptionCell.textLabel?.text = TalkLocalizedString("Create a new conversation", comment: "")
                 newRoomOptionCell.imageView?.image = UIImage(systemName: "bubble")
             case .joinOpenRoom:
                 newRoomOptionCell = tableView.dequeueReusableCell(withIdentifier: "ListOpenRoomsCellIdentifier") ?? UITableViewCell(style: .default, reuseIdentifier: "ListOpenRoomsCellIdentifier")
-                newRoomOptionCell.textLabel?.text = NSLocalizedString("Join open conversations", comment: "")
+                newRoomOptionCell.textLabel?.text = TalkLocalizedString("Join open conversations", comment: "")
                 newRoomOptionCell.imageView?.image = UIImage(systemName: "list.bullet")
             }
 

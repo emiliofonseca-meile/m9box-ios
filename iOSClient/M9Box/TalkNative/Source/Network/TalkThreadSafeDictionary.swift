@@ -7,7 +7,7 @@ import Foundation
 
 /// NSCache is thread safe as well, but it evicts when the app moves to the background, which loses the
 /// identity of values that callers keep a reference to. Ref https://github.com/nextcloud/spreed/issues/19197
-class ThreadSafeDictionary<Key: Hashable, Value> {
+class TalkThreadSafeDictionary<Key: Hashable, Value> {
 
     private var storage = [Key: Value]()
     private let lock = NSLock()

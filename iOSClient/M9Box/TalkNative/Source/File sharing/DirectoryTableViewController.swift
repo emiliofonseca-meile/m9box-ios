@@ -48,7 +48,7 @@ class DirectoryTableViewController: UITableViewController {
 
         // Directory placeholder view
         directoryBackgroundView.setImage(UIImage(named: "folder-placeholder"))
-        directoryBackgroundView.placeholderTextView.text = NSLocalizedString("No files in here", comment: "")
+        directoryBackgroundView.placeholderTextView.text = TalkLocalizedString("No files in here", comment: "")
         directoryBackgroundView.placeholderView.isHidden = true
         directoryBackgroundView.loadingView.startAnimating()
         self.tableView.backgroundView = directoryBackgroundView
@@ -77,14 +77,14 @@ class DirectoryTableViewController: UITableViewController {
     private func addMenuToSortingButton() {
         let preferredSorting = NCSettingsController.sharedInstance().getPreferredFileSorting()
 
-        let alphabeticalAction = UIAction(title: NSLocalizedString("Alphabetical order", comment: ""), image: UIImage(systemName: "character.square")) { [weak self] _ in
+        let alphabeticalAction = UIAction(title: TalkLocalizedString("Alphabetical order", comment: ""), image: UIImage(systemName: "character.square")) { [weak self] _ in
             NCSettingsController.sharedInstance().setPreferredFileSorting(.alphabeticalSorting)
             self?.sortItemsInDirectory()
         }
 
         alphabeticalAction.state = preferredSorting == .alphabeticalSorting ? .on : .off
 
-        let modificationDateAction = UIAction(title: NSLocalizedString("Modification date", comment: ""), image: UIImage(systemName: "clock")) { [weak self] _ in
+        let modificationDateAction = UIAction(title: TalkLocalizedString("Modification date", comment: ""), image: UIImage(systemName: "clock")) { [weak self] _ in
             NCSettingsController.sharedInstance().setPreferredFileSorting(.modificationDateSorting)
             self?.sortItemsInDirectory()
         }
@@ -210,20 +210,20 @@ class DirectoryTableViewController: UITableViewController {
 
     private func showConfirmationDialogForSharingItem(withPath path: String, andName name: String) {
         let confirmDialog = UIAlertController(title: name,
-                                              message: String(format: NSLocalizedString("Do you want to share '%@' in the conversation?", comment: ""), name),
+                                              message: String(format: TalkLocalizedString("Do you want to share '%@' in the conversation?", comment: ""), name),
                                               preferredStyle: .alert)
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Share", comment: "Button to share a file into the conversation"), style: .default) { [weak self] _ in
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Share", comment: "Button to share a file into the conversation"), style: .default) { [weak self] _ in
             self?.shareFile(withPath: path)
         })
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("Cancel", comment: ""), style: .cancel))
         self.present(confirmDialog, animated: true)
     }
 
     private func showErrorSharingItem() {
-        let confirmDialog = UIAlertController(title: NSLocalizedString("Could not share file", comment: ""),
-                                              message: NSLocalizedString("An error occurred while sharing the file", comment: ""),
+        let confirmDialog = UIAlertController(title: TalkLocalizedString("Could not share file", comment: ""),
+                                              message: TalkLocalizedString("An error occurred while sharing the file", comment: ""),
                                               preferredStyle: .alert)
-        confirmDialog.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        confirmDialog.addAction(UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default))
         self.present(confirmDialog, animated: true)
     }
 

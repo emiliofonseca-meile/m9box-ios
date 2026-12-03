@@ -17,10 +17,10 @@ class MessageSeparatorTableViewCell: UITableViewCell {
 
     public static let unreadMessagesSeparatorId = -99
     public static let unreadMessagesWithSummarySeparatorId = -98
-    public static let unreadMessagesSeparatorText = NSLocalizedString("Unread messages", comment: "")
+    public static let unreadMessagesSeparatorText = TalkLocalizedString("Unread messages", comment: "")
 
     public static let chatBlockSeparatorId = -97
-    public static let chatBlockSeparatorText = NSLocalizedString("Some messages not shown, will be downloaded when online", comment: "")
+    public static let chatBlockSeparatorText = TalkLocalizedString("Some messages not shown, will be downloaded when online", comment: "")
 
     public lazy var separatorLabel = {
         let label = UILabel()
@@ -38,7 +38,7 @@ class MessageSeparatorTableViewCell: UITableViewCell {
     private lazy var summaryButton: UIButton = {
         let button = NCButton(frame: .zero)
 
-        button.setTitle(NSLocalizedString("Generate summary", comment: ""), for: .normal)
+        button.setTitle(TalkLocalizedString("Generate summary", comment: ""), for: .normal)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.tintColor = button.titleColor(for: .normal)
         button.configuration?.image = UIImage(named: "ai-creation")

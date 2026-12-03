@@ -215,10 +215,10 @@ private class RoomTagChipControl: UIControl {
         self.accessibilityTraits = selected ? [.button, .selected] : [.button]
 
         if chip.unreadCount > 0 {
-            let format = NSLocalizedString("%ld conversations with unread messages", comment: "Accessibility label for unread counter on a tag filter")
+            let format = TalkLocalizedString("%ld conversations with unread messages", comment: "Accessibility label for unread counter on a tag filter")
             self.accessibilityValue = String.localizedStringWithFormat(format, chip.unreadCount)
         } else if chip.showsUnreadDot {
-            self.accessibilityValue = NSLocalizedString("Unread mentions", comment: "")
+            self.accessibilityValue = TalkLocalizedString("Unread mentions", comment: "")
         }
     }
 

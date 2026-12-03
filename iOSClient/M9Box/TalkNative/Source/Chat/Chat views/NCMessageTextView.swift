@@ -14,7 +14,7 @@ class NCMessageTextView: SLKTextView {
 
         self.backgroundColor = NCAppBranding.backgroundColor()
 
-        self.placeholder = NSLocalizedString("Write message, @ to mention someone …", comment: "")
+        self.placeholder = TalkLocalizedString("Write message, @ to mention someone …", comment: "")
         self.placeholderColor = NCAppBranding.placeholderColor()
     }
 

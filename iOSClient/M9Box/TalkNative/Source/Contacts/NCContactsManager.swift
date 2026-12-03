@@ -98,10 +98,10 @@ class NCContactsManager: NSObject {
             }
 
             // Delete old contacts and the nc contacts matched with them
-            let managedABContactsToBeDeleted = ABContact.objects(with: NSPredicate(format: "lastUpdate != %ld", timestamp))
+            let managedABContactsToBeDeleted = ABContact.objects(in: M9TalkRealm.default, with: NSPredicate(format: "lastUpdate != %ld", timestamp))
 
             for case let managedABContact as ABContact in managedABContactsToBeDeleted {
-                realm.deleteObjects(NCContact.objects(with: NSPredicate(format: "identifier = %@", managedABContact.identifier)))
+                realm.deleteObjects(NCContact.objects(in: M9TalkRealm.default, with: NSPredicate(format: "identifier = %@", managedABContact.identifier)))
             }
 
             realm.deleteObjects(managedABContactsToBeDeleted)
@@ -142,7 +142,7 @@ class NCContactsManager: NSObject {
                 }
 
                 // Delete old contacts
-                realm.deleteObjects(NCContact.objects(with: NSPredicate(format: "accountId = %@ AND lastUpdate != %ld", accountId, updateTimestamp)))
+                realm.deleteObjects(NCContact.objects(in: M9TalkRealm.default, with: NSPredicate(format: "accountId = %@ AND lastUpdate != %ld", accountId, updateTimestamp)))
 
                 // Update last sync for account
                 let managedAccount = TalkAccount.objects(where: "accountId = %@", accountId).firstObject() as? TalkAccount
@@ -159,13 +159,13 @@ class NCContactsManager: NSObject {
         RLMRealm.writeTransaction { realm in
             // Remove stored contacts for active account
             if let account = TalkAccount.objects(where: "active = true").firstObject() as? TalkAccount {
-                realm.deleteObjects(NCContact.objects(with: NSPredicate(format: "accountId = %@", account.accountId)))
+                realm.deleteObjects(NCContact.objects(in: M9TalkRealm.default, with: NSPredicate(format: "accountId = %@", account.accountId)))
                 account.lastContactSync = 0
             }
 
             // If there are no other account with contact sync enabled -> delete address book copy
             if TalkAccount.objects(where: "hasContactSyncEnabled = true AND active = false").firstObject() == nil {
-                realm.deleteObjects(ABContact.allObjects())
+                realm.deleteObjects(ABContact.allObjects(in: M9TalkRealm.default))
             }
         }
     }

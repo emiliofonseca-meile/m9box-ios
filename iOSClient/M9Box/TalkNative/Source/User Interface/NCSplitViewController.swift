@@ -59,7 +59,7 @@
             getActiveChatViewController()?.leaveChat()
 
             // Make sure the chatViewController gets properly deallocated
-            let placeholderViewController = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
+            let placeholderViewController = UIStoryboard(name: "TalkMain", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
             navController.setViewControllers([placeholderViewController], animated: false)
 
             // Don't reuse the placeholder from above: moving it into the new navigation controller
@@ -67,7 +67,7 @@
             // reference the old navigation controller as secondary column content and crashes with
             // "Cannot display a nested UINavigationController with zero viewControllers"
             // when collapsing again (see #2328)
-            let newPlaceholderViewController = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
+            let newPlaceholderViewController = UIStoryboard(name: "TalkMain", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
             let navController = UINavigationController(rootViewController: newPlaceholderViewController)
             setViewController(navController, for: .secondary)
 
@@ -174,7 +174,7 @@
             return
         }
 
-        let placeholderViewController = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
+        let placeholderViewController = UIStoryboard(name: "TalkMain", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
         self.showDetailViewController(placeholderViewController, sender: nil)
     }
 
@@ -214,7 +214,7 @@
         if let navController = self.viewController(for: .secondary) as? UINavigationController,
            navController.viewControllers.isEmpty {
 
-            let placeholderViewController = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
+            let placeholderViewController = UIStoryboard(name: "TalkMain", bundle: nil).instantiateViewController(withIdentifier: "placeholderChatViewController")
             navController.setViewControllers([placeholderViewController], animated: false)
         }
 

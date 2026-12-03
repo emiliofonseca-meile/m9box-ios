@@ -55,7 +55,7 @@ class UserProfileTableViewController: UITableViewController, DetailedOptionsSele
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Profile", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Profile", comment: "")
 
         self.tableView.tableHeaderView = self.avatarHeaderView()
         self.showEditButton()
@@ -76,7 +76,7 @@ class UserProfileTableViewController: UITableViewController, DetailedOptionsSele
 
         if navigationController?.viewControllers.first == self {
             let barButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-            barButtonItem.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+            barButtonItem.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
                 self.dismiss(animated: true)
             })
             self.navigationItem.leftBarButtonItems = [barButtonItem]
@@ -151,7 +151,7 @@ class UserProfileTableViewController: UITableViewController, DetailedOptionsSele
         let sections = self.getProfileSections()
         let profileSection = sections[section]
         if profileSection == ProfileSection.kProfileSectionEmail.rawValue {
-            return NSLocalizedString("For password reset and notifications", comment: "")
+            return TalkLocalizedString("For password reset and notifications", comment: "")
         }
         return nil
     }
@@ -169,7 +169,7 @@ class UserProfileTableViewController: UITableViewController, DetailedOptionsSele
                                      interactionEnabled: editableFields.contains(UserProfileField.email),
                                      keyBoardType: .emailAddress,
                                      autocapitalizationType: .none,
-                                     placeHolder: NSLocalizedString("Your email address", comment: ""))
+                                     placeHolder: TalkLocalizedString("Your email address", comment: ""))
         case ProfileSection.kProfileSectionPhoneNumber.rawValue:
             let phoneNumber = try? NBPhoneNumberUtil.sharedInstance().parse(account.phone, defaultRegion: nil)
             let text = (phoneNumber != nil) ? try? NBPhoneNumberUtil.sharedInstance().format(phoneNumber, numberFormat: NBEPhoneNumberFormat.INTERNATIONAL) : nil
@@ -178,30 +178,30 @@ class UserProfileTableViewController: UITableViewController, DetailedOptionsSele
                                      interactionEnabled: false,
                                      keyBoardType: .phonePad,
                                      autocapitalizationType: .none,
-                                     placeHolder: NSLocalizedString("Your phone number", comment: ""))
+                                     placeHolder: TalkLocalizedString("Your phone number", comment: ""))
         case ProfileSection.kProfileSectionAddress.rawValue:
             return textInputCellWith(text: account.address,
                                      tag: kAddressTextFieldTag,
                                      interactionEnabled: editableFields.contains(UserProfileField.address),
-                                     placeHolder: NSLocalizedString("Your postal address", comment: ""))
+                                     placeHolder: TalkLocalizedString("Your postal address", comment: ""))
         case ProfileSection.kProfileSectionWebsite.rawValue:
             return textInputCellWith(text: account.website,
                                      tag: kWebsiteTextFieldTag,
                                      interactionEnabled: editableFields.contains(UserProfileField.website),
                                      keyBoardType: .URL,
                                      autocapitalizationType: .none,
-                                     placeHolder: NSLocalizedString("Link https://…", comment: ""))
+                                     placeHolder: TalkLocalizedString("Link https://…", comment: ""))
         case ProfileSection.kProfileSectionTwitter.rawValue:
             return textInputCellWith(text: account.twitter,
                                      tag: kTwitterTextFieldTag,
                                      interactionEnabled: editableFields.contains(UserProfileField.twitter),
                                      keyBoardType: .emailAddress,
                                      autocapitalizationType: .none,
-                                     placeHolder: NSLocalizedString("Twitter handle @…", comment: ""))
+                                     placeHolder: TalkLocalizedString("Twitter handle @…", comment: ""))
         case ProfileSection.kProfileSectionSummary.rawValue:
             return summaryCellForRow(row: indexPath.row)
         case ProfileSection.kProfileSectionRemoveAccount.rawValue:
-            let actionTitle = multiAccountEnabled.boolValue ? NSLocalizedString("Remove account", comment: "") : NSLocalizedString("Log out", comment: "")
+            let actionTitle = multiAccountEnabled.boolValue ? TalkLocalizedString("Remove account", comment: "") : TalkLocalizedString("Log out", comment: "")
             let actionImage = multiAccountEnabled.boolValue ?
             UIImage(systemName: "trash")?.applyingSymbolConfiguration(iconConfiguration) :
             UIImage(systemName: "arrow.right.square")?.applyingSymbolConfiguration(iconConfiguration)
@@ -250,22 +250,22 @@ extension UserProfileTableViewController {
 
         switch profileSection {
         case ProfileSection.kProfileSectionName.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Full name", comment: ""), buttonTag: kNameTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Full name", comment: ""), buttonTag: kNameTextFieldTag,
                                 enabled: shouldEnableNameAndEmailScopeButton, scopeForImage: account.userDisplayNameScope)
         case ProfileSection.kProfileSectionEmail.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Email", comment: ""), buttonTag: kEmailTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Email", comment: ""), buttonTag: kEmailTextFieldTag,
                                 enabled: shouldEnableNameAndEmailScopeButton, scopeForImage: account.emailScope)
         case ProfileSection.kProfileSectionPhoneNumber.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Phone number", comment: ""), buttonTag: kPhoneTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Phone number", comment: ""), buttonTag: kPhoneTextFieldTag,
                                 enabled: nil, scopeForImage: account.phoneScope)
         case ProfileSection.kProfileSectionAddress.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Address", comment: ""), buttonTag: kAddressTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Address", comment: ""), buttonTag: kAddressTextFieldTag,
                                 enabled: nil, scopeForImage: account.addressScope)
         case ProfileSection.kProfileSectionWebsite.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Website", comment: ""), buttonTag: kWebsiteTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Website", comment: ""), buttonTag: kWebsiteTextFieldTag,
                                 enabled: nil, scopeForImage: account.websiteScope)
         case ProfileSection.kProfileSectionTwitter.rawValue:
-            setupViewForSection(headerView: &headerView, title: NSLocalizedString("Twitter", comment: ""), buttonTag: kTwitterTextFieldTag,
+            setupViewForSection(headerView: &headerView, title: TalkLocalizedString("Twitter", comment: ""), buttonTag: kTwitterTextFieldTag,
                                 enabled: nil, scopeForImage: account.twitterScope)
         default:
             break

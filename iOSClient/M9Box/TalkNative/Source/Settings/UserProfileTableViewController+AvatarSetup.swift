@@ -50,10 +50,10 @@ extension UserProfileTableViewController {
             }
             return
         }
-        let alertTitle = NSLocalizedString("Could not access camera", comment: "")
-        let alertMessage = NSLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
+        let alertTitle = TalkLocalizedString("Could not access camera", comment: "")
+        let alertMessage = TalkLocalizedString("Camera access is not allowed. Check your settings.", comment: "")
         let alert = UIAlertController(title: alertTitle, message: alertMessage, preferredStyle: .alert)
-        let okButton = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okButton = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         alert.addAction(okButton)
         NCUserInterfaceController.sharedInstance().presentAlertViewController(alert)
     }
@@ -85,7 +85,7 @@ extension UserProfileTableViewController {
             if error == nil {
                 self.refreshUserProfile()
             } else {
-                self.showProfileImageError(NSLocalizedString("An error occurred setting profile image", comment: ""))
+                self.showProfileImageError(TalkLocalizedString("An error occurred setting profile image", comment: ""))
                 print("Error removing profile image: \(error.debugDescription)")
             }
         }
@@ -96,7 +96,7 @@ extension UserProfileTableViewController {
             if error == nil {
                 self.refreshUserProfile()
             } else {
-                self.showProfileImageError(NSLocalizedString("An error occurred removing profile image", comment: ""))
+                self.showProfileImageError(TalkLocalizedString("An error occurred removing profile image", comment: ""))
                 print("Error removing profile image: ", error.debugDescription)
             }
         }
@@ -104,7 +104,7 @@ extension UserProfileTableViewController {
 
     func showProfileImageError(_ reason: String) {
         let errorDialog = UIAlertController(title: reason, message: nil, preferredStyle: .alert)
-        let okAction = UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default, handler: nil)
+        let okAction = UIAlertAction(title: TalkLocalizedString("OK", comment: ""), style: .default, handler: nil)
         errorDialog.addAction(okAction)
         self.present(errorDialog, animated: true, completion: nil)
     }

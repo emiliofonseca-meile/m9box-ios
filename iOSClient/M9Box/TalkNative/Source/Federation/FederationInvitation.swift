@@ -19,7 +19,7 @@ import Foundation
     public var remoteServer: String?
     public var remoteConversationName: String?
 
-    init(notification: NCNotification, for accountId: String) {
+    init(notification: TalkNCNotification, for accountId: String) {
         super.init()
 
         self.accountId = accountId

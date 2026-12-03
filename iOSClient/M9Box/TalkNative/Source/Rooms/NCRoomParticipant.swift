@@ -31,8 +31,8 @@ public enum ParticipantRole {
 
     public var localizedName: String {
         switch self {
-        case .owner: return NSLocalizedString("Owner", comment: "Conversation owner, a participant with high-level permissions")
-        case .moderator: return NSLocalizedString("Moderator", comment: "Conversation moderator, a participant with elevated permissions")
+        case .owner: return TalkLocalizedString("Owner", comment: "Conversation owner, a participant with high-level permissions")
+        case .moderator: return TalkLocalizedString("Moderator", comment: "Conversation moderator, a participant with elevated permissions")
         }
     }
 }
@@ -150,20 +150,20 @@ public class NCRoomParticipant: NSObject {
         if detailedNameString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if isGuest {
                 defaultGuestNameUsed = true
-                detailedNameString = NSLocalizedString("Guest", comment: "")
+                detailedNameString = TalkLocalizedString("Guest", comment: "")
             } else {
-                detailedNameString = NSLocalizedString("[Unknown username]", comment: "")
+                detailedNameString = TalkLocalizedString("[Unknown username]", comment: "")
             }
         }
 
         // Bridge bot label
         if isBridgeBotUser {
-            detailedNameString = String(format: NSLocalizedString("%@ (bot)", comment: "'Alice (bot)' - a participant that is a bot, not a person"), detailedNameString)
+            detailedNameString = String(format: TalkLocalizedString("%@ (bot)", comment: "'Alice (bot)' - a participant that is a bot, not a person"), detailedNameString)
         }
 
         // Guest label
         if isGuest, !defaultGuestNameUsed {
-            detailedNameString = String(format: NSLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), detailedNameString)
+            detailedNameString = String(format: TalkLocalizedString("%@ (guest)", comment: "'Alice (guest)' - a participant who is not logged in"), detailedNameString)
         }
 
         return detailedNameString

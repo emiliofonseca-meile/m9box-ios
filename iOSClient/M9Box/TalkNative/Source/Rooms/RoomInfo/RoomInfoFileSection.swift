@@ -17,7 +17,7 @@ struct RoomInfoFileSection: View {
     @State private var isDownloadingPreview: Bool = false
     @State private var isFetchingFileId: Bool = false
 
-    private let openInText = String(format: NSLocalizedString("Open in %@", comment: ""), filesAppName)
+    private let openInText = String(format: TalkLocalizedString("Open in %@", comment: ""), filesAppName)
 
     var body: (some View)? {
         guard room.objectType == NCRoomObjectTypeFile else {
@@ -93,8 +93,8 @@ struct RoomInfoFileSection: View {
                 return
             }
 
-            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: NSLocalizedString("Unable to open file", comment: ""),
-                                                                    withMessage: String(format: NSLocalizedString("An error occurred while opening the file %@", comment: ""), room.name))
+            NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("Unable to open file", comment: ""),
+                                                                    withMessage: String(format: TalkLocalizedString("An error occurred while opening the file %@", comment: ""), room.name))
         }
     }
 }

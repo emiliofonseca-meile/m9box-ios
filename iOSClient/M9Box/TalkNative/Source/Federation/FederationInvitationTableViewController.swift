@@ -32,10 +32,10 @@ class FederationInvitationTableViewController: UITableViewController, Federation
 
         NCAppBranding.styleViewController(self)
 
-        self.navigationItem.title = NSLocalizedString("Pending invitations", comment: "")
+        self.navigationItem.title = TalkLocalizedString("Pending invitations", comment: "")
 
         let barButtonItem = UIBarButtonItem(title: nil, style: .plain, target: nil, action: nil)
-        barButtonItem.primaryAction = UIAction(title: NSLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
+        barButtonItem.primaryAction = UIAction(title: TalkLocalizedString("Close", comment: ""), handler: { [unowned self] _ in
             self.dismiss(animated: true)
         })
         self.navigationItem.leftBarButtonItems = [barButtonItem]
@@ -119,7 +119,7 @@ class FederationInvitationTableViewController: UITableViewController, Federation
 
         NCAPIController.sharedInstance().acceptFederationInvitation(for: invitation.accountId, with: invitation.invitationId) { [weak self] success in
             if !success {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Failed to accept invitation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Failed to accept invitation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             } else {
                 NotificationCenter.default.post(name: .FederationInvitationDidAcceptNotification, object: self, userInfo: nil)
             }
@@ -134,7 +134,7 @@ class FederationInvitationTableViewController: UITableViewController, Federation
 
         NCAPIController.sharedInstance().rejectFederationInvitation(for: invitation.accountId, with: invitation.invitationId) { [weak self] success in
             if !success {
-                NotificationPresenter.shared().present(text: NSLocalizedString("Failed to reject invitation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
+                NotificationPresenter.shared().present(text: TalkLocalizedString("Failed to reject invitation", comment: ""), dismissAfterDelay: 5.0, includedStyle: .error)
             }
 
             self?.getData()
