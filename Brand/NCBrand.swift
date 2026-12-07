@@ -147,6 +147,11 @@ final class NCBrandOptions: @unchecked Sendable {
     }
 
     init() {
+        #if DEBUG
+        // M9: test builds only. Launch argument "-M9NativeCalls YES" turns the native calls on for the run; Release
+        // (the store build) has no such code and the key above stays false.
+        if UserDefaults.standard.bool(forKey: "M9NativeCalls") { talk_native_calls_enabled = true }
+        #endif
         // wrapper AppConfig
         if let configurationManaged = UserDefaults.standard.dictionary(forKey: "com.apple.configuration.managed"), use_AppConfig {
             if let str = configurationManaged[NCGlobal.shared.configuration_brand] as? String {

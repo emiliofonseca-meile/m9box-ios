@@ -273,3 +273,36 @@ private extension String {
         }
     }
 }
+
+#if DEBUG
+// M9: test builds only. One JSON line per sample with the RTP byte counters and the selected candidate pair, no personal
+// data, appended to <tmp>/m9-call-stats.jsonl so a test can prove the media flows in both directions.
+extension CallDebugInfo {
+    static func m9LogStats(of peers: [NCPeerConnection], event: String = "sample") {
+        statistics(of: peers) { reports in
+            var inA = 0, inV = 0, outA = 0, outV = 0
+            var pair = ""
+            for report in reports.values {
+                let all = report.statistics.values
+                for r in all where r.type == "inbound-rtp" {
+                    let b = (r.values["bytesReceived"] as? NSNumber)?.intValue ?? 0
+                    if r.values["kind"] as? String == "audio" { inA += b } else { inV += b }
+                }
+                for r in all where r.type == "outbound-rtp" {
+                    let b = (r.values["bytesSent"] as? NSNumber)?.intValue ?? 0
+                    if r.values["kind"] as? String == "audio" { outA += b } else { outV += b }
+                }
+                if pair.isEmpty, let line = CallStatsReport(report: report, previous: nil).m9PairSummary { pair = line }
+            }
+            let line = "{\"t\":\(Int(Date().timeIntervalSince1970)),\"event\":\"\(event)\",\"peers\":\(peers.count),\"inAudio\":\(inA),\"inVideo\":\(inV),\"outAudio\":\(outA),\"outVideo\":\(outV),\"pair\":\"\(pair)\"}\n"
+            let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("m9-call-stats.jsonl")
+            if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close() }
+            else { try? Data(line.utf8).write(to: url) }
+        }
+    }
+}
+
+extension CallStatsReport {
+    var m9PairSummary: String? { detailedLines.first { $0.hasPrefix("Connection: ") }.map { String($0.dropFirst("Connection: ".count)) } }
+}
+#endif

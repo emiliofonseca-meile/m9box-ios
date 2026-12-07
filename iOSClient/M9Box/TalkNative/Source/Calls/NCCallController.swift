@@ -206,6 +206,19 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
         }
 
         AllocationTracker.shared.addAllocation()
+
+        #if DEBUG
+        // M9: test builds only, see CallDebugInfo.m9LogStats
+        DispatchQueue.main.async {
+            Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] timer in
+                guard let self else { timer.invalidate(); return }
+                WebRTCCommon.shared.dispatch {
+                    let peers = Array(self.connectionsDict.values) + [self.publisherPeerConnection].compactMap { $0 }
+                    if !peers.isEmpty { CallDebugInfo.m9LogStats(of: peers) }
+                }
+            }
+        }
+        #endif
     }
 
     deinit {
@@ -948,6 +961,11 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
     }
 
     private func initRecorder() {
+        #if DEBUG && targetEnvironment(simulator)
+        // M9: test builds in the simulator only. AVAudioRecorder blocks the main thread forever in the headless
+        // simulator (AudioQueue input never answers); it only feeds the "speaking" indicator.
+        return
+        #endif
         let url = URL(filePath: "/dev/null")
 
         let settings: [String: Any] = [
