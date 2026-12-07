@@ -526,7 +526,8 @@ class SettingsTableViewController: UITableViewController, UITextFieldDelegate, U
 
     @objc func includeInRecentsValueChanged(_ sender: Any?) {
         NCUserDefaults.setIncludeCallsInRecentsEnabled(includeInRecentsSwitch.isOn)
-        CallKitManager.sharedInstance().setIncludeInRecents(toValue: includeInRecentsSwitch.isOn)
+        // M9: the Talk CXProvider only exists with native calls on
+        if NCBrandOptions.shared.talk_native_calls_enabled { CallKitManager.sharedInstance().setIncludeInRecents(toValue: includeInRecentsSwitch.isOn) }
     }
 
     // MARK: - Advanced actions

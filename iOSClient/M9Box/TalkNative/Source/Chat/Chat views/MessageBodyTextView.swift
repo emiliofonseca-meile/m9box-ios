@@ -180,6 +180,11 @@ class MessageBodyTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDe
 
     func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
         if NCUtils.isInstanceRoomLink(link: URL.absoluteString) {
+            // M9: native calls are off (talk_native_calls_enabled): a /call/<token> link is the call of the WebView
+            if !NCBrandOptions.shared.talk_native_calls_enabled {
+                M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: URL.lastPathComponent)
+                return false
+            }
             NCRoomsManager.shared.startChat(withRoomToken: URL.lastPathComponent)
             return false
         }

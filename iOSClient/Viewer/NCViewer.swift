@@ -28,7 +28,7 @@ class NCViewer: NSObject {
                     let talkComponents = pathComponents.last?.components(separatedBy: "#")
                     if let roomToken = talkComponents?.first {
                         // M9: Conversas of the app (through the plan gate), never the official Talk app
-                        M9TalkRoute.open(account: session.account, target: .room(token: roomToken))
+                        M9TalkRoute.open(account: session.account, target: .call(token: roomToken))
                     }
                 }
             } else if let url = URL(string: metadata.url) {

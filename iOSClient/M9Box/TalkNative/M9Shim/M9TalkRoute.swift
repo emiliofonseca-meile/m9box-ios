@@ -9,9 +9,18 @@ enum M9TalkRoute {
     enum Target {
         case room(token: String)
         case user(id: String)
+        /// `/call/<token>` of the Box: the call itself (the WebView one while native calls are off), else the chat.
+        case call(token: String)
         /// A web link of the Box (`/apps/spreed...` or `/call/<token>`).
         case link(URL)
         case home
+
+        var roomToken: String? {
+            switch self {
+            case .room(let token), .call(let token): return token
+            default: return nil
+            }
+        }
     }
 
     /// `/call/<token>` or `/apps/spreed...` of the same server as the account.
@@ -19,13 +28,18 @@ enum M9TalkRoute {
         let session = NCSession.shared.getSession(account: account)
         guard let base = URL(string: session.urlBase), url.host?.lowercased() == base.host?.lowercased() else { return nil }
         let parts = url.path.split(separator: "/").map(String.init)
-        if let call = parts.firstIndex(of: "call"), call + 1 < parts.count { return .room(token: parts[call + 1]) }
+        if let call = parts.firstIndex(of: "call"), call + 1 < parts.count { return .call(token: parts[call + 1]) }
         return parts.contains("spreed") ? .home : nil
     }
 
     static func open(account: String, target: Target) {
         Task { @MainActor in
             guard await M9TalkPlanGate.shared.ensure(account: account) else { return }
+            // M9: native calls off: a call link is the call of today (WebView), over whatever is on screen
+            if case .call(let token) = target, !NCBrandOptions.shared.talk_native_calls_enabled {
+                presentWebCall(account: account, token: token)
+                return
+            }
             guard let window = UIApplication.shared.mainAppWindow,
                   var top = window.rootViewController else { return }
             while let next = top.presentedViewController, !next.isBeingDismissed, M9TalkNativeHost.presented == nil || next !== M9TalkNativeHost.presented { top = next }
@@ -65,7 +79,7 @@ enum M9TalkRoute {
         let server = session.urlBase.hasSuffix("/") ? String(session.urlBase.dropLast()) : session.urlBase
         components.queryItems = [URLQueryItem(name: "server", value: server), URLQueryItem(name: "user", value: session.userId)]
         switch target {
-        case .room(let token): components.queryItems?.append(URLQueryItem(name: "withRoomToken", value: token))
+        case .room(let token), .call(let token): components.queryItems?.append(URLQueryItem(name: "withRoomToken", value: token))
         case .user(let id): components.queryItems?.append(URLQueryItem(name: "withUser", value: id))
         case .link, .home: break
         }
@@ -93,7 +107,7 @@ enum M9TalkRoute {
 
     private static func openWebView(account: String, target: Target, tab: NCMainTabBarController) {
         var url: URL?
-        if case .room(let token) = target, let base = URL(string: NCSession.shared.getSession(account: account).urlBase) {
+        if let token = target.roomToken, let base = URL(string: NCSession.shared.getSession(account: account).urlBase) {
             url = base.appendingPathComponent("call/\(token)")
         }
         guard let talk = M9BoxTalkViewController.make(account: account, url: url),

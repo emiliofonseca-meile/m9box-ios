@@ -558,6 +558,11 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
     // swiftlint:disable:next function_parameter_count
     public func startCall(withVideo video: Bool, inRoom room: NCRoom, withVideoEnabled videoEnabled: Bool, asInitiator initiator: Bool, silently: Bool, withRecordingConsent recordingConsent: Bool, withVoiceChatMode voiceChatMode: Bool) {
+        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, never CallViewController
+        guard NCBrandOptions.shared.talk_native_calls_enabled else {
+            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: room.token)
+            return
+        }
         guard self.callViewController == nil else {
             print("Not starting call due to in another call.")
             return
@@ -618,6 +623,11 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     public func joinCall(withCallToken token: String, withAccountId accountId: String, withVideo video: Bool, asInitiator initiator: Bool, silently: Bool, recordingConsent: Bool) {
+        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, no CallKitManager
+        guard NCBrandOptions.shared.talk_native_calls_enabled else {
+            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: token)
+            return
+        }
         guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else { return }
 
         NCAPIController.sharedInstance().getRoom(forAccount: account, withToken: token) { roomDict, error in
