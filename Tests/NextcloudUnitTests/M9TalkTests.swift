@@ -1,5 +1,6 @@
 // M9 Box: tests of the native Conversas glue that is ours (plan gate, user agent, account bridge).
 import XCTest
+import PushKit
 @testable import Nextcloud
 
 /// Answers every request of the probe from a table; no network.
@@ -555,5 +556,61 @@ final class M9TalkStringsTests: XCTestCase {
             XCTAssertFalse(t.isEmpty, "Talk.strings \(lang) loads")
             for (key, value) in pairs { XCTAssertEqual(t[key], value, "\(lang) \(key)") }
         }
+    }
+}
+
+// MARK: - Phase 4: call push with the native calls key off
+
+private final class M9FakeVoipPayload: PKPushPayload {
+    override var dictionaryPayload: [AnyHashable: Any] { ["subject": "not-decryptable", "signature": "x"] }
+    override var type: PKPushType { .voIP }
+}
+
+@MainActor
+final class M9TalkCallsOffTests: XCTestCase {
+
+    func testTheKeyIsOffInThisBuild() {
+        XCTAssertFalse(NCBrandOptions.shared.talk_native_calls_enabled)
+        XCTAssertTrue(NCBrandOptions.shared.talk_native_enabled)
+    }
+
+    // The VoIP push of a call goes the way of the base (M9BoxCallKit, its own CXProvider) and never touches the Talk
+    // CallKitManager: the app ends with ONE CXProvider.
+    func testVoipPushStaysOnTheBasePathWithOneProvider() {
+        let kit = M9BoxCallKit.shared
+        for round in 1...3 {
+            let done = expectation(description: "completion \(round)")
+            kit.pushRegistry(PKPushRegistry(queue: .main), didReceiveIncomingPushWith: M9FakeVoipPayload(), for: .voIP) { done.fulfill() }
+            wait(for: [done], timeout: 10)
+        }
+        XCTAssertEqual(M9BoxCallKit.providersCreated, 1, "one CXProvider of the base class")
+        XCTAssertFalse(CallKitManager.created, "the Talk CallKitManager (second CXProvider) was never created")
+    }
+
+    func testTapOnACallNotificationIsTheWebViewCall() {
+        let info: [AnyHashable: Any] = [M9TalkPush.keyAccount: "a@h", M9TalkPush.keyToken: "tok123", M9TalkPush.keyType: "call"]
+        XCTAssertEqual(M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: false).roomToken, "tok123")
+        guard case .call(let token) = M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: false) else { return XCTFail("not the call route") }
+        XCTAssertEqual(token, "tok123")
+        // key on, or a chat: the chat as before
+        guard case .room = M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: true) else { return XCTFail("not the chat route") }
+        var chat = info; chat[M9TalkPush.keyType] = "chat"
+        guard case .room = M9TalkPushActions.tapTarget(userInfo: chat, callsEnabled: false) else { return XCTFail("chat must stay a chat") }
+        guard case .home = M9TalkPushActions.tapTarget(userInfo: [:], callsEnabled: false) else { return XCTFail("no token is home") }
+    }
+
+    func testCallLinkIsTheCallRoute() {
+        // the Files shortcut and the chat link use the same parse: /call/<token> of the account's server
+        let target = M9TalkRoute.Target.call(token: "abc")
+        XCTAssertEqual(target.roomToken, "abc")
+        XCTAssertNil(M9TalkRoute.Target.home.roomToken)
+    }
+
+    func testNSEPresentsACallPushWithItsTypeForTheTap() {
+        let message = M9TalkPush.Message(nid: 1, token: "tok123", type: "call", headline: "", text: "Ana is calling you")
+        let content = UNMutableNotificationContent()
+        M9TalkPush.present(message, account: "a@h", into: content)
+        XCTAssertEqual(content.userInfo[M9TalkPush.keyType] as? String, "call")
+        XCTAssertEqual(content.categoryIdentifier, "", "a call has no reply or mark-as-read actions")
     }
 }

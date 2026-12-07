@@ -42,6 +42,7 @@ enum M9TalkPush {
     static let keyAccount = "m9TalkAccount"
     static let keyToken = "m9TalkToken"
     static let keyNid = "m9TalkNid"
+    static let keyType = "m9TalkType"
 
     struct Message: Equatable {
         let nid: Int
@@ -118,6 +119,7 @@ enum M9TalkPush {
         info[keyAccount] = account
         info[keyToken] = message.token
         info[keyNid] = message.nid
+        info[keyType] = message.type
         content.userInfo = info
     }
 

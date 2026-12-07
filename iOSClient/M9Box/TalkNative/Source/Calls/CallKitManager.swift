@@ -53,7 +53,11 @@ public class CallKitManager: NSObject, CXProviderDelegate {
 
     private var startCallRetried: Bool = false
 
+    /// M9: tests only, true once the Talk CXProvider owner exists (it must never exist while native calls are off).
+    nonisolated(unsafe) private(set) static var created = false
+
     override init() {
+        Self.created = true
         let configuration = CXProviderConfiguration()
         configuration.supportsVideo = true
         configuration.maximumCallGroups = 1

@@ -28,7 +28,10 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     /// M9: one CXProvider only. It is created on first use, so with `talk_native_calls_enabled` on (the Talk
     /// CallKitManager owns the ring) this one never exists.
+    /// M9: how many CXProviders this class made (tests: with native calls off it is exactly 1, and CallKitManager none).
+    nonisolated(unsafe) private(set) static var providersCreated = 0
     private lazy var provider: CXProvider = {
+        Self.providersCreated += 1
         let config = CXProviderConfiguration()
         config.supportsVideo = true
         config.maximumCallsPerCallGroup = 1
