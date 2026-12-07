@@ -614,3 +614,29 @@ final class M9TalkCallsOffTests: XCTestCase {
         XCTAssertEqual(content.categoryIdentifier, "", "a call has no reply or mark-as-read actions")
     }
 }
+
+// MARK: - Phase 4: call push with the native calls key ON (one CXProvider: the Talk CallKitManager)
+
+/// Runs alone (its own xcodebuild call, TEST_RUNNER_M9_CALLS_ON_TEST=1): it creates the Talk CallKitManager, which the
+/// "key off" tests above require to be absent, and the process-wide counters cannot be reset.
+@MainActor
+final class M9TalkCallsOnTests: XCTestCase {
+
+    func testVoipPushWithTheKeyOnGoesToTheTalkProviderOnly() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["M9_CALLS_ON_TEST"] == "1", "runs alone, see the class comment")
+        let before = M9BoxCallKit.providersCreated
+        XCTAssertFalse(CallKitManager.created)
+        NCBrandOptions.shared.talk_native_calls_enabled = true
+        defer { NCBrandOptions.shared.talk_native_calls_enabled = false }
+
+        let kit = M9BoxCallKit.shared
+        kit.start() // key on: CallKitManager.shared owns the ring, M9BoxCallKit's own provider is never made
+        for round in 1...2 {
+            let done = expectation(description: "completion \(round)")
+            kit.pushRegistry(PKPushRegistry(queue: .main), didReceiveIncomingPushWith: M9FakeVoipPayload(), for: .voIP) { done.fulfill() }
+            wait(for: [done], timeout: 10)
+        }
+        XCTAssertEqual(M9BoxCallKit.providersCreated, before, "M9BoxCallKit made no CXProvider with the key on")
+        XCTAssertTrue(CallKitManager.created, "the Talk CallKitManager owns the single CXProvider")
+    }
+}

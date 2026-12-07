@@ -23,6 +23,8 @@ final class M9BoxTalkUITests: XCTestCase {
         app.launch()
     }
 
+    func shot0(_ name: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dbg)/\(name).png")) }
+
     func shot(_ name: String) {
         try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dbg)/\(name).png"))
         try? app.debugDescription.write(toFile: "\(dbg)/\(name).txt", atomically: true, encoding: .utf8)
@@ -668,6 +670,60 @@ final class M9BoxTalkUITests: XCTestCase {
         try? "left".write(toFile: "\(dbg)/ios-f4-\(mode)-left.txt", atomically: true, encoding: .utf8)
         shot("ios-f4-\(mode)-6-after-close")
         sleep(15)
+    }
+
+    /// Native call with the key ON (Debug build only: launch argument -M9NativeCalls YES). A calls from the chat, B (the
+    /// Chromium peer) joins from outside; the server inCall and the RTP counters are read from outside / from the
+    /// call log (<tmp>/m9-call-stats.jsonl in the app container). Marker files carry the time of each phase.
+    func testCallsOn() throws {
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES"]
+        app.launch()
+        let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo f4-call"
+        let hold = UInt32(env["M9_CALL_SECONDS"] ?? "50") ?? 50
+        func mark(_ n: String) { try? "\(Date().timeIntervalSince1970)".write(toFile: "\(dbg)/ios-f4n-\(n).txt", atomically: true, encoding: .utf8) }
+        func tapControl(_ labels: [String], _ name: String) {
+            let b = app.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+            if b.waitForExistence(timeout: 10) { b.tap() } else { shot("ios-f4n-\(name)-missing") }
+            mark(name); sleep(8); shot("ios-f4n-\(name)")
+        }
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        for _ in 0..<3 { dismissAlerts(); sleep(1) }
+        switchAccount("Conta Demo")
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        app.staticTexts[room].firstMatch.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(3)
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button of the chat")
+        callButton.tap(); sleep(1)
+        let item = app.buttons[env["M9_CALL_MODE"] == "voice" ? "Voice only call" : "Video call"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item")
+        item.tap()
+        mark("start")
+        // the call screen is too heavy for accessibility snapshots (queries time out): coordinates only from here
+        func tapAt(_ x: Double, _ y: Double) { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap() }
+        sleep(12)
+        shot0("ios-f4n-1-callscreen")
+        mark("ready")
+        sleep(hold) // the peer joins from outside in this window
+        shot0("ios-f4n-2-hold")
+        for (name, x) in [("mute", 0.24), ("unmute", 0.24), ("cameraoff", 0.37), ("cameraon", 0.37), ("speaker", 0.50)] {
+            tapAt(x, 0.924); mark(name); sleep(8); shot0("ios-f4n-\(name)")
+        }
+        mark("bg-start")
+        XCUIDevice.shared.press(.home)
+        sleep(15)
+        mark("bg-end")
+        app.activate()
+        sleep(8)
+        shot0("ios-f4n-3-after-bg")
+        sleep(10)
+        tapAt(0.90, 0.924)
+        mark("hangup")
+        sleep(10)
+        shot0("ios-f4n-4-after-hangup")
     }
 
     func waitRoomsNamed(_ names: [String]) -> Set<String> {
