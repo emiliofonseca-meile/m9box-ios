@@ -1500,12 +1500,6 @@ import Toast
         self.presentWithNavigation(translateMessageVC, animated: true)
     }
 
-    func didPressTranscribeVoiceMessage(for message: NCChatMessage) {
-        self.downloadFile(for: message) { [weak self] fileStatus in
-            self?.transcribeVoiceMessage(with: fileStatus)
-        }
-    }
-
     func didPressEdit(for message: NCChatMessage) {
         self.savePendingMessage()
 
@@ -2435,23 +2429,7 @@ import Toast
         self.showVoiceMessageRecordButton()
     }
 
-    // MARK: - Voice Messages Transcribe
-
-    func transcribeVoiceMessage(with fileStatus: NCChatFileStatus) {
-        guard let fileLocalPath = fileStatus.fileLocalPath else { return }
-
-        // Hiding the keyboard due to a UIKit issue where the reported keyboard height
-        // may be incorrect after dismissing a modal/context menu on iOS 26.
-        // TODO: Recheck if this behavior is fixed on iOS 26+.
-        self.textView.resignFirstResponder()
-
-        DispatchQueue.main.async {
-            let audioFileURL = URL(fileURLWithPath: fileLocalPath)
-            let viewController = VoiceMessageTranscribeViewController(audiofileUrl: audioFileURL)
-            let navController = NCNavigationController(rootViewController: viewController)
-            self.present(navController, animated: true)
-        }
-    }
+    // M9: voice message transcription (Speech framework) removed from the target.
 
     // MARK: - Voice Message Player
 

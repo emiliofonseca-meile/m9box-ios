@@ -80,7 +80,6 @@
 		29A3ECFF51A9831136124E88 /* MapViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E719FDA777770848E4B3CB1B /* MapViewController.swift */; };
 		29D6F29023AF5F28ADDC0D6B /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B3EBFEA2F00C90EF92316D /* ShareViewController.swift */; };
 		2A45D76B2F5CE3D9884F662D /* PollVotingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DB0B7610420A332F0E0CB3C /* PollVotingView.swift */; };
-		2A913C0A5D49AE554F874340 /* VoiceMessageTranscribeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26696AD3783E64933671F8 /* VoiceMessageTranscribeViewController.swift */; };
 		2A9D0C977C8EDBF698ED65E3 /* ColorGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93761DE2B079D43DEDA7014 /* ColorGenerator.swift */; };
 		2B8468998CAD5D5F0418A589 /* SLKDefaultReplyView.m in Sources */ = {isa = PBXBuildFile; fileRef = 05D86126A4DB70EBBC7D2627 /* SLKDefaultReplyView.m */; };
 		2BAF58356EAF1F6EC9F22EAD /* PlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90F37F61BEED9DF0504ABD7 /* PlaceholderView.swift */; };
@@ -177,7 +176,6 @@
 		5630231C19FBE849A93DBCC7 /* ScreenCapturer.m in Sources */ = {isa = PBXBuildFile; fileRef = EC7B818178D4969D07248E64 /* ScreenCapturer.m */; };
 		57C3E4ED1376F4C82FBB4E77 /* ContactsTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227B26E3DCE92AF124A1EE5D /* ContactsTableViewCell.swift */; };
 		580EFC776D69121B83AEF99B /* PaddedLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00D123646C2A9C99C4F1BD0 /* PaddedLabel.swift */; };
-		584E87AE02018033B5B756C8 /* VoiceMessageTranscribeViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A8D8041D3908E61A059B1A50 /* VoiceMessageTranscribeViewController.xib */; };
 		59077447410918201F870F65 /* ExpandedVoiceMessageRecordingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC662051040D5BCBE36420CD /* ExpandedVoiceMessageRecordingView.swift */; };
 		592EDF2FFD41DB6DC3869C2D /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = 8FF68D6351D0A138380D51D8 /* SDWebImage */; };
 		59AAE4E2226AB78ECD26831E /* M9BoxMultiStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580A6198DFD692E60A1C989C /* M9BoxMultiStatus.swift */; };
@@ -1748,7 +1746,6 @@
 		393A70D5CB8DF539CCF54BC5 /* NCUserDefaults.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NCUserDefaults.swift; sourceTree = "<group>"; };
 		3A71607D2B3B4A7627DB9341 /* InputbarViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InputbarViewController.swift; sourceTree = "<group>"; };
 		3AA13D3A550FE8860794B485 /* ChatBackgroundUpload+Message.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "ChatBackgroundUpload+Message.swift"; sourceTree = "<group>"; };
-		3B26696AD3783E64933671F8 /* VoiceMessageTranscribeViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceMessageTranscribeViewController.swift; sourceTree = "<group>"; };
 		3B345652603541988BD0616F /* NCMediaViewerPageViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NCMediaViewerPageViewController.swift; sourceTree = "<group>"; };
 		3B87F81CCD9D20DE0136EC98 /* ThreadCreationViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThreadCreationViewController.swift; sourceTree = "<group>"; };
 		3BB263A507BE0045E1F36B40 /* SLKDefaultReplyView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SLKDefaultReplyView.h; sourceTree = "<group>"; };
@@ -1947,7 +1944,6 @@
 		A82772B5628DA4AC6CAE1DBF /* SLKTextInputbar.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SLKTextInputbar.h; sourceTree = "<group>"; };
 		A82F56CB7CEB20AAD843672A /* QuotedMessageView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuotedMessageView.swift; sourceTree = "<group>"; };
 		A8A7E04C15884FBB8FF25456 /* ARDSettingsModel.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ARDSettingsModel.m; sourceTree = "<group>"; };
-		A8D8041D3908E61A059B1A50 /* VoiceMessageTranscribeViewController.xib */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.xib; path = VoiceMessageTranscribeViewController.xib; sourceTree = "<group>"; };
 		A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9TalkRoute.swift; sourceTree = "<group>"; };
 		A9B0C0DE0000000000000003 /* M9Analytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9Analytics.swift; sourceTree = "<group>"; };
 		A9EF1DBDC45441A4E54BF951 /* NCRecordingMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NCRecordingMessage.swift; sourceTree = "<group>"; };
@@ -3123,8 +3119,6 @@
 				10CABE06BDE947F8927DD590 /* NCSystemMessageLocalizer.swift */,
 				A186955C4D8A9AF78733C96F /* ScheduledMessage.swift */,
 				E6F891426E4FC4B4A4BFA5F0 /* ScheduledMessagesChatViewController.swift */,
-				3B26696AD3783E64933671F8 /* VoiceMessageTranscribeViewController.swift */,
-				A8D8041D3908E61A059B1A50 /* VoiceMessageTranscribeViewController.xib */,
 			);
 			name = Chat;
 			path = Chat;
@@ -6156,7 +6150,6 @@
 				4981AC6A9E90165E5014FC92 /* TypingIndicatorView.xib in Resources */,
 				95F4C5903F73B9BE51C3BA11 /* VoiceMessageRecordingView.xib in Resources */,
 				F201E186AE2E8C4D31756E28 /* MessageTranslationViewController.xib in Resources */,
-				584E87AE02018033B5B756C8 /* VoiceMessageTranscribeViewController.xib in Resources */,
 				AFC617D9545C2EA90532F514 /* AddParticipantsTableViewController.xib in Resources */,
 				4D5B94EEBF54FF89623ED025 /* ContactsTableViewCell.xib in Resources */,
 				7BCEBD4BC8948425B1FBFDDA /* FederationInvitationCell.xib in Resources */,
@@ -7150,7 +7143,6 @@
 				B67217BF927FDCA73718040D /* NCSystemMessageLocalizer.swift in Sources */,
 				E5298140DF926792512CE3F1 /* ScheduledMessage.swift in Sources */,
 				95667B14451D5A09ACE1387F /* ScheduledMessagesChatViewController.swift in Sources */,
-				2A913C0A5D49AE554F874340 /* VoiceMessageTranscribeViewController.swift in Sources */,
 				98741A1F88EDB4DA4D6F5C52 /* ABContact.m in Sources */,
 				55CB6AE758DB842669662A23 /* AddParticipantsTableViewController.swift in Sources */,
 				FECF2ADCCD540CEE0176D64E /* ContactsSearchResultTableViewContoller.swift in Sources */,
