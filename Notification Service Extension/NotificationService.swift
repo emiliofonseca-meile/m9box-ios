@@ -106,9 +106,10 @@ class NotificationService: UNNotificationServiceExtension {
         guard let content = bestAttemptContent else { return }
         let account = tableAccount.account
 
-        // account whose plan has no Conversas (result of the plan gate, same app group): nothing to show
-        if M9TalkPush.isKnownUnavailable(account: account, defaults: M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup)) {
-            M9TalkPush.silence(content)
+        // account without a "Conversas available" result (never probed, or Basic; same app group as the plan gate):
+        // nothing of the conversation is shown, only a neutral notification
+        if !M9TalkPush.isAvailable(account: account, defaults: M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup)) {
+            M9TalkPush.neutral(content)
             contentHandler?(content)
             contentHandler = nil
             return

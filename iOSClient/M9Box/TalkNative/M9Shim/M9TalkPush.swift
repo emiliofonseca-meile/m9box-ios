@@ -136,6 +136,20 @@ enum M9TalkPush {
         content.threadIdentifier = ""
     }
 
+    /// What the NSE shows for a spreed push of an account without a "Conversas available" result (never probed, or Basic):
+    /// no message text and no conversation name. Without the filtering entitlement iOS cannot drop it, and an empty banner
+    /// is worse than a neutral one.
+    static func neutral(_ content: UNMutableNotificationContent) {
+        silence(content)
+        content.title = "M9 Box"
+        switch Locale.preferredLanguages.first?.prefix(2) {
+        case "pt": content.body = "Nova notificação"
+        case "es": content.body = "Nueva notificación"
+        default: content.body = "New notification"
+        }
+        content.sound = .default
+    }
+
     // MARK: - Delete
 
     /// Delivered notifications that a delete push removes: only this account's; `deleteAll` is "all of this account".
@@ -190,8 +204,10 @@ enum M9TalkPush {
         return shared
     }
 
-    /// Lenient: nothing known yet = show (same rule as the incoming call push).
-    static func isKnownUnavailable(account: String, defaults: UserDefaults) -> Bool {
-        (defaults.dictionary(forKey: gateKey(account))?["available"] as? Bool).map { !$0 } ?? false
+    /// Strict (design section 1): only a stored "available" shows the content; no result (never probed) or Basic does not.
+    /// M9: this used to be lenient (nothing known = show), which leaked the text of a conversation of an account that
+    /// the gate never cleared.
+    static func isAvailable(account: String, defaults: UserDefaults) -> Bool {
+        defaults.dictionary(forKey: gateKey(account))?["available"] as? Bool ?? false
     }
 }

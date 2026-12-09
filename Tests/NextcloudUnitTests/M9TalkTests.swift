@@ -407,15 +407,44 @@ final class M9TalkPushTests: XCTestCase {
             UserDefaults.standard.removePersistentDomain(forName: name)
         }
         let shared = M9TalkPush.sharedDefaults(group: name)
-        XCTAssertTrue(M9TalkPush.isKnownUnavailable(account: "basic@box", defaults: shared), "result of the previous build is copied")
-        XCTAssertFalse(M9TalkPush.isKnownUnavailable(account: "full@box", defaults: shared))
-        XCTAssertFalse(M9TalkPush.isKnownUnavailable(account: "new@box", defaults: shared), "nothing known yet: show")
+        XCTAssertFalse(M9TalkPush.isAvailable(account: "basic@box", defaults: shared), "result of the previous build is copied")
+        XCTAssertTrue(M9TalkPush.isAvailable(account: "full@box", defaults: shared))
+        XCTAssertFalse(M9TalkPush.isAvailable(account: "new@box", defaults: shared), "nothing known yet: no content")
         // the gate itself writes where the NSE reads
         let gate = M9TalkPlanGate(defaults: shared, probe: { _ in .unavailable })
         let done = expectation(description: "probe")
         Task { await gate.refresh(account: "later@box"); done.fulfill() }
         wait(for: [done], timeout: 5)
-        XCTAssertTrue(M9TalkPush.isKnownUnavailable(account: "later@box", defaults: shared))
+        XCTAssertFalse(M9TalkPush.isAvailable(account: "later@box", defaults: shared))
+    }
+
+    /// NSE decision for a spreed push: no result (never probed), Basic (403/404) and Full (available) accounts.
+    func testNSEShowsOnlyANeutralNotificationWithoutAnAvailableResult() {
+        let name = "m9.test.\(UUID().uuidString)"
+        let shared = UserDefaults(suiteName: name)!
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: name) }
+        shared.set(["available": false, "checkedAt": 1.0], forKey: M9TalkPush.gateKey("basic@box"))
+        shared.set(["available": true, "checkedAt": 1.0], forKey: M9TalkPush.gateKey("full@box"))
+        func shown(_ account: String) -> UNMutableNotificationContent {
+            let content = UNMutableNotificationContent()
+            if M9TalkPush.isAvailable(account: account, defaults: shared) {
+                M9TalkPush.present(message(group), account: account, names: ("Secret room", "Ana"), into: content)
+            } else {
+                M9TalkPush.neutral(content) // what NotificationService.showTalk does
+            }
+            return content
+        }
+        for account in ["new@box", "basic@box"] {
+            let c = shown(account)
+            XCTAssertEqual(c.title, "M9 Box")
+            XCTAssertFalse(c.body.isEmpty, "never an empty banner")
+            XCTAssertFalse(c.body.contains("Secret") || c.body.contains("Ana") || c.title.contains("Secret"), account)
+            XCTAssertEqual([c.categoryIdentifier, c.threadIdentifier], ["", ""], "no reply actions, no grouping by conversation")
+            XCTAssertNil(c.userInfo[M9TalkPush.keyToken], "no token to tap into")
+        }
+        let full = shown("full@box")
+        XCTAssertEqual(full.title, "Secret room")
+        XCTAssertTrue(full.body.contains("Ana"))
     }
 
     /// The whole NSE path on a real push: encrypt with the account's public key, decrypt with the app code, parse, present.
