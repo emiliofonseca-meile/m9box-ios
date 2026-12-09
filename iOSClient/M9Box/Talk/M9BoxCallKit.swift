@@ -128,6 +128,18 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         let talk = NCNotificationController.sharedInstance()
         var payload = info ?? [:]
         let account = payload.removeValue(forKey: "account") as? String ?? ""
+        // M9: prepare() switches the Talk to this account (drops the pending uploads of the other one): never under an open
+        // chat of another account. Close that host first, then report the call.
+        if M9TalkAccountBridge.isOtherAccountPresented(account, presented: M9TalkNativeHost.presented != nil,
+                                                       hostAccount: M9TalkAccountBridge.hostAccount) {
+            Task { @MainActor in
+                M9TalkNativeHost.close(animated: false) {
+                    M9TalkAccountBridge.forgetHostAccount()
+                    self.reportToTalk(info, completion: completion)
+                }
+            }
+            return
+        }
         guard payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
               !M9TalkPlanGate.shared.isKnownUnavailable(account: account),
               let data = try? JSONSerialization.data(withJSONObject: payload), let json = String(data: data, encoding: .utf8),

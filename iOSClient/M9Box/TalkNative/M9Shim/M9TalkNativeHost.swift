@@ -9,7 +9,9 @@ enum M9TalkNativeHost {
     /// Builds the Talk's split view (conversation list + chat) for the host account, ready to be presented full screen.
     /// Returns nil when the account has no credential or the storyboard is missing.
     static func makeViewController(account: String) -> UIViewController? {
-        guard M9TalkAccountBridge.prepare(hostAccount: account) != nil else { return nil }
+        // M9: every entry goes through the plan gate (the menu may hold a stale entry after the 24 h refresh)
+        guard M9TalkPlanGate.shared.isAvailable(account: account),
+              M9TalkAccountBridge.prepare(hostAccount: account) != nil else { return nil }
 
         // Same order as the upstream AppDelegate: settings (database) first, then the rooms manager.
         _ = NCSettingsController.sharedInstance()

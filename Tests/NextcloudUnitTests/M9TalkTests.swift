@@ -264,6 +264,49 @@ final class M9TalkAccountBridgeTests: XCTestCase {
         XCTAssertNil(keychain.token(forAccountId: database.accountId(forUser: "m9test-never", inServer: server)))
     }
 
+    /// The Talk shares URLCache/SDImageCache between accounts: switching or removing an account clears them.
+    func testSwitchingAndRemovingAnAccountClearTheSharedCaches() {
+        _ = NCSettingsController.sharedInstance()
+        let activeBefore = database.activeAccount().accountId
+        let original = M9TalkAccountBridge.clearSharedCaches
+        var cleared = 0
+        M9TalkAccountBridge.clearSharedCaches = { cleared += 1 }
+        let hostA = "m9sw-a \(server)", hostB = "m9sw-b \(server)"
+        let idA = database.accountId(forUser: "m9sw-a", inServer: server)
+        let idB = database.accountId(forUser: "m9sw-b", inServer: server)
+        for (host, user) in [(hostA, "m9sw-a"), (hostB, "m9sw-b")] {
+            NCSession.shared.appendSession(account: host, urlBase: server, user: user, userId: user)
+            NCPreferences().setPassword(account: host, password: "pw-\(user)")
+        }
+        addTeardownBlock { [database] in
+            M9TalkAccountBridge.clearSharedCaches = original
+            M9TalkAccountBridge.removeTalkData(forAccountId: idA)
+            M9TalkAccountBridge.removeTalkData(forAccountId: idB)
+            NCSession.shared.removeSession(account: hostA)
+            NCSession.shared.removeSession(account: hostB)
+            NCPreferences().setPassword(account: hostA, password: nil)
+            NCPreferences().setPassword(account: hostB, password: nil)
+            if database.talkAccount(forAccountId: activeBefore) != nil { database.setActiveAccountWithAccountId(activeBefore) }
+        }
+        // the Talk may hold other accounts of the test run: start from A being the only one that matters
+        _ = M9TalkAccountBridge.prepare(hostAccount: hostA)
+        let afterA = cleared
+        _ = M9TalkAccountBridge.prepare(hostAccount: hostA)
+        XCTAssertEqual(cleared, afterA, "same account again: nothing to clear")
+        _ = M9TalkAccountBridge.prepare(hostAccount: hostB)
+        XCTAssertGreaterThan(cleared, afterA, "A -> B clears the shared caches")
+        let afterSwitch = cleared
+        M9TalkAccountBridge.removeTalkData(forAccountId: idB)
+        XCTAssertGreaterThan(cleared, afterSwitch, "removal clears them too")
+    }
+
+    func testCallPushNeverSwitchesTheTalkUnderAnOpenChatOfAnotherAccount() {
+        XCTAssertTrue(M9TalkAccountBridge.isOtherAccountPresented("b", presented: true, hostAccount: "a"))
+        XCTAssertFalse(M9TalkAccountBridge.isOtherAccountPresented("a", presented: true, hostAccount: "a"), "same account")
+        XCTAssertFalse(M9TalkAccountBridge.isOtherAccountPresented("b", presented: false, hostAccount: "a"), "nothing open")
+        XCTAssertFalse(M9TalkAccountBridge.isOtherAccountPresented("b", presented: true, hostAccount: ""), "host already closed")
+    }
+
     func testKeychainServiceIsOwnedByConversas() {
         // the Talk items live under their own service, so they never mix with the app credentials (NCPreferences)
         let id = database.accountId(forUser: "m9test-svc", inServer: server)

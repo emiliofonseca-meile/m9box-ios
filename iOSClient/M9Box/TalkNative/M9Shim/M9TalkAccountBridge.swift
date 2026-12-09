@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SDWebImage
 
 /// M9: one-way bridge from the host app account to the Talk account (design 03/12, section 3).
 /// The Talk has no login of its own: it uses server, login name and app password already stored by the app
@@ -8,6 +9,23 @@ enum M9TalkAccountBridge {
 
     /// `NCSession` account string of the host app, used for the NextcloudKit calls ported to 7.x.
     private(set) static var hostAccount: String = ""
+
+    /// The Talk shares `URLCache.shared` and `SDImageCache.shared` (avatars, previews, link previews) between accounts, and
+    /// the keys are URLs: on the same server a path can answer differently per user. Cleared when the account changes
+    /// (and on removal), as the Android app does. A seam for the tests.
+    nonisolated(unsafe) static var clearSharedCaches: () -> Void = {
+        URLCache.shared.removeAllCachedResponses()
+        SDImageCache.shared.clearMemory()
+        SDImageCache.shared.clearDisk(onCompletion: nil)
+    }
+
+    /// The call push of account B must not take the Talk (and its pending uploads) from under an open chat of account A.
+    static func isOtherAccountPresented(_ account: String, presented: Bool, hostAccount: String) -> Bool {
+        presented && !hostAccount.isEmpty && hostAccount != account
+    }
+
+    /// After the host of an account was closed: the weak `presented` may outlive the dismissal for a moment.
+    static func forgetHostAccount() { hostAccount = "" }
 
     /// Makes sure the Talk database has exactly the host account, active and with its credential.
     /// Returns nil when the host account has no usable credential.
@@ -23,7 +41,9 @@ enum M9TalkAccountBridge {
         let talkAccountId = database.accountId(forUser: session.user, inServer: server)
 
         // The app is the source of truth: the Talk never keeps an account the app does not have.
-        for other in database.allAccounts() where other.accountId != talkAccountId {
+        let others = database.allAccounts().filter { $0.accountId != talkAccountId }
+        if !others.isEmpty { clearSharedCaches() }
+        for other in others {
             // switching account is not removing it: its delivered notifications and the app icon badge stay as they are
             removeTalkData(forAccountId: other.accountId, notifications: false)
         }
@@ -59,6 +79,7 @@ enum M9TalkAccountBridge {
             NCChatFileController(account: account).deleteDownloadDirectory()
             database.removeAccount(withAccountId: accountId)
         }
+        clearSharedCaches()
         // only this account's items: the keychain is shared by every Talk account of the app
         NCKeyChainController.sharedInstance().removeItems(forAccountId: accountId)
     }
