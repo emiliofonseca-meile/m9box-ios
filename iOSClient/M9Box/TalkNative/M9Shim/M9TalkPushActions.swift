@@ -55,12 +55,11 @@ enum M9TalkPushActions {
         }
     }
 
-    /// What a tap on the notification opens. A call notification with native calls off is the call of the WebView.
+    /// What a tap on the notification opens: the conversation (a call notification too: the app has no call web page).
     @MainActor
-    static func tapTarget(userInfo: [AnyHashable: Any], callsEnabled: Bool) -> M9TalkRoute.Target {
+    static func tapTarget(userInfo: [AnyHashable: Any]) -> M9TalkRoute.Target {
         let token = userInfo[M9TalkPush.keyToken] as? String ?? ""
         if token.isEmpty { return .home }
-        if !callsEnabled, userInfo[M9TalkPush.keyType] as? String == "call" { return .call(token: token) }
         return .room(token: token)
     }
 
@@ -87,7 +86,7 @@ enum M9TalkPushActions {
 
         guard let kind = kind(for: response) else {
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
-                M9TalkRoute.open(account: account, target: tapTarget(userInfo: info, callsEnabled: NCBrandOptions.shared.talk_native_calls_enabled))
+                M9TalkRoute.open(account: account, target: tapTarget(userInfo: info))
                 completion()
                 return true
             }

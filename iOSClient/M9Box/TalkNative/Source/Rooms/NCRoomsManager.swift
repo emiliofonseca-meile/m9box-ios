@@ -458,7 +458,8 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             return
         }
 
-        if room.isVoiceRoom {
+        // M9: a voice room is a call: with native calls off it opens as a plain chat (no call button anywhere)
+        if room.isVoiceRoom, NCBrandOptions.shared.talk_native_calls_enabled {
             NCUserInterfaceController.sharedInstance().presentVoiceRoomJoinAlert(for: room)
             return
         }
@@ -558,9 +559,10 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
     // swiftlint:disable:next function_parameter_count
     public func startCall(withVideo video: Bool, inRoom room: NCRoom, withVideoEnabled videoEnabled: Bool, asInitiator initiator: Bool, silently: Bool, withRecordingConsent recordingConsent: Bool, withVoiceChatMode voiceChatMode: Bool) {
-        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, never CallViewController
+        // M9: native calls are off (talk_native_calls_enabled): no call UI exists, the room opens as a chat
         guard NCBrandOptions.shared.talk_native_calls_enabled else {
-            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: room.token)
+            NCLog.log("Call requested with the native calls off, opening the chat of \(room.token ?? "(unknown)")")
+            self.startChat(inRoom: room)
             return
         }
         guard self.callViewController == nil else {
@@ -623,9 +625,10 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     }
 
     public func joinCall(withCallToken token: String, withAccountId accountId: String, withVideo video: Bool, asInitiator initiator: Bool, silently: Bool, recordingConsent: Bool) {
-        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, no CallKitManager
+        // M9: native calls are off (talk_native_calls_enabled): no CallKitManager (a second CXProvider), the room opens as a chat
         guard NCBrandOptions.shared.talk_native_calls_enabled else {
-            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: token)
+            NCLog.log("Call join requested with the native calls off, opening the chat of \(token)")
+            self.startChat(withRoomToken: token)
             return
         }
         guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else { return }

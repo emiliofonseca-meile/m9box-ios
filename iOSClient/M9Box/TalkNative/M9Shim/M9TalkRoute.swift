@@ -9,7 +9,8 @@ enum M9TalkRoute {
     enum Target {
         case room(token: String)
         case user(id: String)
-        /// `/call/<token>` of the Box: the call itself (the WebView one while native calls are off), else the chat.
+        /// `/call/<token>` of the Box. There is no call web page in the app: it opens the chat of that room (the call
+        /// starts from the call button there, when the native calls are on).
         case call(token: String)
         /// A web link of the Box (`/apps/spreed...` or `/call/<token>`).
         case link(URL)
@@ -35,11 +36,6 @@ enum M9TalkRoute {
     static func open(account: String, target: Target) {
         Task { @MainActor in
             guard await M9TalkPlanGate.shared.ensure(account: account) else { return }
-            // M9: native calls off: a call link is the call of today (WebView), over whatever is on screen
-            if case .call(let token) = target, !NCBrandOptions.shared.talk_native_calls_enabled {
-                presentWebCall(account: account, token: token)
-                return
-            }
             guard let window = UIApplication.shared.mainAppWindow,
                   var top = window.rootViewController else { return }
             while let next = top.presentedViewController, !next.isBeingDismissed, M9TalkNativeHost.presented == nil || next !== M9TalkNativeHost.presented { top = next }
@@ -49,25 +45,6 @@ enum M9TalkRoute {
             } else if let tab = window.rootViewController as? NCMainTabBarController {
                 openWebView(account: account, target: target, tab: tab)
             }
-        }
-    }
-
-    /// The call of the WebView (`/call/<token>`) over whatever is on screen, the native Conversas included: the tab
-    /// navigation sits under that full screen host, so a push there would show nothing. Used while
-    /// `talk_native_calls_enabled` is off, by the call button of the chat and by "Answer" of the ring.
-    nonisolated static func presentWebCall(account: String, token: String) {
-        Task { @MainActor in
-            guard await M9TalkPlanGate.shared.ensure(account: account),
-                  let base = URL(string: NCSession.shared.getSession(account: account).urlBase),
-                  let web = M9BoxTalkViewController.make(account: account, url: base.appendingPathComponent("call/\(token)")),
-                  var top = UIApplication.shared.mainAppWindow?.rootViewController else { return }
-            while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
-            let navigation = UINavigationController(rootViewController: web)
-            navigation.modalPresentationStyle = .fullScreen
-            web.navigationItem.leftBarButtonItem = UIBarButtonItem(title: NSLocalizedString("_close_", comment: ""), primaryAction: UIAction { [weak navigation] _ in
-                navigation?.dismiss(animated: true)
-            })
-            top.present(navigation, animated: true)
         }
     }
 
@@ -106,11 +83,8 @@ enum M9TalkRoute {
     }
 
     private static func openWebView(account: String, target: Target, tab: NCMainTabBarController) {
-        var url: URL?
-        if let token = target.roomToken, let base = URL(string: NCSession.shared.getSession(account: account).urlBase) {
-            url = base.appendingPathComponent("call/\(token)")
-        }
-        guard let talk = M9BoxTalkViewController.make(account: account, url: url),
+        // M9: never a /call/<token> page: the Talk home only (this WebView path is the fallback of talk_native_enabled = false)
+        guard let talk = M9BoxTalkViewController.make(account: account),
               let navigation = tab.currentNavigationController() else { return }
         navigation.pushViewController(talk, animated: true)
     }

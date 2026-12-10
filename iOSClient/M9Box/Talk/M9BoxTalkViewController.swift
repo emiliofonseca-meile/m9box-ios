@@ -220,7 +220,6 @@ final class M9BoxTalkViewController: UIViewController, WKNavigationDelegate, WKU
 
     // MARK: - Só o Talk fica na tela
 
-    private static let callPath = try! NSRegularExpression(pattern: "/call/[A-Za-z0-9]+")
     private static let fileLink = try! NSRegularExpression(pattern: "(?:/index\\.php)?/f/([0-9]+)$")
     private static let filesAppId = try! NSRegularExpression(pattern: "/apps/files/files/([0-9]+)")
 
@@ -233,7 +232,7 @@ final class M9BoxTalkViewController: UIViewController, WKNavigationDelegate, WKU
 
     private static func isTalk(_ url: URL) -> Bool {
         let path = url.path
-        return path.contains("/apps/spreed") || callPath.firstMatch(in: path, range: NSRange(path.startIndex..., in: path)) != nil
+        return path.contains("/apps/spreed")
     }
 
     /// Link de arquivo do Box: `.some(id)` (/f/<id> ou /apps/files/files/<id>), `.some(nil)` para a

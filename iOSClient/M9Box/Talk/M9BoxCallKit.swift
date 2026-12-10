@@ -6,8 +6,9 @@
 //  O iOS exige reportar a chamada ao CallKit DENTRO do handler, senão derruba o app e deixa de
 //  entregar VoIP; por isso o relato acontece antes de qualquer outra coisa. O `subject` vem
 //  cifrado com a chave da conta (a mesma da Notification Service Extension).
-//  Atender abre o Conversas na sala da chamada e encerra a ligação no CallKit: quem fala é o
-//  WebRTC do WKWebView, e uma segunda sessão de áudio do CallKit brigaria com ele.
+//  Chave de chamada nativa LIGADA: o toque é do CallKitManager do Talk (reportToTalk). DESLIGADA (lojas): o app não tem
+//  chamada nenhuma, então o push VoIP é reportado e encerrado na hora (o iOS exige o relato) e vira um aviso comum que
+//  abre a conversa. Nunca há tela web de chamada.
 //
 
 import UIKit
@@ -18,13 +19,6 @@ import NextcloudKit
 final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     static let shared = M9BoxCallKit()
-
-    private struct Call {
-        let uuid: UUID
-        let account: String
-        let token: String
-        let url: URL?
-    }
 
     /// M9: one CXProvider only. It is created on first use, so with `talk_native_calls_enabled` on (the Talk
     /// CallKitManager owns the ring) this one never exists.
@@ -40,9 +34,7 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         provider.setDelegate(self, queue: .main)
         return provider
     }()
-    private let callController = CXCallController()
     private var registry: PKPushRegistry?
-    private var calls: [UUID: Call] = [:]
 
     private override init() { super.init() }
 
@@ -81,46 +73,32 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         // M9: native calls on: the ring is the Talk CallKitManager (a single CXProvider), the push is handed over.
         if NCBrandOptions.shared.talk_native_calls_enabled { return reportToTalk(info, completion: completion) }
 
-        // remoção: chamada encerrada ou atendida em outro aparelho
-        if info?["delete"] as? Bool == true || info?["delete-all"] as? Bool == true || info?["delete-multiple"] != nil {
-            let token = info?["id"] as? String ?? info?["objectId"] as? String
-            let ending = calls.values.filter { $0.account == (info?["account"] as? String) && (token == nil || $0.token == token) }
-            if ending.isEmpty {
-                // sem chamada para encerrar: o iOS ainda exige um relato, que se fecha na hora
-                let uuid = UUID()
-                report(uuid: uuid, name: "M9 Box") { _ in self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
-            }
-            ending.forEach { end($0.uuid, reason: .answeredElsewhere) }
-            return completion()
-        }
-
-        let account = info?["account"] as? String ?? ""
-        // M9: account whose plan has no Conversas (known from the gate): no ringing. iOS requires every VoIP push to
-        // be reported as a call, so it is reported and closed at once (same as a removal without a call).
-        if M9TalkPlanGate.shared.isKnownUnavailable(account: account) {
-            let uuid = UUID()
-            report(uuid: uuid, name: "M9 Box") { _ in self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
-            return completion()
-        }
-        let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
-        // M9: with no gate answer yet the caller and room name stay off the lock screen (the ring is still reported)
-        let name = M9TalkPlanGate.shared.isAvailable(account: account) ? (info?["subject"] as? String ?? "M9 Box") : "M9 Box"
-        var link = (info?["link"] as? String).flatMap(URL.init(string:))
-        if link == nil, let base = NCManageDatabase.shared.getAllTableAccount().first(where: { $0.account == account })?.urlBase, !token.isEmpty {
-            link = URL(string: base + "/call/" + token)
-        }
-        let call = Call(uuid: UUID(), account: account, token: token, url: link)
-        report(uuid: call.uuid, name: name) { error in
-            guard error == nil else { return }
-            self.calls[call.uuid] = call
-            // se o push de remoção nunca chegar, não toca para sempre
-            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
-                guard let self, self.calls[call.uuid] != nil else { return }
-                self.provider.reportCall(with: call.uuid, endedAt: nil, reason: .unanswered)
-                self.calls[call.uuid] = nil
-            }
-        }
+        // M9: native calls off: there is no call UI. iOS requires every VoIP push to end in a reported call, so it is
+        // reported and closed at once; a ringing call (not a removal) is left as a notice that opens the conversation.
+        let isRemoval = info?["delete"] as? Bool == true || info?["delete-all"] as? Bool == true || info?["delete-multiple"] != nil
+        let uuid = UUID()
+        report(uuid: uuid, name: "M9 Box") { _ in self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
+        if !isRemoval { Self.postCallNotice(info) }
         completion()
+    }
+
+    /// The notice of a call with the native calls off: the same conversation notification as a chat one (title, thread,
+    /// userInfo for the tap), only after the plan gate has cleared the account, so text of a conversation never leaks.
+    private static func postCallNotice(_ info: [String: Any]?) {
+        let account = info?["account"] as? String ?? ""
+        let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
+        guard !token.isEmpty, M9TalkPlanGate.shared.isAvailable(account: account) else {
+            NCLog.log("M9 call push without notice (token empty or plan gate not clear)")
+            return
+        }
+        let content = UNMutableNotificationContent()
+        let subject = info?["subject"] as? String ?? ""
+        M9TalkPush.present(M9TalkPush.Message(nid: (info?["nid"] as? NSNumber)?.intValue ?? 0, token: token, type: "call",
+                                              headline: "", text: subject), account: account, into: content)
+        let request = UNNotificationRequest(identifier: "m9call-\(account)-\(token)", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error { NCLog.log("M9 call notice failed: \(error.localizedDescription)") }
+        }
     }
 
     /// Native calls on. PushKit requires every VoIP push to end in a reported call, so what is not a ringing call (a
@@ -159,11 +137,6 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         provider.reportNewIncomingCall(with: uuid, update: update, completion: completion)
     }
 
-    private func end(_ uuid: UUID, reason: CXCallEndedReason) {
-        provider.reportCall(with: uuid, endedAt: nil, reason: reason)
-        calls[uuid] = nil
-    }
-
     /// Decifra o `subject` com a chave privada de cada conta; devolve o JSON + a conta que abriu.
     private func decrypt(_ message: String?) -> [String: Any]? {
         guard let message else { return nil }
@@ -179,57 +152,5 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     // MARK: - CallKit
 
-    func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
-        if let call = calls[action.callUUID] {
-            open(call)
-            // quem fala é o WebRTC do Conversas; a ligação nativa já cumpriu o papel
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                self?.callController.request(CXTransaction(action: CXEndCallAction(call: call.uuid)), completion: { _ in })
-            }
-        }
-        action.fulfill()
-    }
-
-    func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
-        calls[action.callUUID] = nil
-        action.fulfill()
-    }
-
-    func providerDidReset(_ provider: CXProvider) {
-        calls.removeAll()
-    }
-
-    // MARK: - Abrir o Conversas
-
-    private func open(_ call: Call) {
-        func present() {
-            // M9: Conversas open full screen hides the tab navigation: the call goes over it
-            if M9TalkNativeHost.presented != nil {
-                M9TalkRoute.presentWebCall(account: call.account, token: call.token)
-                return
-            }
-            guard let tab = UIApplication.shared.mainAppWindow?.rootViewController as? NCMainTabBarController else { return }
-            Task { @MainActor in
-                // M9: only for an account that has Conversas (plan gate)
-                guard await M9TalkPlanGate.shared.ensure(account: call.account) else { return }
-                if tab.account != call.account,
-                   let tbl = NCManageDatabase.shared.getAllTableAccount().first(where: { $0.account == call.account }) {
-                    await NCAccount().changeAccount(tbl.account, userProfile: nil, controller: tab)
-                }
-                guard let talk = M9BoxTalkViewController.make(account: call.account, url: call.url),
-                      let nav = tab.currentNavigationController() else { return }
-                nav.pushViewController(talk, animated: true)
-            }
-        }
-        if UIApplication.shared.applicationState == .active {
-            present()
-        } else {
-            // atendeu com o aparelho bloqueado: espera o app ficar ativo
-            var observer: NSObjectProtocol?
-            observer = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-                if let observer { NotificationCenter.default.removeObserver(observer) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: present)
-            }
-        }
-    }
+    func providerDidReset(_ provider: CXProvider) {}
 }

@@ -203,10 +203,10 @@ import SwiftUI
     }
 
     func startCall(withVideo video: Bool, silently: Bool, button: BarButtonItemWithActivity) {
-        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, over this screen. It also keeps
+        // M9: native calls are off (talk_native_calls_enabled): the call button is not even added to the bar. This keeps
         // CallKitManager (a second CXProvider) from ever being created.
         guard NCBrandOptions.shared.talk_native_calls_enabled else {
-            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: self.room.token)
+            NCLog.log("Call requested in \(self.room.token ?? "(unknown)") with the native calls off, ignored")
             return
         }
         button.showIndicator()
@@ -634,7 +634,8 @@ import SwiftUI
                 barButtonsItems.append(optionMenuButton)
             }
             // Call options
-            if room.supportsCalling {
+            // M9: no call button at all while the native calls are off
+            if room.supportsCalling, NCBrandOptions.shared.talk_native_calls_enabled {
                 barButtonsItems.append(callOptionsButton)
             }
             // Classified conversation indicator

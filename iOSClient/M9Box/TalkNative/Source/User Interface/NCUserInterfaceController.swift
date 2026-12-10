@@ -331,11 +331,6 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentVoiceRoomJoinAlert(for room: NCRoom) {
-        // M9: native calls are off (talk_native_calls_enabled): the call of the WebView, no CallKit provider
-        guard NCBrandOptions.shared.talk_native_calls_enabled else {
-            M9TalkRoute.presentWebCall(account: M9TalkAccountBridge.hostAccount, token: room.token)
-            return
-        }
         let alert = UIAlertController(title: room.displayName,
                                       message: TalkLocalizedString("How do you want to join the call?", comment: ""),
                                       preferredStyle: .actionSheet)
@@ -361,7 +356,6 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     private func startCall(in room: NCRoom, withVideo video: Bool) {
-        guard NCBrandOptions.shared.talk_native_calls_enabled else { return } // M9: see presentVoiceRoomJoinAlert
         let startCall = {
             CallKitManager.sharedInstance().startCall(room.token, withVideoEnabled: video, andDisplayName: room.displayName, asInitiator: true, silently: true, recordingConsent: true, withAccountId: room.account?.accountId ?? "")
         }

@@ -599,77 +599,33 @@ final class M9BoxTalkUITests: XCTestCase {
 
     // MARK: - Phase 4: native calls off (talk_native_calls_enabled = false)
 
-    /// Call entry points with the key off must open the WebView call of today (M9BoxTalkViewController on /call/<token>).
-    /// M9_CALL_MODE: voice | video | join (the peer is already in the call) | link (a .url file of the Files tab).
-    /// The server side (inCall of the participants) is read from outside by tools/incall.sh while the call is open.
+    /// Key off (the store build): no call button anywhere and no call web page. The chat opens, the bar has no call
+    /// button, and a /call/<token> link in a message opens the chat of the room (never a WebView).
+    /// M9_CALL_MODE=link taps the /call/ link of the room instead of only checking the bar.
     func testCallsOff() throws {
         let mode = env["M9_CALL_MODE"] ?? "voice"
         let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo f4-call"
-        let seconds = Int(env["M9_CALL_SECONDS"] ?? "45") ?? 45
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
         for _ in 0..<3 { dismissAlerts(); sleep(1) }
         switchAccount("Conta Demo")
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        let text = app.staticTexts[room].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 30), "disposable room in the list")
+        text.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(5)
+        shot("ios-f4-\(mode)-1-chat")
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertFalse(callButton.exists, "no call button with the native calls off")
         if mode == "link" {
-            XCTAssertTrue(openConversas(), "Conversas row")
-            _ = waitRoomsNamed([room])
-            app.staticTexts[room].firstMatch.tap()
-            XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
-            sleep(6)
-            shot("ios-f4-link-1-chat")
             let link = app.textViews.matching(NSPredicate(format: "label CONTAINS[c] %@ OR value CONTAINS[c] %@", "/call/", "/call/")).firstMatch
             XCTAssertTrue(link.waitForExistence(timeout: 15), "message with the call link")
-            // tap on the URL text (end of the message)
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.72)).tap(); sleep(3); shot("ios-f4-link-1b-after-tap")
-        } else {
-            XCTAssertTrue(openConversas(), "Conversas row")
-            _ = waitRoomsNamed([room])
-            let text = app.staticTexts[room].firstMatch
-            XCTAssertTrue(text.waitForExistence(timeout: 30), "disposable room in the list")
-            text.tap()
-            XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
-            sleep(4)
-            shot("ios-f4-\(mode)-1-chat")
-            let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
-            XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button of the chat")
-            callButton.tap(); sleep(1)
-            shot("ios-f4-\(mode)-2-menu")
-            let ident = mode == "video" ? "Video call" : "Voice only call"
-            let item = app.buttons[ident].firstMatch
-            XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item \(ident)")
-            item.tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.72)).tap(); sleep(3)
+            shot("ios-f4-link-2-after-tap")
         }
-        // the WebView call opens over the chat: its own close button (_close_) is "Fechar"
-        let web = app.webViews.firstMatch
-        XCTAssertTrue(web.waitForExistence(timeout: 40), "WebView of the call")
-        sleep(10)
-        for _ in 0..<4 { dismissAlerts(); sleep(1) }
-        shot("ios-f4-\(mode)-3-webview")
-        // join button of the web page (Talk page): start / join call
-        let pattern = NSPredicate(format: "label MATCHES[c] %@", ".*(iniciar|entrar|participar|start|join).*(chamada|call).*")
-        for _ in 0..<6 {
-            dismissAlerts()
-            let dialog = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Dispositivos' OR label CONTAINS[c] 'Notificar todos'")).firstMatch
-            if dialog.exists {
-                let buttons = web.buttons.matching(pattern).allElementsBoundByIndex
-                if let last = buttons.last { last.tap() }
-                sleep(5)
-                break
-            }
-            let join = web.buttons.matching(pattern).firstMatch
-            if join.waitForExistence(timeout: 10) { join.tap(); sleep(4) }
-        }
-        for _ in 0..<4 { dismissAlerts(); sleep(1) }
-        shot("ios-f4-\(mode)-4-incall")
-        try? "in-call".write(toFile: "\(dbg)/ios-f4-\(mode)-ready.txt", atomically: true, encoding: .utf8)
-        sleep(UInt32(seconds))
-        shot("ios-f4-\(mode)-5-hold")
-        // leave: the close button of the WebView (also ends the page and its call)
-        let close = app.navigationBars.buttons.matching(NSPredicate(format: "label IN %@", ["Fechar", "Close"])).firstMatch
-        XCTAssertTrue(close.waitForExistence(timeout: 10), "close of the WebView call")
-        close.tap(); sleep(6)
-        try? "left".write(toFile: "\(dbg)/ios-f4-\(mode)-left.txt", atomically: true, encoding: .utf8)
-        shot("ios-f4-\(mode)-6-after-close")
-        sleep(15)
+        XCTAssertFalse(app.webViews.firstMatch.exists, "no WebView call page")
+        XCTAssertTrue(textInput.exists, "still in the native chat")
     }
 
     /// Native call with the key ON (Debug build only: launch argument -M9NativeCalls YES). A calls from the chat, B (the

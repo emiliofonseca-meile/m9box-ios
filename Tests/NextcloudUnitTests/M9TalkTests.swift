@@ -771,16 +771,13 @@ final class M9TalkCallsOffTests: XCTestCase {
         XCTAssertFalse(CallKitManager.created, "the Talk CallKitManager (second CXProvider) was never created")
     }
 
-    func testTapOnACallNotificationIsTheWebViewCall() {
+    func testTapOnACallNotificationOpensTheConversation() {
         let info: [AnyHashable: Any] = [M9TalkPush.keyAccount: "a@h", M9TalkPush.keyToken: "tok123", M9TalkPush.keyType: "call"]
-        XCTAssertEqual(M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: false).roomToken, "tok123")
-        guard case .call(let token) = M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: false) else { return XCTFail("not the call route") }
+        guard case .room(let token) = M9TalkPushActions.tapTarget(userInfo: info) else { return XCTFail("a call notification must open the chat, never a call page") }
         XCTAssertEqual(token, "tok123")
-        // key on, or a chat: the chat as before
-        guard case .room = M9TalkPushActions.tapTarget(userInfo: info, callsEnabled: true) else { return XCTFail("not the chat route") }
         var chat = info; chat[M9TalkPush.keyType] = "chat"
-        guard case .room = M9TalkPushActions.tapTarget(userInfo: chat, callsEnabled: false) else { return XCTFail("chat must stay a chat") }
-        guard case .home = M9TalkPushActions.tapTarget(userInfo: [:], callsEnabled: false) else { return XCTFail("no token is home") }
+        guard case .room = M9TalkPushActions.tapTarget(userInfo: chat) else { return XCTFail("chat must stay a chat") }
+        guard case .home = M9TalkPushActions.tapTarget(userInfo: [:]) else { return XCTFail("no token is home") }
     }
 
     func testCallLinkIsTheCallRoute() {
