@@ -62,7 +62,11 @@ final class M9TalkPlanGate: @unchecked Sendable {
         return now().timeIntervalSince(entry.checkedAt) >= Self.validity || entry.checkedAt > now()
     }
 
-    func forget(account: String) { defaults.removeObject(forKey: key(account)) }
+    /// Also drops the probe in flight: its answer, when it lands, belongs to an account that no longer exists.
+    func forget(account: String) {
+        lock.lock(); inFlight[account]?.cancel(); inFlight[account] = nil; lock.unlock()
+        defaults.removeObject(forKey: key(account))
+    }
 
     // MARK: - Probe
 
@@ -77,13 +81,19 @@ final class M9TalkPlanGate: @unchecked Sendable {
             let before = entry(account)?.available
             task = Task { [probe] in
                 let outcome = await probe(account)
-                switch outcome {
-                case .available: self.store(account, available: true)
-                case .unavailable: self.store(account, available: false)
-                case .unknown: break
+                // M9: store only while still registered (`forget` removes it); the lock is taken after the registration
+                self.lock.lock()
+                let alive = self.inFlight[account] != nil
+                self.inFlight[account] = nil
+                if alive {
+                    switch outcome {
+                    case .available: self.store(account, available: true)
+                    case .unavailable: self.store(account, available: false)
+                    case .unknown: break
+                    }
                 }
-                self.lock.lock(); self.inFlight[account] = nil; self.lock.unlock()
-                if outcome != .unknown, before != (outcome == .available) {
+                self.lock.unlock()
+                if alive, outcome != .unknown, before != (outcome == .available) {
                     NotificationCenter.default.post(name: Self.didChange, object: nil, userInfo: ["account": account])
                 }
                 return outcome
