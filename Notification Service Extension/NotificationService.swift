@@ -109,7 +109,7 @@ class NotificationService: UNNotificationServiceExtension {
         // account without a "Conversas available" result (never probed, or Basic; same app group as the plan gate):
         // nothing of the conversation is shown, only a neutral notification
         if !M9TalkPush.isAvailable(account: account, defaults: M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup)) {
-            M9TalkPush.neutral(content)
+            M9TalkPush.neutral(content, account: account)
             contentHandler?(content)
             contentHandler = nil
             return

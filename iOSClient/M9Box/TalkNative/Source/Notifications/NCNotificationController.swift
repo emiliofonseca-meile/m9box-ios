@@ -42,7 +42,8 @@ public class NCNotificationController: NSObject, UNUserNotificationCenterDelegat
     override init() {
         super.init()
 
-        self.notificationCenter.delegate = self
+        // M9: the host app's AppDelegate owns the notification center delegate (Conversas push actions, open-chat
+        // suppression); taking it here would drop them as soon as this singleton is first touched.
     }
 
     public func requestAuthorization() {

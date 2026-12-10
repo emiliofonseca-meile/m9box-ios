@@ -79,7 +79,11 @@ enum M9TalkPushActions {
     @MainActor
     static func handle(_ response: UNNotificationResponse, completion: @escaping () -> Void) -> Bool {
         let info = response.notification.request.content.userInfo
-        guard let account = info[M9TalkPush.keyAccount] as? String, let token = info[M9TalkPush.keyToken] as? String else { return false }
+        guard let account = info[M9TalkPush.keyAccount] as? String, let token = info[M9TalkPush.keyToken] as? String else {
+            // M9: local notifications of the Talk code (upload failed, call...) are not the legacy NOTIFICATION_DATA push
+            if info["localNotificationType"] != nil || info["accountId"] != nil { completion(); return true }
+            return false
+        }
 
         guard let kind = kind(for: response) else {
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {

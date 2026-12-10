@@ -193,6 +193,30 @@ final class M9TalkPlanGateTests: XCTestCase {
         XCTAssertTrue(gate.isKnownUnavailable(account: "basic"), "forgetting one account leaves the other")
     }
 
+    func testForgetDuringAProbeKeepsTheAnswerOut() async {
+        let suite = "m9talk.test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        let gate = M9TalkPlanGate(defaults: defaults) { _ in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            return .available
+        }
+        async let result = gate.refresh(account: "gone")
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        gate.forget(account: "gone")
+        _ = await result
+        XCTAssertFalse(gate.isAvailable(account: "gone"))
+        XCTAssertNil(defaults.dictionary(forKey: M9TalkPush.gateKey("gone")), "a probe that lands after the removal stores nothing")
+    }
+
+    @MainActor
+    func testHostIsNotPresentedWithoutAScreenAndTheTalkNeverTakesTheNotificationDelegate() {
+        XCTAssertNil(M9TalkNativeHost.presented, "nothing was presented")
+        let delegate = UNUserNotificationCenter.current().delegate
+        _ = NCNotificationController.sharedInstance()
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === delegate, "the host app keeps the delegate")
+    }
+
     func testEnsureWaitsForTheFirstProbe() async {
         let (gate, _, counter) = makeGate([.available])
         let result = await gate.ensure(account: "a")
@@ -473,7 +497,7 @@ final class M9TalkPushTests: XCTestCase {
             if M9TalkPush.isAvailable(account: account, defaults: shared) {
                 M9TalkPush.present(message(group), account: account, names: ("Secret room", "Ana"), into: content)
             } else {
-                M9TalkPush.neutral(content) // what NotificationService.showTalk does
+                M9TalkPush.neutral(content, account: account) // what NotificationService.showTalk does
             }
             return content
         }
@@ -483,7 +507,8 @@ final class M9TalkPushTests: XCTestCase {
             XCTAssertFalse(c.body.isEmpty, "never an empty banner")
             XCTAssertFalse(c.body.contains("Secret") || c.body.contains("Ana") || c.title.contains("Secret"), account)
             XCTAssertEqual([c.categoryIdentifier, c.threadIdentifier], ["", ""], "no reply actions, no grouping by conversation")
-            XCTAssertNil(c.userInfo[M9TalkPush.keyToken], "no token to tap into")
+            XCTAssertEqual(c.userInfo[M9TalkPush.keyToken] as? String, "", "no token to tap into")
+            XCTAssertEqual(c.userInfo[M9TalkPush.keyAccount] as? String, account, "the tap is consumed by the Conversas handler")
         }
         let full = shown("full@box")
         XCTAssertEqual(full.title, "Secret room")

@@ -139,8 +139,11 @@ enum M9TalkPush {
     /// What the NSE shows for a spreed push of an account without a "Conversas available" result (never probed, or Basic):
     /// no message text and no conversation name. Without the filtering entitlement iOS cannot drop it, and an empty banner
     /// is worse than a neutral one.
-    static func neutral(_ content: UNMutableNotificationContent) {
+    static func neutral(_ content: UNMutableNotificationContent, account: String) {
         silence(content)
+        // the tap must be consumed by M9TalkPushActions (home, which the gate blocks) and never fall to the legacy
+        // NOTIFICATION_DATA slot, which may hold another account's push
+        content.userInfo = [keyAccount: account, keyToken: ""]
         content.title = "M9 Box"
         switch Locale.preferredLanguages.first?.prefix(2) {
         case "pt": content.body = "Nova notificação"
