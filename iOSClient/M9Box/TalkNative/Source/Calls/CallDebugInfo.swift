@@ -274,9 +274,9 @@ private extension String {
     }
 }
 
-#if DEBUG
+#if DEBUG || M9_CALLS_TEST
 // M9: test builds only. One JSON line per sample with the RTP byte counters and the selected candidate pair, no personal
-// data, appended to <tmp>/m9-call-stats.jsonl so a test can prove the media flows in both directions.
+// data, appended to Library/Caches/logs/m9-call-stats.jsonl (next to the NCLog) so a test can prove the media flows in both directions.
 extension CallDebugInfo {
     static func m9LogStats(of peers: [NCPeerConnection], event: String = "sample") {
         statistics(of: peers) { reports in
@@ -295,7 +295,9 @@ extension CallDebugInfo {
                 if pair.isEmpty, let line = CallStatsReport(report: report, previous: nil).m9PairSummary { pair = line }
             }
             let line = "{\"t\":\(Int(Date().timeIntervalSince1970)),\"event\":\"\(event)\",\"peers\":\(peers.count),\"inAudio\":\(inA),\"inVideo\":\(inV),\"outAudio\":\(outA),\"outVideo\":\(outV),\"pair\":\"\(pair)\"}\n"
-            let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("m9-call-stats.jsonl")
+            let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("logs")
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let url = dir.appendingPathComponent("m9-call-stats.jsonl")
             if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close() }
             else { try? Data(line.utf8).write(to: url) }
         }

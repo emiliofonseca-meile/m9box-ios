@@ -1109,7 +1109,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         }
     }
 
-    private func isJoiningRoom(withToken token: String) -> Bool {
+    func isJoiningRoom(withToken token: String) -> Bool {
         guard let joiningRoomToken = self.joiningRoomToken else { return false }
 
         return joiningRoomToken == token

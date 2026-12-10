@@ -207,7 +207,7 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
 
         AllocationTracker.shared.addAllocation()
 
-        #if DEBUG
+        #if DEBUG || M9_CALLS_TEST
         // M9: test builds only, see CallDebugInfo.m9LogStats
         DispatchQueue.main.async {
             Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] timer in

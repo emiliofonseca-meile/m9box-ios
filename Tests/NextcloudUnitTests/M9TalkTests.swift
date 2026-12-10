@@ -780,6 +780,35 @@ final class M9TalkCallsOffTests: XCTestCase {
         guard case .home = M9TalkPushActions.tapTarget(userInfo: [:]) else { return XCTFail("no token is home") }
     }
 
+    // The call notice with the native calls off: known gate = conversation notice, unknown gate = neutral notice (never
+    // silent, no subject), known "no Conversas" = nothing. The tap carries the token as a "call" push, which opens the chat.
+    func testCallNoticeFollowsThePlanGate() {
+        let suite = UserDefaults(suiteName: "m9.callnotice.\(UUID().uuidString)")!
+        let gate = M9TalkPlanGate(defaults: suite) { _ in .unknown }
+        let info: [String: Any] = ["account": "a@h", "id": "tok9", "subject": "Segredo da conversa"]
+        // unknown gate
+        let unknown = M9BoxCallKit.callNoticeRequest(info, gate: gate)
+        XCTAssertEqual(unknown?.identifier, "m9call-a@h-tok9")
+        XCTAssertEqual(unknown?.content.title, "M9 Box")
+        XCTAssertFalse(unknown?.content.body.contains("Segredo") ?? true, "no subject while the gate is unknown")
+        XCTAssertEqual(unknown?.content.userInfo[M9TalkPush.keyToken] as? String, "tok9")
+        guard case .room(let t1) = M9TalkPushActions.tapTarget(userInfo: unknown?.content.userInfo ?? [:]) else { return XCTFail("tap opens the room") }
+        XCTAssertEqual(t1, "tok9")
+        // known available
+        suite.set(["available": true, "checkedAt": Date().timeIntervalSince1970], forKey: M9TalkPush.gateKey("a@h"))
+        let known = M9BoxCallKit.callNoticeRequest(info, gate: gate)
+        XCTAssertEqual(known?.identifier, "m9call-a@h-tok9")
+        XCTAssertEqual(known?.content.body, "Segredo da conversa")
+        XCTAssertEqual(known?.content.userInfo[M9TalkPush.keyType] as? String, "call")
+        // known unavailable and no token
+        suite.set(["available": false, "checkedAt": Date().timeIntervalSince1970], forKey: M9TalkPush.gateKey("a@h"))
+        XCTAssertNil(M9BoxCallKit.callNoticeRequest(info, gate: gate))
+        XCTAssertNil(M9BoxCallKit.callNoticeRequest(["account": "b@h"], gate: gate))
+        // the removal push names the call by "id" or "objectId": same identifier as the notice
+        XCTAssertEqual(M9BoxCallKit.callNoticeToken(["objectId": "tok9"]), "tok9")
+        XCTAssertEqual(M9BoxCallKit.callNoticeIdentifier(account: "a@h", token: "tok9"), known?.identifier)
+    }
+
     func testCallLinkIsTheCallRoute() {
         // the Files shortcut and the chat link use the same parse: /call/<token> of the account's server
         let target = M9TalkRoute.Target.call(token: "abc")

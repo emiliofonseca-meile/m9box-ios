@@ -84,29 +84,43 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     /// A call that was cancelled or answered elsewhere: its notice leaves the lock screen (a "delete-multiple" push names
     /// no single call, so only the single-call removals clear one).
+    static func callNoticeIdentifier(account: String, token: String) -> String { "m9call-\(account)-\(token)" }
+
+    static func callNoticeToken(_ info: [String: Any]?) -> String { info?["id"] as? String ?? info?["objectId"] as? String ?? "" }
+
     private static func removeCallNotice(_ info: [String: Any]?) {
-        let account = info?["account"] as? String ?? ""
-        let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
+        let token = callNoticeToken(info)
         guard !token.isEmpty else { return }
-        let id = "m9call-\(account)-\(token)"
+        let id = callNoticeIdentifier(account: info?["account"] as? String ?? "", token: token)
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
     }
 
-    /// The notice of a call with the native calls off: the same conversation notification as a chat one (title, thread,
-    /// userInfo for the tap), only after the plan gate has cleared the account, so text of a conversation never leaks.
-    private static func postCallNotice(_ info: [String: Any]?) {
+    /// The notice of a call with the native calls off. Plan gate clear: the same conversation notification as a chat one.
+    /// Gate not answered yet (app just started): a neutral notice without subject or names (it still opens the
+    /// conversation), so the call is never silent. Gate says no Conversas: nothing.
+    static func callNoticeRequest(_ info: [String: Any]?, gate: M9TalkPlanGate = .shared) -> UNNotificationRequest? {
         let account = info?["account"] as? String ?? ""
-        let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
-        guard !token.isEmpty, M9TalkPlanGate.shared.isAvailable(account: account) else {
-            NCLog.log("M9 call push without notice (token empty or plan gate not clear)")
+        let token = callNoticeToken(info)
+        guard !token.isEmpty, !gate.isKnownUnavailable(account: account) else { return nil }
+        let content = UNMutableNotificationContent()
+        if gate.isAvailable(account: account) {
+            let subject = info?["subject"] as? String ?? ""
+            M9TalkPush.present(M9TalkPush.Message(nid: (info?["nid"] as? NSNumber)?.intValue ?? 0, token: token, type: "call",
+                                                  headline: "", text: subject), account: account, into: content)
+        } else {
+            M9TalkPush.neutral(content, account: account)
+            content.sound = .default
+            content.userInfo = [M9TalkPush.keyAccount: account, M9TalkPush.keyToken: token, M9TalkPush.keyType: "call"]
+        }
+        return UNNotificationRequest(identifier: callNoticeIdentifier(account: account, token: token), content: content, trigger: nil)
+    }
+
+    private static func postCallNotice(_ info: [String: Any]?) {
+        guard let request = callNoticeRequest(info) else {
+            NCLog.log("M9 call push without notice (token empty or account without Conversas)")
             return
         }
-        let content = UNMutableNotificationContent()
-        let subject = info?["subject"] as? String ?? ""
-        M9TalkPush.present(M9TalkPush.Message(nid: (info?["nid"] as? NSNumber)?.intValue ?? 0, token: token, type: "call",
-                                              headline: "", text: subject), account: account, into: content)
-        let request = UNNotificationRequest(identifier: "m9call-\(account)-\(token)", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { error in
             if let error { NCLog.log("M9 call notice failed: \(error.localizedDescription)") }
         }

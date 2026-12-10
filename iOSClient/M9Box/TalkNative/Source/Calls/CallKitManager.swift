@@ -544,6 +544,9 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         } else if videoEnabled {
             let userInfo: [String: Any] = ["roomToken": token]
             NotificationCenter.default.post(name: .CallKitManagerWantsToUpgradeToVideoCall, object: self, userInfo: userInfo)
+        } else if self.calls.values.contains(where: { $0.token == token }) {
+            // M9: a second tap on the call that is already being started: nothing to do, no alert
+            NCLog.log("Second tap on the call already starting for token \(token)")
         } else {
             // M9: a live call (or a ring) already owns the single CallKit slot: never a silent no-op
             NCRoomsManager.shared.reportCallStartFailure("CallKit already has a call", token: token, alreadyInCall: true)
@@ -554,7 +557,7 @@ public class CallKitManager: NSObject, CXProviderDelegate {
     /// a failed join) would block every later call for good. Ringing entries and entries of the open call stay.
     private func pruneStaleCalls() {
         let live = NCRoomsManager.shared.callViewController?.room.token
-        for (uuid, call) in self.calls where !call.isRinging && call.token != live && Date().timeIntervalSince(call.activeSince) > 5 {
+        for (uuid, call) in self.calls where !call.isRinging && call.token != live && !NCRoomsManager.shared.isJoiningRoom(withToken: call.token ?? "") && Date().timeIntervalSince(call.activeSince) > 30 {
             NCLog.log("Dropping a stale CallKit entry for token \(call.token ?? "(null)")")
             self.stopHangUpTimer(forCallUUID: uuid)
             self.stopCallStateTimer(forCallUUID: uuid)
