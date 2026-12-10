@@ -129,6 +129,8 @@ class NCAccount: NSObject {
     }
 
     func deleteAccount(_ account: String, wipe: Bool = true) async {
+        // M9: an open Conversas of this account closes first (its chat must not outlive the account)
+        await M9TalkAccountBridge.closeHost(ofRemovedAccount: account)
         UIApplication.shared.allSceneSessionDestructionExceptFirst()
         let tblAccount = await database.getTableAccountAsync(predicate: NSPredicate(format: "account == %@", account))
 

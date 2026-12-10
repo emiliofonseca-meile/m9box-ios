@@ -3,7 +3,8 @@ import UIKit
 /// M9: entry point of the native Conversas (the Talk code compiled inside the app).
 enum M9TalkNativeHost {
 
-    private weak static var host: UIViewController?
+    /// Set only by `makeViewController` (internal, not private, for the unit tests).
+    weak static var host: UIViewController?
 
     /// The Talk split view while it is really on screen (nil otherwise); lets the account switch follow live.
     /// `NCUserInterfaceController.mainViewController` keeps the split alive after the dismissal, so the weak

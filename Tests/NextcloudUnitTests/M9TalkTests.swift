@@ -324,6 +324,73 @@ final class M9TalkAccountBridgeTests: XCTestCase {
         XCTAssertGreaterThan(cleared, afterSwitch, "removal clears them too")
     }
 
+    /// The open Conversas belongs to one account. Switching the app to another account (tap on a Files or Calendar
+    /// push of B), or removing that account (also on 401 and remote wipe), closes it before the account's Talk data
+    /// goes, so its chat never stays on screen without a credential.
+    @MainActor
+    func testSwitchingOrRemovingTheAccountOfTheOpenConversasClosesIt() async throws {
+        _ = NCSettingsController.sharedInstance()
+        let activeBefore = database.activeAccount().accountId
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        let hostA = "m9close-a \(server)", hostB = "m9close-b \(server)"
+        let idA = database.accountId(forUser: "m9close-a", inServer: server)
+        let idB = database.accountId(forUser: "m9close-b", inServer: server)
+        for (host, user) in [(hostA, "m9close-a"), (hostB, "m9close-b")] {
+            NCSession.shared.appendSession(account: host, urlBase: server, user: user, userId: user)
+            NCPreferences().setPassword(account: host, password: "pw-\(user)")
+        }
+        // B has Conversas (stored result): closing must not depend on B's plan
+        let gate = M9TalkPush.sharedDefaults(group: NCBrandOptions.shared.capabilitiesGroup)
+        gate.set(["available": true, "checkedAt": Date().timeIntervalSince1970], forKey: M9TalkPush.gateKey(hostB))
+        defer {
+            window.isHidden = true
+            M9TalkPlanGate.shared.forget(account: hostB)
+            M9TalkAccountBridge.removeTalkData(forAccountId: idA)
+            M9TalkAccountBridge.removeTalkData(forAccountId: idB)
+            for host in [hostA, hostB] {
+                NCSession.shared.removeSession(account: host)
+                NCPreferences().setPassword(account: host, password: nil)
+            }
+            if database.talkAccount(forAccountId: activeBefore) != nil { database.setActiveAccountWithAccountId(activeBefore) }
+        }
+
+        func openConversas(_ account: String) async {
+            if root.presentedViewController != nil {
+                await withCheckedContinuation { done in root.dismiss(animated: false) { done.resume() } }
+            }
+            XCTAssertNotNil(M9TalkAccountBridge.prepare(hostAccount: account))
+            let chat = UIViewController()
+            chat.modalPresentationStyle = .fullScreen
+            await withCheckedContinuation { done in root.present(chat, animated: false) { done.resume() } }
+            M9TalkNativeHost.host = chat
+            XCTAssertNotNil(M9TalkNativeHost.presented, "Conversas of \(account) on screen")
+        }
+        func isClosed() async -> Bool {
+            var tries = 0
+            while M9TalkNativeHost.presented != nil, tries < 40 { try? await Task.sleep(for: .milliseconds(50)); tries += 1 }
+            return M9TalkNativeHost.presented == nil
+        }
+
+        await openConversas(hostA)
+        M9TalkAccountBridge.hostAccountDidChange(to: hostB)
+        let closedOnSwitch = await isClosed()
+        XCTAssertTrue(closedOnSwitch, "switching to B closes A's Conversas")
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount, "", "no host account left after the close")
+        XCTAssertNotNil(database.talkAccount(forAccountId: idA), "A is still an app account: its Talk data stays until another account opens Conversas")
+
+        await openConversas(hostA)
+        await NCAccount().deleteAccount(hostB)
+        XCTAssertNotNil(M9TalkNativeHost.presented, "removing another account leaves A's Conversas open")
+        await NCAccount().deleteAccount(hostA)
+        let closedOnRemoval = await isClosed()
+        XCTAssertTrue(closedOnRemoval, "removing A closes its Conversas")
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount, "")
+    }
+
     func testCallPushNeverSwitchesTheTalkUnderAnOpenChatOfAnotherAccount() {
         XCTAssertTrue(M9TalkAccountBridge.isOtherAccountPresented("b", presented: true, hostAccount: "a"))
         XCTAssertFalse(M9TalkAccountBridge.isOtherAccountPresented("a", presented: true, hostAccount: "a"), "same account")

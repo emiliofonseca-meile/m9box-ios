@@ -86,18 +86,29 @@ enum M9TalkAccountBridge {
         NCKeyChainController.sharedInstance().removeItems(forAccountId: accountId)
     }
 
-    /// The app switched account. When Conversas is open it follows right away (no need to reopen it): the Talk list
-    /// reloads for the new account, or closes if that account has no Conversas.
+    /// The app switched account (e.g. tap on a Files or Calendar push of another account). An open Conversas belongs to
+    /// the previous account: its chat is left and the host closed right away, before anything of the new account is
+    /// prepared (`prepare` drops the previous account's Talk data, token included). The tap shows its own screen; the
+    /// new account opens Conversas from the menu. Same account: closes only if it lost Conversas.
     @MainActor
     static func hostAccountDidChange(to account: String) {
         guard M9TalkNativeHost.presented != nil else { return }
-        Task { @MainActor in
-            guard await M9TalkPlanGate.shared.ensure(account: account),
-                  let talkAccount = prepare(hostAccount: account) else {
-                M9TalkNativeHost.close()
-                return
-            }
-            NCSettingsController.sharedInstance().setActiveAccountWithAccountId(talkAccount.accountId)
+        guard hostAccount == account else {
+            forgetHostAccount()
+            M9TalkNativeHost.close(animated: false)
+            return
         }
+        Task { @MainActor in
+            if await !M9TalkPlanGate.shared.ensure(account: account) { M9TalkNativeHost.close() }
+        }
+    }
+
+    /// Account removal (`NCAccount.deleteAccount`, also on 401 and remote wipe): an open Conversas of that account is
+    /// closed (chat left) before its Talk data goes, so its messages never stay on screen after the account is gone.
+    @MainActor
+    static func closeHost(ofRemovedAccount account: String) async {
+        guard M9TalkNativeHost.presented != nil, hostAccount == account else { return }
+        await withCheckedContinuation { done in M9TalkNativeHost.close(animated: false) { done.resume() } }
+        forgetHostAccount()
     }
 }
