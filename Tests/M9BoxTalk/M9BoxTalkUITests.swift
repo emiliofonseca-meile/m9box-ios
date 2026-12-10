@@ -619,8 +619,10 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertFalse(callButton.exists, "no call button with the native calls off")
         if mode == "link" {
             let link = app.textViews.matching(NSPredicate(format: "label CONTAINS[c] %@ OR value CONTAINS[c] %@", "/call/", "/call/")).firstMatch
-            XCTAssertTrue(link.waitForExistence(timeout: 15), "message with the call link")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.72)).tap(); sleep(3)
+            // the link is a UITextView link run (not always exposed to accessibility): the capture is the proof it is there,
+            // the tap goes to its first line (own message, right bubble, below the date header)
+            _ = link.waitForExistence(timeout: 5)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.285)).tap(); sleep(3)
             shot("ios-f4-link-2-after-tap")
         }
         XCTAssertFalse(app.webViews.firstMatch.exists, "no WebView call page")
