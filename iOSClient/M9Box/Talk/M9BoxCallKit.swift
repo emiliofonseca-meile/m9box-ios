@@ -119,6 +119,13 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
             }
             return
         }
+        // M9: a call is open on another account: prepare() would drop that account's Talk data under the live call.
+        // The new ring is reported and closed (cancelled-call notice); the open call stays as it is.
+        if NCRoomsManager.shared.callViewController != nil, !M9TalkAccountBridge.hostAccount.isEmpty, M9TalkAccountBridge.hostAccount != account,
+           payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
+           let token = payload["id"] as? String, let accountId = M9TalkAccountBridge.talkAccountId(hostAccount: account) {
+            return CallKitManager.sharedInstance().reportIncomingCallWhileInCallOfAnotherAccount(token, forAccountId: accountId, completion: completion)
+        }
         guard payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
               !M9TalkPlanGate.shared.isKnownUnavailable(account: account),
               let data = try? JSONSerialization.data(withJSONObject: payload), let json = String(data: data, encoding: .utf8),
@@ -126,6 +133,7 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
               let push = TalkNCPushNotification(fromDecryptedString: json, withAccountId: talkAccount.accountId) else {
             return talk.showIncomingCallForOldAccount(completion: completion)
         }
+        M9Calls.resumeSignaling(forAccountId: talkAccount.accountId)
         talk.showIncomingCall(forPushNotification: push, completion: completion)
     }
 

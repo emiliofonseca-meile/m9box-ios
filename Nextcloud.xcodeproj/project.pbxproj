@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A9C0DE0010E6E9D7236D4A04 /* M9Calls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C0DE0010E6E9D7236D4A03 /* M9Calls.swift */; };
 		A9C0DE0010E6E9D7236D4A02 /* connecting.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A9C0DE0010E6E9D7236D4A01 /* connecting.mp3 */; };
 		00906CDD64C5DDB14CA3AC7D /* M9BoxNativeSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90596CF8A44F24098471EC25 /* M9BoxNativeSync.swift */; };
 		00A781F91BAC0DB66ED5A3DD /* CallReactionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBC88BE44615680C9A726C7 /* CallReactionView.swift */; };
@@ -1629,6 +1630,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A9C0DE0010E6E9D7236D4A03 /* M9Calls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9Calls.swift; sourceTree = "<group>"; };
 		A9C0DE0010E6E9D7236D4A01 /* connecting.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = connecting.mp3; sourceTree = "<group>"; };
 		0028F5249F9E789EB87B0019 /* pt-BR */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "Source/pt-BR.lproj/Talk.strings"; sourceTree = "<group>"; };
 		0042C356B7AA8BBE9D07CD0F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -3441,6 +3443,7 @@
 				C30A90AFDA23238C47F91899 /* M9TalkLocalization.h */,
 				CCC8F29CB9B31C45416AE09B /* M9TalkLocalization.swift */,
 				C483B1F22AC612F0282F862A /* M9TalkNativeHost.swift */,
+				A9C0DE0010E6E9D7236D4A03 /* M9Calls.swift */,
 				0E6C1E16226D93500727C2B9 /* M9TalkRealm.swift */,
 				AD3215224DEDF7487107D7C8 /* MDCActivityIndicator.swift */,
 				E28953C076C9624AF3C7E3D5 /* M9TalkUserAgent.swift */,
@@ -7034,6 +7037,7 @@
 				72FD4E0753B9244EB56427F7 /* M9TalkAccountBridge.swift in Sources */,
 				2BDFE200B7F80241BB462332 /* M9TalkLocalization.swift in Sources */,
 				1814B74D3010E6E9D7236D49 /* M9TalkNativeHost.swift in Sources */,
+				A9C0DE0010E6E9D7236D4A04 /* M9Calls.swift in Sources */,
 				092F8EF7D92C1DFFDF9EBE8E /* M9TalkRealm.swift in Sources */,
 				05062667FAC847888E93D147 /* MDCActivityIndicator.swift in Sources */,
 				544EEC6719BD4193411AE7AE /* AvatarBackgroundImageView.swift in Sources */,

@@ -207,6 +207,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneWillEnterForeground(_ scene: UIScene) {
         hidePrivacyProtectionWindow()
+        M9Calls.resumeSignaling()
 
         if let rootHostingController = scene.rootHostingController() {
             if rootHostingController.anyRootView is Maintenance {
@@ -221,6 +222,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidBecomeActive(_ scene: UIScene) {
         hidePrivacyProtectionWindow()
+        M9Calls.resumeSignaling()
         M9Analytics.identify()
 
         if !NextcloudKit.shared.isNetworkReachable(),

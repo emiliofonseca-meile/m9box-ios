@@ -26,6 +26,14 @@ enum M9TalkAccountBridge {
         presented && !hostAccount.isEmpty && hostAccount != account
     }
 
+    /// The Talk account id of a host account, without preparing it (no switch, nothing dropped).
+    static func talkAccountId(hostAccount: String) -> String? {
+        let session = NCSession.shared.getSession(account: hostAccount)
+        guard !session.urlBase.isEmpty, !session.user.isEmpty else { return nil }
+        let server = session.urlBase.hasSuffix("/") ? String(session.urlBase.dropLast()) : session.urlBase
+        return NCDatabaseManager.sharedInstance().accountId(forUser: session.user, inServer: server)
+    }
+
     /// After the host of an account was closed: the weak `presented` may outlive the dismissal for a moment.
     static func forgetHostAccount() { hostAccount = "" }
 

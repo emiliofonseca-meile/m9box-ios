@@ -469,6 +469,15 @@ public class NCSettingsController: NSObject {
         }
     }
 
+    /// M9: the keep-alive of the upstream AppDelegate, reduced to what a call needs: connect (even from the background)
+    /// the signaling of one account, or of all of them, when it is down.
+    public func forceConnectDisconnectedExternalSignalingControllers(forAccountId accountId: String? = nil) {
+        for (id, extSignalingController) in self.externalSignalingControllers where extSignalingController.disconnected && (accountId == nil || id == accountId) {
+            NCLog.log("Signaling of an account was down, connecting it for a call")
+            extSignalingController.forceConnect()
+        }
+    }
+
     public func disconnectAllExternalSignalingControllers() {
         for extSignalingController in self.externalSignalingControllers.values {
             extSignalingController.disconnect()
