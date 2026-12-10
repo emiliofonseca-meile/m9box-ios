@@ -17,6 +17,8 @@ enum M9TalkAccountBridge {
         URLCache.shared.removeAllCachedResponses()
         SDImageCache.shared.clearMemory()
         SDImageCache.shared.clearDisk(onCompletion: nil)
+        NCAPIController.giphyImageCache.clearMemory()
+        NCAPIController.giphyImageCache.clearDisk(onCompletion: nil)
     }
 
     /// The call push of account B must not take the Talk (and its pending uploads) from under an open chat of account A.

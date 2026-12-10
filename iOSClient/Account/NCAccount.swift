@@ -133,13 +133,20 @@ class NCAccount: NSObject {
         let tblAccount = await database.getTableAccountAsync(predicate: NSPredicate(format: "account == %@", account))
 
         // M9: the Conversas data of the account (Talk database rows, credential, images, caches) and its plan result
+        var talkAccountId = ""
         if let tblAccount {
+            let server = tblAccount.urlBase.hasSuffix("/") ? String(tblAccount.urlBase.dropLast()) : tblAccount.urlBase
+            talkAccountId = NCDatabaseManager.sharedInstance().accountId(forUser: tblAccount.user, inServer: server)
             M9TalkAccountBridge.removeTalkData(forUser: tblAccount.user, inServer: tblAccount.urlBase)
         }
         M9TalkPlanGate.shared.forget(account: account)
         // M9: delivered Conversas notifications of this account (previews of messages) and the disk caches (avatars, previews)
+        // (and the local ones of the Talk code, e.g. "Upload failed", which carry the Talk account id)
         UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
-            let ids = delivered.filter { $0.request.content.userInfo[M9TalkPush.keyAccount] as? String == account }.map(\.request.identifier)
+            let ids = delivered.filter {
+                let info = $0.request.content.userInfo
+                return info[M9TalkPush.keyAccount] as? String == account || (!talkAccountId.isEmpty && info["accountId"] as? String == talkAccountId)
+            }.map(\.request.identifier)
             if !ids.isEmpty { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
         }
         SDImageCache.shared.clearDisk(onCompletion: nil)
