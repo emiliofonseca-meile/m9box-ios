@@ -7,6 +7,14 @@ import UIKit
 import Intents
 import UniformTypeIdentifiers
 
+// M9: release builds keep no log line with file names, paths or shared content (same rule as NCLog)
+private func NSLog(_ format: String, _ args: CVarArg...) {
+    #if DEBUG
+    Foundation.NSLog("%@", String(format: format, arguments: args))
+    #endif
+}
+
+
 protocol ShareViewControllerDelegate: AnyObject {
     func shareViewControllerDidCancel(_ viewController: ShareViewController)
 }

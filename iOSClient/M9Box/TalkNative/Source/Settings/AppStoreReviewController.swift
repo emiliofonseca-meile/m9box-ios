@@ -28,10 +28,9 @@ import StoreKit
     private static let lastRequestedReviewAppVersion = "lastRequestedReviewAppVersion"
 
     static func recordAction(_ action: String) {
-        // Do not request reviews for branded apps
-        if isBrandedApp.boolValue {
-            return
-        }
+        // M9: the app never asks for a store review from inside Conversas (it would be an app-wide decision)
+        return
+
 
         let currentAppVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let lastRequestedAppVersion = UserDefaults.standard.string(forKey: lastRequestedReviewAppVersion)

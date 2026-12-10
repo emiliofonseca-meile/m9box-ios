@@ -158,7 +158,12 @@ public extension Notification.Name {
         if !FileManager.default.fileExists(atPath: path) {
             try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
         }
-        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: path)
+        // M9: chat cache is readable only after the first unlock and stays out of device backups (upstream: none / included)
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: path)
+        var folderURL = URL(fileURLWithPath: path)
+        var excluded = URLResourceValues()
+        excluded.isExcludedFromBackup = true
+        try? folderURL.setResourceValues(excluded)
 
         // Set Realm configuration
         // M9: own configuration, never RLMRealmConfiguration.default(): the default belongs to the app (Files) database

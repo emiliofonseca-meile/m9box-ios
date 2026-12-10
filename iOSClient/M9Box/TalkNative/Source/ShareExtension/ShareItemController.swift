@@ -5,6 +5,14 @@
 
 import UIKit
 
+// M9: release builds keep no log line with file names, paths or shared content (same rule as NCLog)
+private func NSLog(_ format: String, _ args: CVarArg...) {
+    #if DEBUG
+    Foundation.NSLog("%@", String(format: format, arguments: args))
+    #endif
+}
+
+
 @objc public protocol ShareItemControllerDelegate: AnyObject {
     func shareItemControllerItemsChanged(_ shareItemController: ShareItemController)
 }
