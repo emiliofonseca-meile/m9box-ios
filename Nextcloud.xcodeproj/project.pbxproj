@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A9C0DE0010E6E9D7236D4A02 /* connecting.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A9C0DE0010E6E9D7236D4A01 /* connecting.mp3 */; };
 		00906CDD64C5DDB14CA3AC7D /* M9BoxNativeSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90596CF8A44F24098471EC25 /* M9BoxNativeSync.swift */; };
 		00A781F91BAC0DB66ED5A3DD /* CallReactionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBC88BE44615680C9A726C7 /* CallReactionView.swift */; };
 		00D90EA54499A45A067C26FD /* NCContactsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EE6333BC8E13805FFE12EF5 /* NCContactsManager.swift */; };
@@ -1628,6 +1629,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A9C0DE0010E6E9D7236D4A01 /* connecting.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = connecting.mp3; sourceTree = "<group>"; };
 		0028F5249F9E789EB87B0019 /* pt-BR */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "Source/pt-BR.lproj/Talk.strings"; sourceTree = "<group>"; };
 		0042C356B7AA8BBE9D07CD0F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		0071044A9EB7E6477C013235 /* pt-PT */ = {isa = PBXFileReference; includeInIndex = 1; name = "pt-PT"; path = "Source/pt-PT.lproj/Talk.stringsdict"; sourceTree = "<group>"; };
@@ -3472,6 +3474,7 @@
 				311B926D1167779DFD5C7144 /* Federation */,
 				B3DDD69CA5834325F7425C7A /* File sharing */,
 				B7FC0EC549CEBBD54148D301 /* Images.xcassets */,
+				A9C0DE0010E6E9D7236D4A01 /* connecting.mp3 */,
 				B5F3C91C9BB31D8F76A8A3D3 /* Maps */,
 				BE818A67A0CD86D079DD1666 /* Media Viewer */,
 				ED8E19DEC7E49AB730F09BEE /* NCTypes.h */,
@@ -6155,6 +6158,7 @@
 				7BCEBD4BC8948425B1FBFDDA /* FederationInvitationCell.xib in Resources */,
 				BB64C01925224716AD656BB3 /* DirectoryTableViewCell.xib in Resources */,
 				C2CB3DD8F088E2A95C92C2A8 /* Images.xcassets in Resources */,
+				A9C0DE0010E6E9D7236D4A02 /* connecting.mp3 in Resources */,
 				C8E725E37D3C211DA49F740F /* MapViewController.xib in Resources */,
 				3A858F4655C7ED0C122B4EFB /* ShareLocationViewController.xib in Resources */,
 				5F3465DB464FFA112EDA0EEA /* BannedActorCell.xib in Resources */,
