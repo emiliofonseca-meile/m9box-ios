@@ -605,9 +605,8 @@ final class M9BoxTalkUITests: XCTestCase {
     func testCallsOff() throws {
         let mode = env["M9_CALL_MODE"] ?? "voice"
         let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo f4-call"
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
-        for _ in 0..<3 { dismissAlerts(); sleep(1) }
-        switchAccount("Conta Demo")
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
         XCTAssertTrue(openConversas(), "Conversas row")
         _ = waitRoomsNamed([room])
         let text = app.staticTexts[room].firstMatch

@@ -107,6 +107,13 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         let talk = NCNotificationController.sharedInstance()
         var payload = info ?? [:]
         let account = payload.removeValue(forKey: "account") as? String ?? ""
+        // M9: a call is open on another account: prepare() would drop that account's Talk data under the live call.
+        // The new ring is reported and closed (cancelled-call notice); the open call stays as it is.
+        if NCRoomsManager.shared.callViewController != nil, !M9TalkAccountBridge.hostAccount.isEmpty, M9TalkAccountBridge.hostAccount != account,
+           payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
+           let token = payload["id"] as? String, let accountId = M9TalkAccountBridge.talkAccountId(hostAccount: account) {
+            return CallKitManager.sharedInstance().reportIncomingCallWhileInCallOfAnotherAccount(token, forAccountId: accountId, completion: completion)
+        }
         // M9: prepare() switches the Talk to this account (drops the pending uploads of the other one): never under an open
         // chat of another account. Close that host first, then report the call.
         if M9TalkAccountBridge.isOtherAccountPresented(account, presented: M9TalkNativeHost.presented != nil,
@@ -118,13 +125,6 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
                 }
             }
             return
-        }
-        // M9: a call is open on another account: prepare() would drop that account's Talk data under the live call.
-        // The new ring is reported and closed (cancelled-call notice); the open call stays as it is.
-        if NCRoomsManager.shared.callViewController != nil, !M9TalkAccountBridge.hostAccount.isEmpty, M9TalkAccountBridge.hostAccount != account,
-           payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
-           let token = payload["id"] as? String, let accountId = M9TalkAccountBridge.talkAccountId(hostAccount: account) {
-            return CallKitManager.sharedInstance().reportIncomingCallWhileInCallOfAnotherAccount(token, forAccountId: accountId, completion: completion)
         }
         guard payload["app"] as? String == M9TalkPush.appId, payload["type"] as? String == "call",
               !M9TalkPlanGate.shared.isKnownUnavailable(account: account),

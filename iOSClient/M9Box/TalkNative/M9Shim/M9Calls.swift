@@ -27,10 +27,11 @@ enum M9Calls {
         NCLog.log("App terminating inside the call of \(room.token ?? "(unknown)"): leaving it")
         NCSettingsController.sharedInstance().externalSignalingController(forAccountId: account.accountId)?.sendByeAndWait(timeout: 1)
         guard let token = room.token else { return }
+        // both requests at once (not chained: the first answer may come on the main queue we are blocking)
         let left = DispatchSemaphore(value: 0)
-        NCAPIController.shared.leaveCall(inRoom: token, forAllParticipants: false, forAccount: account) { _ in
-            NCAPIController.shared.exitRoom(token, forAccount: account) { _ in left.signal() }
-        }
+        NCAPIController.shared.leaveCall(inRoom: token, forAllParticipants: false, forAccount: account) { _ in left.signal() }
+        NCAPIController.shared.exitRoom(token, forAccount: account) { _ in left.signal() }
         _ = left.wait(timeout: .now() + 2)
+        _ = left.wait(timeout: .now() + 1)
     }
 }

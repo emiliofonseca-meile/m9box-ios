@@ -361,10 +361,8 @@ final class M9BoxTalkViewController: UIViewController, WKNavigationDelegate, WKU
                  initiatedByFrame frame: WKFrameInfo,
                  type: WKMediaCaptureType,
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-        let boxPort = baseURL.port ?? (baseURL.scheme == "https" ? 443 : 80)
-        let ok = origin.protocol == baseURL.scheme && origin.host.lowercased() == baseURL.host?.lowercased()
-            && (origin.port == 0 ? (origin.protocol == "https" ? 443 : 80) : origin.port) == boxPort
-        decisionHandler(ok ? .grant : .deny)
+        // M9: the app has no web call: the web fallback never gets the camera or the microphone
+        decisionHandler(.deny)
     }
 
     // MARK: - Downloads (anexo do chat)

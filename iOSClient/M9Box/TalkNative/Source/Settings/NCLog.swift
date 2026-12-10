@@ -41,7 +41,7 @@
 
     public static func log(_ message: String) {
         // M9: release builds keep no log at all (neither the file nor the unified log line)
-        #if DEBUG
+        #if DEBUG || M9_CALLS_TEST // M9: the call test build (TestFlight 1.0.4) keeps a log in Library/Caches; the store build keeps none
         guard let logfilePath else { return }
 
         // Determine the queue here, as otherwise it will be always the backgroundQueue
