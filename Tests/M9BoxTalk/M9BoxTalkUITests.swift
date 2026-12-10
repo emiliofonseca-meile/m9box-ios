@@ -682,6 +682,54 @@ final class M9BoxTalkUITests: XCTestCase {
         shot0("ios-f4n-4-after-hangup")
     }
 
+    /// CP1 proof (Debug, launch argument -M9NativeCalls YES): signed in as B alone in a disposable room. The call button
+    /// is visible without scrolling, a tap on its menu item starts a native call (no web page), the call is left and
+    /// started again M9_CALL_LOOPS times without killing the app, and the end returns to the chat. Marker files carry
+    /// the time of each phase; the app log is read from outside.
+    func testCP1CallLoop() throws {
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES"]
+        app.launch()
+        let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo cp1"
+        let loops = Int(env["M9_CALL_LOOPS"] ?? "5") ?? 5
+        let hold = UInt32(env["M9_CALL_SECONDS"] ?? "12") ?? 12
+        func mark(_ n: String) { try? "\(Date().timeIntervalSince1970)".write(toFile: "\(dbg)/cp1-\(n).txt", atomically: true, encoding: .utf8) }
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        let row = app.staticTexts[room].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "disposable room in the list")
+        row.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(6)
+        shot("cp1-1-chat")
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button in the bar")
+        XCTAssertTrue(callButton.isHittable, "call button visible without scrolling")
+        let hangLabels = ["Desligar", "Hang up", "Encerrar chamada"]
+        for i in 1...loops {
+            XCTAssertTrue(callButton.waitForExistence(timeout: 15), "call button back on the chat before call \(i)")
+            callButton.tap(); sleep(1)
+            if i == 1 { shot("cp1-2-menu") }
+            let item = app.buttons["Voice only call"].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item")
+            item.tap()
+            mark("start-\(i)")
+            XCTAssertFalse(app.webViews.firstMatch.exists, "no web page for the call")
+            sleep(hold)
+            if i == 1 || i == loops { shot0("cp1-3-incall-\(i)") }
+            mark("hangup-\(i)")
+            let hang = app.buttons.matching(NSPredicate(format: "label IN %@", hangLabels)).firstMatch
+            if hang.waitForExistence(timeout: 3) { hang.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.924)).tap() }
+            sleep(6)
+            if i == 1 || i == loops { shot0("cp1-4-after-hangup-\(i)") }
+            XCTAssertTrue(textInput.waitForExistence(timeout: 20), "back on the chat after call \(i)")
+            mark("back-\(i)")
+        }
+        XCTAssertTrue(callButton.isHittable, "call button still there after \(loops) calls")
+    }
+
     func waitRoomsNamed(_ names: [String]) -> Set<String> {
         let end = Date().addingTimeInterval(40)
         var got = Set<String>()

@@ -150,6 +150,7 @@ class CallViewController: UIViewController,
     private var userDisabledSpeaker = false
     private var videoCallUpgrade = false
     private var hangingUp = false
+    private var reconnectGiveUpTimer: Timer?
     private var pushToTalkActive = false
     private var forceMutedUntil = Date.distantPast
     private var isHandRaised = false
@@ -1653,6 +1654,19 @@ class CallViewController: UIViewController,
             self.applyInitialSnapshot()
 
             self.setCallState(.reconnecting)
+
+            // M9: a long outage is a controlled exit: after 60 s without getting back, the call is left properly (bye,
+            // leave) instead of waiting for the server to drop the session, and the person is told.
+            if self.reconnectGiveUpTimer == nil {
+                self.reconnectGiveUpTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { [weak self] _ in
+                    guard let self else { return }
+                    self.reconnectGiveUpTimer = nil
+                    guard self.currentCallState == .reconnecting, !self.hangingUp else { return }
+                    NCLog.log("Call connection not back after 60 s, leaving the call")
+                    NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("The call ended because the connection was lost.", comment: ""), withMessage: nil)
+                    self.hangup(forAll: false)
+                }
+            }
         }
     }
 
@@ -1917,6 +1931,10 @@ class CallViewController: UIViewController,
 
     public func setCallState(_ state: CallState) {
         self.currentCallState = state
+        if state != .reconnecting {
+            self.reconnectGiveUpTimer?.invalidate()
+            self.reconnectGiveUpTimer = nil
+        }
 
         switch state {
         case .joining, .waitingParticipants, .reconnecting:
@@ -2300,8 +2318,9 @@ class CallViewController: UIViewController,
             }))
         }
 
-        // Screensharing
-        if self.room.canPublishScreen {
+        // Screensharing. M9: sending the screen needs the broadcast extension (ReplayKit), which this app does not have yet
+        // (wave 2). Receiving a shared screen is not here: it stays. Hidden, never a button that cannot work.
+        if M9Calls.canSendScreen, self.room.canPublishScreen {
             var screensharingImage = UIImage(systemName: "rectangle.inset.filled.on.rectangle")
             var screensharingActionTitle = TalkLocalizedString("Enable screensharing", comment: "")
             
@@ -2691,6 +2710,8 @@ class CallViewController: UIViewController,
         guard !hangingUp else { return }
 
         hangingUp = true
+        reconnectGiveUpTimer?.invalidate()
+        reconnectGiveUpTimer = nil
 
         // Dismiss possible notifications
         // swiftlint:disable:next notification_center_detachment

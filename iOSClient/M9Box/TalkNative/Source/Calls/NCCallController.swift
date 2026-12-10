@@ -1786,6 +1786,12 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
                 return
             }
 
+            if peerConnection.roomType == kRoomTypeScreen, !peerConnection.isMCUPublisherPeer {
+                // M9: a screen subscription that fails only costs that screen. It never reconnects or hangs up the call:
+                // the peer is closed and one bounded offer request follows (the view removes the screen tile).
+                NCLog.log("Screen subscription of \(peerConnection.peerId) failed, the call goes on")
+            }
+
             if peerConnection.isMCUPublisherPeer {
                 // If publisher peer failed, then reconnect
                 NCLog.log("Publisher peer connection failed")
@@ -1892,6 +1898,13 @@ internal class NCCallController: NSObject, NCPeerConnectionDelegate, NCSignaling
         guard let signalingMessage else { return }
 
         WebRTCCommon.shared.assertQueue()
+
+        // M9: a screen message with no sender or an unknown type cannot build a peer: it is dropped here, logged, and
+        // never reaches the peer code (which would be the only way a screen could take the call down with it)
+        if signalingMessage.roomType == kRoomTypeScreen, (signalingMessage.from ?? "").isEmpty {
+            NCLog.log("Dropping a screen signaling message without sender")
+            return
+        }
 
         switch signalingMessage.messageType() {
         case .offer, .answer:

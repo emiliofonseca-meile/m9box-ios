@@ -209,6 +209,21 @@ public enum NCExternalSignalingSendMessageStatus {
         }
     }
 
+    /// M9: the app ends the session itself (terminate, or a long outage): a "bye" frees the session on the signaling
+    /// server at once; a socket that just dies keeps the session (and the person "in the call") for the resume window.
+    /// Blocks the caller for at most `timeout` seconds, so it is for the last moments of the process only.
+    func sendByeAndWait(timeout: TimeInterval) {
+        guard let webSocket = self.webSocket, self.helloResponseReceived,
+              let data = try? JSONSerialization.data(withJSONObject: ["type": "bye", "bye": [String: String]()] as [String: Any]),
+              let text = String(data: data, encoding: .utf8) else { return }
+        let done = DispatchSemaphore(value: 0)
+        webSocket.send(.string(text)) { error in
+            NCLog.log("Signaling bye sent\(error == nil ? "" : " with error \(error?.localizedDescription ?? "")")")
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + timeout)
+    }
+
     func disconnect() {
         NCLog.log("Disconnecting from: \(self.serverUrl)")
 
