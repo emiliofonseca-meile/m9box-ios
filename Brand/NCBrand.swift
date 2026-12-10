@@ -147,9 +147,12 @@ final class NCBrandOptions: @unchecked Sendable {
     }
 
     init() {
-        #if DEBUG
-        // M9: test builds only. Launch argument "-M9NativeCalls YES" turns the native calls on for the run; Release
-        // (the store build) has no such code and the key above stays false.
+        // M9: test builds only. M9_CALLS_TEST (Release archive made by tools/archive-104.sh) turns the native calls on;
+        // Debug can also turn them on per run with the launch argument "-M9NativeCalls YES". A Release built without the
+        // condition (the store build) has none of this code and the key above stays false.
+        #if M9_CALLS_TEST
+        talk_native_calls_enabled = true
+        #elseif DEBUG
         if UserDefaults.standard.bool(forKey: "M9NativeCalls") { talk_native_calls_enabled = true }
         #endif
         // wrapper AppConfig
