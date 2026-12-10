@@ -344,7 +344,10 @@ class NCNotification: UITableViewController, NCNotificationCellDelegate {
 
         self.notifications.removeAll()
         let sortedNotifications = notifications.sorted { $0.date > $1.date }
+        // M9: the plan gate also covers the list: no Conversas notification (chat text, room name) without it
+        let conversasAvailable = M9TalkPlanGate.shared.isAvailable(account: session.account)
         for notification in sortedNotifications {
+            if notification.app == NCGlobal.shared.spreedName, !conversasAvailable { continue }
             if let icon = notification.icon {
                 if await self.utility.convertSVGtoPNGWriteToUserData(serverUrl: icon, rewrite: false, account: session.account).image != nil {
                     self.tableView.reloadData()

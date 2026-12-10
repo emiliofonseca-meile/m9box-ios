@@ -168,7 +168,8 @@ public class NCSettingsController: NSObject {
             return
         }
 
-        let canOpenAppStore = UIApplication.shared.canOpenURL(appStoreUrl)
+        // M9: updating the app does not raise the embedded Talk version, so never offer the App Store: point to support
+        let canOpenAppStore = false && UIApplication.shared.canOpenURL(appStoreUrl)
 
         let messageNotification = TalkLocalizedString("The app is too old and no longer supported by this server.", comment: "")
         let messageAction = canOpenAppStore ? TalkLocalizedString("Please update.", comment: "") : TalkLocalizedString("Please contact your system administrator.", comment: "")

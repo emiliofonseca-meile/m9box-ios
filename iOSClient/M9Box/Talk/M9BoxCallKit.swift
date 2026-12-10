@@ -103,7 +103,8 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
             return completion()
         }
         let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
-        let name = info?["subject"] as? String ?? "M9 Box"
+        // M9: with no gate answer yet the caller and room name stay off the lock screen (the ring is still reported)
+        let name = M9TalkPlanGate.shared.isAvailable(account: account) ? (info?["subject"] as? String ?? "M9 Box") : "M9 Box"
         var link = (info?["link"] as? String).flatMap(URL.init(string:))
         if link == nil, let base = NCManageDatabase.shared.getAllTableAccount().first(where: { $0.account == account })?.urlBase, !token.isEmpty {
             link = URL(string: base + "/call/" + token)

@@ -66,7 +66,7 @@ enum M9TalkPushActions {
 
     /// Categories of the app. Nothing else in the app registers categories (setNotificationCategories replaces the set).
     static func registerCategories() {
-        let reply = UNTextInputNotificationAction(identifier: M9TalkPush.actionReply, title: TalkLocalizedString("Reply", comment: ""), options: [],
+        let reply = UNTextInputNotificationAction(identifier: M9TalkPush.actionReply, title: TalkLocalizedString("Reply", comment: ""), options: [.authenticationRequired], // M9: no reply from a locked phone
                                                   textInputButtonTitle: TalkLocalizedString("Send", comment: ""),
                                                   textInputPlaceholder: TalkLocalizedString("Reply", comment: ""))
         let read = UNNotificationAction(identifier: M9TalkPush.actionRead, title: TalkLocalizedString("Mark as read", comment: ""), options: [])
