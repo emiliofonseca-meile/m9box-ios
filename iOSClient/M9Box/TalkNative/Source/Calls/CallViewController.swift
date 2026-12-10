@@ -151,6 +151,8 @@ class CallViewController: UIViewController,
     private var videoCallUpgrade = false
     private var hangingUp = false
     private var reconnectGiveUpTimer: Timer?
+    /// Shown over the main screen once this call screen has been dismissed.
+    var noticeAfterDismiss: String?
     private var pushToTalkActive = false
     private var forceMutedUntil = Date.distantPast
     private var isHandRaised = false
@@ -1663,7 +1665,8 @@ class CallViewController: UIViewController,
                     self.reconnectGiveUpTimer = nil
                     guard self.currentCallState == .reconnecting, !self.hangingUp else { return }
                     NCLog.log("Call connection not back after 60 s, leaving the call")
-                    NCUserInterfaceController.sharedInstance().presentAlert(withTitle: TalkLocalizedString("The call ended because the connection was lost.", comment: ""), withMessage: nil)
+                    // The alert is shown after this screen is gone (an alert presented on it would leave with it)
+                    self.noticeAfterDismiss = TalkLocalizedString("The call ended because the connection was lost.", comment: "")
                     self.hangup(forAll: false)
                 }
             }

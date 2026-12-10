@@ -1929,7 +1929,7 @@ class RoomsTableViewController: UITableViewController, NCCertificateDelegate, UI
         cell.avatarView.setAvatar(for: room)
 
         // Set favorite or call image
-        if room.hasCall {
+        if room.hasCall && NCBrandOptions.shared.talk_native_calls_enabled {
             cell.avatarView.favoriteImageView.tintColor = .systemRed
             cell.avatarView.favoriteImageView.image = UIImage(systemName: "video.fill")
         } else if room.isFavorite {

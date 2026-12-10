@@ -210,17 +210,22 @@ import SwiftUI
             return
         }
         button.showIndicator()
-        // M9: the "calling" spinner never stays forever: if the call screen is not up in 8 s, it stops and the user is told
         let token = self.room.token
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak button] in
-            guard let button, NCRoomsManager.shared.callViewController?.room.token != token, button.isIndicatorShowing else { return }
-            button.hideIndicator()
-            NCRoomsManager.shared.reportCallStartFailure("no call screen 8 s after the tap")
+        // M9: the spinner never stays forever. The timer only starts once the person has confirmed (a consent or
+        // microphone prompt can take as long as they like) and it only hides the spinner: real failures are reported
+        // (alert + log) where they happen, a slow but valid call is left alone.
+        let armSpinnerTimeout = {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak button] in
+                guard let button, NCRoomsManager.shared.callViewController?.room.token != token, button.isIndicatorShowing else { return }
+                NCLog.log("Call screen not up 20 s after the tap, spinner hidden")
+                button.hideIndicator()
+            }
         }
         if self.room.recordingConsent {
             NCUserInterfaceController.sharedInstance().presentRecordingConsentAlert(for: self.room) { confirmed in
                 if confirmed {
                     CallKitManager.sharedInstance().startCall(self.room.token, withVideoEnabled: video, andDisplayName: self.room.displayName, asInitiator: !self.room.hasCall, silently: silently, recordingConsent: true, withAccountId: self.room.accountId)
+                    armSpinnerTimeout()
                 }
 
                 button.hideIndicator()
@@ -228,6 +233,7 @@ import SwiftUI
 
         } else {
             CallKitManager.sharedInstance().startCall(self.room.token, withVideoEnabled: video, andDisplayName: self.room.displayName, asInitiator: !self.room.hasCall, silently: silently, recordingConsent: false, withAccountId: self.room.accountId)
+            armSpinnerTimeout()
         }
     }
 

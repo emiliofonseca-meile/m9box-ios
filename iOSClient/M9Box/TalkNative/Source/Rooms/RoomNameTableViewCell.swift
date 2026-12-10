@@ -25,7 +25,7 @@ struct RoomNameTableViewCellWrapper: UIViewRepresentable {
 
         cell.roomImage.setAvatar(for: room)
 
-        if room.hasCall {
+        if room.hasCall && NCBrandOptions.shared.talk_native_calls_enabled {
             cell.favoriteImage.tintColor = .systemRed
             cell.favoriteImage.image = UIImage(systemName: "video.fill")
         } else if room.isFavorite {

@@ -78,8 +78,19 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         let isRemoval = info?["delete"] as? Bool == true || info?["delete-all"] as? Bool == true || info?["delete-multiple"] != nil
         let uuid = UUID()
         report(uuid: uuid, name: "M9 Box") { _ in self.provider.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
-        if !isRemoval { Self.postCallNotice(info) }
+        if isRemoval { Self.removeCallNotice(info) } else { Self.postCallNotice(info) }
         completion()
+    }
+
+    /// A call that was cancelled or answered elsewhere: its notice leaves the lock screen (a "delete-multiple" push names
+    /// no single call, so only the single-call removals clear one).
+    private static func removeCallNotice(_ info: [String: Any]?) {
+        let account = info?["account"] as? String ?? ""
+        let token = info?["id"] as? String ?? info?["objectId"] as? String ?? ""
+        guard !token.isEmpty else { return }
+        let id = "m9call-\(account)-\(token)"
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
     }
 
     /// The notice of a call with the native calls off: the same conversation notification as a chat one (title, thread,

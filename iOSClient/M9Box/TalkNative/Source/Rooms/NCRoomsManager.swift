@@ -752,7 +752,11 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         guard self.callViewController == viewController else { return }
 
         if !viewController.isBeingDismissed {
-            viewController.dismiss(animated: true)
+            viewController.dismiss(animated: true) { [weak viewController] in
+                if let notice = viewController?.noticeAfterDismiss {
+                    NCUserInterfaceController.sharedInstance().presentAlert(withTitle: notice, withMessage: nil)
+                }
+            }
         }
     }
 
