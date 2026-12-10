@@ -325,8 +325,8 @@ final class M9TalkAccountBridgeTests: XCTestCase {
     }
 
     /// The open Conversas belongs to one account. Switching the app to another account (tap on a Files or Calendar
-    /// push of B), or removing that account (also on 401 and remote wipe), closes it before the account's Talk data
-    /// goes, so its chat never stays on screen without a credential.
+    /// push of B) closes it without preparing B under it, unless a call or picker is over it. Removing that account
+    /// (also on 401 and remote wipe) closes it, call included, before the account's Talk data goes.
     @MainActor
     func testSwitchingOrRemovingTheAccountOfTheOpenConversasClosesIt() async throws {
         _ = NCSettingsController.sharedInstance()
@@ -348,6 +348,8 @@ final class M9TalkAccountBridgeTests: XCTestCase {
         gate.set(["available": true, "checkedAt": Date().timeIntervalSince1970], forKey: M9TalkPush.gateKey(hostB))
         defer {
             window.isHidden = true
+            M9TalkNativeHost.host = nil
+            M9TalkAccountBridge.forgetHostAccount()
             M9TalkPlanGate.shared.forget(account: hostB)
             M9TalkAccountBridge.removeTalkData(forAccountId: idA)
             M9TalkAccountBridge.removeTalkData(forAccountId: idB)
@@ -358,16 +360,20 @@ final class M9TalkAccountBridgeTests: XCTestCase {
             if database.talkAccount(forAccountId: activeBefore) != nil { database.setActiveAccountWithAccountId(activeBefore) }
         }
 
-        func openConversas(_ account: String) async {
+        func present(_ viewController: UIViewController, over presenter: UIViewController) async {
+            viewController.modalPresentationStyle = .fullScreen
+            await withCheckedContinuation { done in presenter.present(viewController, animated: false) { done.resume() } }
+        }
+        func openConversas(_ account: String) async -> UIViewController {
             if root.presentedViewController != nil {
                 await withCheckedContinuation { done in root.dismiss(animated: false) { done.resume() } }
             }
             XCTAssertNotNil(M9TalkAccountBridge.prepare(hostAccount: account))
             let chat = UIViewController()
-            chat.modalPresentationStyle = .fullScreen
-            await withCheckedContinuation { done in root.present(chat, animated: false) { done.resume() } }
+            await present(chat, over: root)
             M9TalkNativeHost.host = chat
             XCTAssertNotNil(M9TalkNativeHost.presented, "Conversas of \(account) on screen")
+            return chat
         }
         func isClosed() async -> Bool {
             var tries = 0
@@ -375,19 +381,33 @@ final class M9TalkAccountBridgeTests: XCTestCase {
             return M9TalkNativeHost.presented == nil
         }
 
-        await openConversas(hostA)
+        // switch with a call (WebView) over the chat of A: the call is not dropped, A keeps its host and data
+        let chatA = await openConversas(hostA)
+        await present(UIViewController(), over: chatA)
+        M9TalkAccountBridge.hostAccountDidChange(to: hostB)
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertNotNil(M9TalkNativeHost.presented, "a call over A's chat keeps it open")
+        XCTAssertNotNil(chatA.presentedViewController, "the call stays")
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount, hostA)
+
+        // plain switch: A's chat closes, nothing of B is prepared under it
+        _ = await openConversas(hostA)
         M9TalkAccountBridge.hostAccountDidChange(to: hostB)
         let closedOnSwitch = await isClosed()
         XCTAssertTrue(closedOnSwitch, "switching to B closes A's Conversas")
-        XCTAssertEqual(M9TalkAccountBridge.hostAccount, "", "no host account left after the close")
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount, hostA, "as with the close button: an upload of A's chat still goes to A")
         XCTAssertNotNil(database.talkAccount(forAccountId: idA), "A is still an app account: its Talk data stays until another account opens Conversas")
 
-        await openConversas(hostA)
+        // removal: only the account of the open Conversas closes it, a call over it included
+        let chatA2 = await openConversas(hostA)
+        await present(UIViewController(), over: chatA2)
         await NCAccount().deleteAccount(hostB)
         XCTAssertNotNil(M9TalkNativeHost.presented, "removing another account leaves A's Conversas open")
         await NCAccount().deleteAccount(hostA)
         let closedOnRemoval = await isClosed()
         XCTAssertTrue(closedOnRemoval, "removing A closes its Conversas")
+        try? await Task.sleep(for: .milliseconds(300)) // the dismissal itself ends after presented turns nil
+        XCTAssertNil(root.presentedViewController, "and the call over it")
         XCTAssertEqual(M9TalkAccountBridge.hostAccount, "")
     }
 

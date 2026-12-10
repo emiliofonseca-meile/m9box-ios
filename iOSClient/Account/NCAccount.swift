@@ -99,7 +99,7 @@ class NCAccount: NSObject {
             }
             // Networking Certificate
             NCNetworking.shared.activeAccountCertificate(account: account)
-            // M9: Conversas follows the account (list reloads, or closes when the account has no Conversas)
+            // M9: an open Conversas of another account closes (see hostAccountDidChange)
             M9TalkAccountBridge.hostAccountDidChange(to: account)
             M9TalkPlanGate.shared.refreshIfStale(account: account)
             // Subscribing Push Notification
