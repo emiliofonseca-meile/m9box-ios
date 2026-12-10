@@ -210,6 +210,13 @@ import SwiftUI
             return
         }
         button.showIndicator()
+        // M9: the "calling" spinner never stays forever: if the call screen is not up in 8 s, it stops and the user is told
+        let token = self.room.token
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak button] in
+            guard let button, NCRoomsManager.shared.callViewController?.room.token != token, button.isIndicatorShowing else { return }
+            button.hideIndicator()
+            NCRoomsManager.shared.reportCallStartFailure("no call screen 8 s after the tap")
+        }
         if self.room.recordingConsent {
             NCUserInterfaceController.sharedInstance().presentRecordingConsentAlert(for: self.room) { confirmed in
                 if confirmed {
@@ -1824,6 +1831,10 @@ import SwiftUI
 
         DispatchQueue.main.async {
             self.callOptionsButton.hideIndicator()
+        }
+        // M9: the transaction itself failed (CallKit refused it twice): no alert comes from the other failure paths
+        if notification.object is CallKitManager {
+            NCRoomsManager.shared.reportCallStartFailure("CallKit refused the call transaction")
         }
     }
 

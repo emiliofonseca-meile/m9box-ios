@@ -557,6 +557,26 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
     // MARK: - Call
 
+    /// M9: a call that cannot start is never silent: it is logged and the user gets an alert (the call button stops
+    /// spinning too, through the same notification the CallKit failure uses).
+    func reportCallStartFailure(_ reason: String, token: String? = nil, alreadyInCall: Bool = false) {
+        NCLog.log("Call could not start: \(reason)")
+        DispatchQueue.main.async {
+            if let token { NotificationCenter.default.post(name: .CallKitManagerDidFailRequestingCallTransaction, object: self, userInfo: ["roomToken": token]) }
+            NCUserInterfaceController.sharedInstance().presentAlert(
+                withTitle: TalkLocalizedString("Could not start the call", comment: ""),
+                withMessage: TalkLocalizedString(alreadyInCall ? "You are already in a call." : "Check your connection and try again.", comment: ""))
+        }
+    }
+
+    /// M9: a CallViewController that is not on screen (never presented, or gone without its finish callback) must not
+    /// block every later call: it is dropped.
+    private func dropStaleCallViewController() {
+        guard let stale = self.callViewController, stale.presentingViewController == nil, !stale.isBeingPresented, stale.view.window == nil else { return }
+        NCLog.log("Dropping a CallViewController that is not on screen")
+        self.callViewController = nil
+    }
+
     // swiftlint:disable:next function_parameter_count
     public func startCall(withVideo video: Bool, inRoom room: NCRoom, withVideoEnabled videoEnabled: Bool, asInitiator initiator: Bool, silently: Bool, withRecordingConsent recordingConsent: Bool, withVoiceChatMode voiceChatMode: Bool) {
         // M9: native calls are off (talk_native_calls_enabled): no call UI exists, the room opens as a chat
@@ -565,13 +585,15 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             self.startChat(inRoom: room)
             return
         }
-        guard self.callViewController == nil else {
-            print("Not starting call due to in another call.")
+        self.dropStaleCallViewController()
+        if let current = self.callViewController {
+            // the same call (a second tap): nothing to start; another one: the user is told
+            if current.room.token != room.token { self.reportCallStartFailure("another call is open", token: room.token, alreadyInCall: true) }
             return
         }
 
         guard let account = room.account else {
-            NCLog.log("Trying to start call in room \(room.token ?? "(Unknown)") without account")
+            self.reportCallStartFailure("room \(room.token ?? "(Unknown)") without account", token: room.token)
             return
         }
 
@@ -631,26 +653,42 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             self.startChat(withRoomToken: token)
             return
         }
-        guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else { return }
+        guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else {
+            self.reportCallStartFailure("no Talk account for the call", token: token)
+            return
+        }
 
         NCAPIController.sharedInstance().getRoom(forAccount: account, withToken: token) { roomDict, error in
-            guard error == nil else { return }
+            guard error == nil else {
+                self.reportCallStartFailure("room request failed: \(error?.localizedDescription ?? "")", token: token)
+                return
+            }
 
             if let room = NCRoom(dictionary: roomDict, andAccountId: account.accountId) {
                 CallKitManager.sharedInstance().startCall(room.token, withVideoEnabled: video, andDisplayName: room.displayName, asInitiator: initiator, silently: silently, recordingConsent: recordingConsent, withAccountId: account.accountId)
+            } else {
+                self.reportCallStartFailure("room answer not readable", token: token)
             }
         }
     }
 
     // swiftlint:disable:next function_parameter_count
     public func startCall(withToken token: String, withAccountId accountId: String, withVideo video: Bool, enabledAtStart videoEnabled: Bool, asInitiator initiator: Bool, silently: Bool, recordingConsent: Bool, withVoiceChatMode voiceChatMode: Bool) {
-        guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else { return }
+        guard let account = NCDatabaseManager.sharedInstance().talkAccount(forAccountId: accountId) else {
+            self.reportCallStartFailure("no Talk account for the call", token: token)
+            return
+        }
 
         NCAPIController.sharedInstance().getRoom(forAccount: account, withToken: token) { roomDict, error in
-            guard error == nil else { return }
+            guard error == nil else {
+                self.reportCallStartFailure("room request failed: \(error?.localizedDescription ?? "")", token: token)
+                return
+            }
 
             if let room = NCRoom(dictionary: roomDict, andAccountId: account.accountId) {
                 self.startCall(withVideo: video, inRoom: room, withVideoEnabled: videoEnabled, asInitiator: initiator, silently: silently, withRecordingConsent: recordingConsent, withVoiceChatMode: voiceChatMode)
+            } else {
+                self.reportCallStartFailure("room answer not readable", token: token)
             }
         }
     }

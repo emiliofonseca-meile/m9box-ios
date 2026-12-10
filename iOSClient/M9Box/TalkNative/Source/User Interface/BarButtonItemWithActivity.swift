@@ -85,6 +85,8 @@ class BarButtonItemWithActivity: UIBarButtonItem {
         self.innerButton.configuration = newConfiguration
     }
 
+    var isIndicatorShowing: Bool { self.customView === self.activityIndicator }
+
     func showIndicator() {
         self.activityIndicator.startAnimating()
         self.customView = self.activityIndicator

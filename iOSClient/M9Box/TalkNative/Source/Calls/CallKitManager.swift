@@ -29,6 +29,8 @@ public class CallKitCall: NSObject {
     public var initiator: Bool = false
     public var silentCall: Bool = false
     public var recordingConsent: Bool = false
+    /// M9: when the entry was made or answered; an entry that is no call screen after a few seconds is stale
+    public var activeSince = Date()
 }
 
 @objcMembers
@@ -221,6 +223,12 @@ public class CallKitManager: NSObject, CXProviderDelegate {
             NCNotificationController.sharedInstance().show(notificationType, withUserInfo: userInfo)
             self.endCall(withUUID: callUUID)
         }
+    }
+
+    /// M9: a call push of another account while a call is open: the call of the open account is not touched. The push is
+    /// reported (iOS requires it) and closed at once, with the "cancelled call from another account" notice.
+    public func reportIncomingCallWhileInCallOfAnotherAccount(_ token: String, forAccountId accountId: String, completion: @escaping () -> Void) {
+        self.reportAndCancelIncomingCall(token, forAccountId: accountId, withLocalNotificationType: .cancelledCall, completion: completion)
     }
 
     public func reportIncomingCallForNonCallKitDevices(withPushNotification pushNotification: TalkNCPushNotification, completion: @escaping () -> Void) {
@@ -481,6 +489,8 @@ public class CallKitManager: NSObject, CXProviderDelegate {
             return
         }
 
+        self.pruneStaleCalls()
+
         // Start a new call
         if self.calls.isEmpty {
             let update = self.defaultCallUpdate()
@@ -534,6 +544,24 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         } else if videoEnabled {
             let userInfo: [String: Any] = ["roomToken": token]
             NotificationCenter.default.post(name: .CallKitManagerWantsToUpgradeToVideoCall, object: self, userInfo: userInfo)
+        } else {
+            // M9: a live call (or a ring) already owns the single CallKit slot: never a silent no-op
+            NCRoomsManager.shared.reportCallStartFailure("CallKit already has a call", token: token, alreadyInCall: true)
+        }
+    }
+
+    /// M9: an entry that was answered or started but has no call screen (the call ended without CallKit hearing about it,
+    /// a failed join) would block every later call for good. Ringing entries and entries of the open call stay.
+    private func pruneStaleCalls() {
+        let live = NCRoomsManager.shared.callViewController?.room.token
+        for (uuid, call) in self.calls where !call.isRinging && call.token != live && Date().timeIntervalSince(call.activeSince) > 5 {
+            NCLog.log("Dropping a stale CallKit entry for token \(call.token ?? "(null)")")
+            self.stopHangUpTimer(forCallUUID: uuid)
+            self.stopCallStateTimer(forCallUUID: uuid)
+            self.calls.removeValue(forKey: uuid)
+            // best effort: the system may already have forgotten it
+            let transaction = CXTransaction(action: CXEndCallAction(call: uuid))
+            self.callController.request(transaction) { _ in }
         }
     }
 
@@ -628,6 +656,7 @@ public class CallKitManager: NSObject, CXProviderDelegate {
             NCLog.log("CallKit provider answer call action for token \(token)")
 
             call.isRinging = false
+            call.activeSince = Date()
             self.stopCallStateTimer(forCallUUID: uuid)
 
             self.stopHangUpTimer(forCallUUID: uuid)

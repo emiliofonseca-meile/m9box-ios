@@ -2964,3 +2964,9 @@
 
 /* M9: key used by the absence replacement picker */
 "Search for a user" = "Search for a user";
+
+/* M9: call start failures */
+"Could not start the call" = "Could not start the call";
+"Check your connection and try again." = "Check your connection and try again.";
+"You are already in a call." = "You are already in a call.";
+"The call ended because the connection was lost." = "The call ended because the connection was lost.";
