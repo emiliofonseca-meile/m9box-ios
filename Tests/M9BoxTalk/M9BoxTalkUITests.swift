@@ -731,6 +731,75 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(callButton.isHittable, "call button still there after \(loops) calls")
     }
 
+    /// Minimize the call inside the app: the call screen goes, the call keeps running, Files stays usable under the pill
+    /// (voice) or tile (video, M9_MINIMIZE_VIDEO=1), restore, minimize again, hang up from the pill / tile. Marker files
+    /// carry the time of each phase; the other side is checked from outside (room-call status).
+    func testM9CallMinimize() throws {
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES"]
+        app.launch()
+        let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo cp1"
+        let video = env["M9_MINIMIZE_VIDEO"] == "1"
+        func mark(_ n: String) { try? "\(Date().timeIntervalSince1970)".write(toFile: "\(dbg)/min-\(n).txt", atomically: true, encoding: .utf8) }
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        app.staticTexts[room].firstMatch.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(4)
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button")
+        callButton.tap(); sleep(1)
+        let item = app.buttons[video ? "Video call" : "Voice only call"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item")
+        item.tap()
+        mark("start")
+        let minimize = app.buttons["m9CallMinimize"]
+        XCTAssertTrue(minimize.waitForExistence(timeout: 20), "minimize control on the call screen")
+        sleep(6)
+        shot0("min-1-callscreen")
+
+        let minimized = video ? app.buttons["m9CallTile"] : app.buttons["m9CallPillReturn"]
+        minimize.tap(); mark("minimized")
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "pill / tile after minimizing")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "call screen gone")
+        shot0("min-2-minimized-conversas")
+
+        // the app is usable under the overlay: close Conversas, go through the Files tab
+        closeConversas()
+        let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
+        XCTAssertTrue(files.waitForExistence(timeout: 10), "tab bar back")
+        files.tap(); sleep(3)
+        XCTAssertTrue(minimized.exists, "pill / tile survives the navigation")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "opening Files does not bring the call screen back")
+        shot0("min-3-files")
+        // background and back: the call screen must not return on its own
+        XCUIDevice.shared.press(.home); sleep(3)
+        app.activate(); sleep(3)
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "returning to the app does not force the call screen")
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "pill / tile after returning to the app")
+        mark("browsed")
+
+        minimized.tap()
+        XCTAssertTrue(minimize.waitForExistence(timeout: 10), "tap on the pill / tile restores the call screen")
+        shot0("min-4-restored")
+        mark("restored")
+        sleep(2)
+        minimize.tap()
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "minimized again")
+        mark("minimized-2")
+
+        let hang = video ? app.buttons["m9CallTileHangup"] : app.buttons["m9CallPillHangup"]
+        XCTAssertTrue(hang.exists, "hang up control on the pill / tile")
+        hang.tap(); mark("hangup")
+        let end = Date().addingTimeInterval(15)
+        while minimized.exists && Date() < end { usleep(300_000) }
+        XCTAssertFalse(minimized.exists, "pill / tile removed after hanging up")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "no call screen after hanging up")
+        shot0("min-5-ended")
+    }
+
     func waitRoomsNamed(_ names: [String]) -> Set<String> {
         let end = Date().addingTimeInterval(40)
         var got = Set<String>()

@@ -11,6 +11,7 @@ import AVKit
 
 @objc protocol CallViewControllerDelegate {
     @objc func callViewControllerWantsToBeDismissed(_ viewController: CallViewController)
+    @objc func callViewControllerWantsToMinimize(_ viewController: CallViewController)
     @objc func callViewControllerWantsVideoCallUpgrade(_ viewController: CallViewController)
     @objc func callViewControllerDidFinish(_ viewController: CallViewController)
     @objc func callViewController(_ viewController: CallViewController, wantsToSwitchFromRoom from: String, toRoom to: String)
@@ -71,6 +72,10 @@ class CallViewController: UIViewController,
     private weak var pipRendererAttachedPeer: NCPeerConnection?
     private var pipLocalRendererAttached = false
     private var isPiPActive = false
+    /// M9: the call screen is dismissed but the call keeps running (see M9CallMinimizedWindow). The video tile reuses the
+    /// Picture in Picture content (renderer, simulcast, blocking), so every "PiP is showing" check also covers this.
+    private(set) var isMinimized = false
+    private var isPiPContentActive: Bool { isPiPActive || isMinimized }
 
     private var simulcastDebugQuality: SimulcastVideoQuality?
     private var remoteVideoBlockedDebugOverride: Bool?
@@ -337,6 +342,7 @@ class CallViewController: UIViewController,
         self.applyInitialSnapshot()
 
         self.setupPictureInPicture()
+        self.setupMinimizeButton()
 
         self.createWaitingScreen()
 
@@ -479,6 +485,7 @@ class CallViewController: UIViewController,
         // via the app switcher or the app icon it needs to be stopped manually.
         // This can't happen earlier (e.g. willEnterForeground), as AVKit ignores the
         // stop request while the app is not active yet
+        // (M9: a minimized call has no pipController, its tile stays where it is)
         if let pipController, pipController.isPictureInPictureActive {
             pipController.stopPictureInPicture()
         }
@@ -868,7 +875,7 @@ class CallViewController: UIViewController,
             return simulcastDebugQuality
         }
 
-        if isPiPActive {
+        if isPiPContentActive {
             // Only the small Picture in Picture window is visible
             return .low
         }
@@ -903,7 +910,7 @@ class CallViewController: UIViewController,
     }
 
     private func visibleVideoPeerIds() -> Set<String> {
-        if isPiPActive {
+        if isPiPContentActive {
             guard let pipPeerIdentifier, let pipPeer = self.peerConnection(forPeerIdentifier: pipPeerIdentifier) else { return [] }
 
             return [pipPeer.peerId]
@@ -1103,10 +1110,83 @@ class CallViewController: UIViewController,
         }
     }
 
+    // MARK: - Minimize (M9)
+
+    private func setupMinimizeButton() {
+        guard let stack = self.toggleChatButton.superview as? UIStackView else { return }
+
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 20)), for: .normal)
+        button.tintColor = .white
+        button.accessibilityIdentifier = "m9CallMinimize"
+        button.accessibilityLabel = TalkLocalizedString("Minimize", comment: "")
+        button.accessibilityHint = TalkLocalizedString("Double tap to keep the call running while you use the app", comment: "")
+        button.addTarget(self, action: #selector(minimizeButtonPressed), for: .touchUpInside)
+        button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        stack.insertArrangedSubview(button, at: 0)
+    }
+
+    @objc func minimizeButtonPressed() {
+        self.delegate?.callViewControllerWantsToMinimize(self)
+    }
+
+    /// The video tile content while minimized (nil for a voice call: the manager then shows the pill).
+    var minimizedVideoView: UIView? {
+        return isMinimized ? pipViewController?.view : nil
+    }
+
+    var minimizedTitle: String { room.displayName }
+    var minimizedTimeText: String? { callTimeLabel.isHidden ? nil : callTimeLabel.text }
+    var hangsUpForAll: Bool { room.type == .oneToOne }
+
+    /// Calls back on the main queue, true when the microphone is muted.
+    func isMicrophoneMuted(_ completion: @escaping (Bool) -> Void) {
+        guard let callController else { return completion(false) }
+
+        callController.getAudioEnabledState { isEnabled in
+            DispatchQueue.main.async { completion(!isEnabled) }
+        }
+    }
+
+    func didMinimize() {
+        self.isMinimized = true
+        NCLog.log("Call minimized, room \(room.token ?? "(unknown)"), audio only: \(isAudioOnly)")
+
+        // The Picture in Picture source view (the collection view) leaves the window with this screen. The camera and
+        // microphone are left as the user had them (same as the Android Picture in Picture)
+        self.stopPictureInPicture()
+
+        if !isAudioOnly {
+            self.pipViewController = CallPiPViewController(initialContentSize: CallPiPViewController.defaultContentSize)
+            self.pipPeerIdentifier = self.initialPiPPeer()?.peerIdentifier
+            self.updatePiPContent()
+        }
+
+        self.updateSimulcastVideoQualities()
+        self.setNeedsRemoteVideoVisibilityUpdate()
+    }
+
+    /// The call ends while minimized: nothing to restore, only the tile content goes.
+    func endMinimized() {
+        self.isMinimized = false
+        self.detachPiPRenderer()
+        self.pipPeerIdentifier = nil
+        self.pipViewController = nil
+    }
+
+    func didRestore() {
+        NCLog.log("Call restored, room \(room.token ?? "(unknown)")")
+
+        self.endMinimized()
+        self.setupPictureInPicture()
+        self.updateSimulcastVideoQualities()
+        self.setNeedsRemoteVideoVisibilityUpdate()
+    }
+
     // MARK: - Picture in Picture
 
     func setupPictureInPicture() {
-        guard !isAudioOnly, AVPictureInPictureController.isPictureInPictureSupported() else { return }
+        guard !isAudioOnly, !isMinimized, AVPictureInPictureController.isPictureInPictureSupported() else { return }
 
         self.createPictureInPicture(withInitialContentSize: CallPiPViewController.defaultContentSize)
     }
@@ -1136,7 +1216,7 @@ class CallViewController: UIViewController,
     // size changes, but also when peers are added: a size reported while its peer was
     // still a pending insert is skipped here, because initialPiPPeer can't return it yet
     private func recreatePictureInPictureIfNeeded() {
-        guard !isPiPActive, UIApplication.shared.applicationState == .active,
+        guard !isPiPActive, !isMinimized, UIApplication.shared.applicationState == .active,
               let pipViewController,
               let initialPeerIdentifier = initialPiPPeer()?.peerIdentifier,
               let rendererView = videoRenderersDict[initialPeerIdentifier],
@@ -1178,7 +1258,7 @@ class CallViewController: UIViewController,
 
     func promotePeerInPiP(_ peer: NCPeerConnection) {
         DispatchQueue.main.async {
-            guard self.isPiPActive, self.pipPeerIdentifier != peer.peerIdentifier else { return }
+            guard self.isPiPContentActive, self.pipPeerIdentifier != peer.peerIdentifier else { return }
 
             self.pipPeerIdentifier = peer.peerIdentifier
             self.updatePiPContent()
@@ -1189,7 +1269,7 @@ class CallViewController: UIViewController,
         DispatchQueue.main.async {
             // When the participant shown in Picture in Picture stops speaking, hand the
             // promotion over to a participant that is still speaking (same as in speaker view)
-            guard self.isPiPActive, self.pipPeerIdentifier == peer.peerIdentifier,
+            guard self.isPiPContentActive, self.pipPeerIdentifier == peer.peerIdentifier,
                   let nextSpeaker = self.peersInCall.first(where: { $0.isPeerSpeaking && $0.peerIdentifier != peer.peerIdentifier })
             else { return }
 
@@ -1198,7 +1278,7 @@ class CallViewController: UIViewController,
     }
 
     private func updatePiPPeerIfNeeded() {
-        guard isPiPActive else { return }
+        guard isPiPContentActive else { return }
 
         // Make sure the participant shown in Picture in Picture is still in the call
         if !peersInCall.contains(where: { $0.peerIdentifier == pipPeerIdentifier }) {
@@ -1210,7 +1290,7 @@ class CallViewController: UIViewController,
 
     private func updatePiPContentIfNeeded(for peer: NCPeerConnection) {
         DispatchQueue.main.async {
-            guard self.isPiPActive, self.pipPeerIdentifier == peer.peerIdentifier else { return }
+            guard self.isPiPContentActive, self.pipPeerIdentifier == peer.peerIdentifier else { return }
 
             self.updatePiPContent()
         }
@@ -1218,7 +1298,7 @@ class CallViewController: UIViewController,
 
     private func reattachPiPRendererIfNeeded(for peer: NCPeerConnection) {
         DispatchQueue.main.async {
-            guard self.isPiPActive, self.pipPeerIdentifier == peer.peerIdentifier else { return }
+            guard self.isPiPContentActive, self.pipPeerIdentifier == peer.peerIdentifier else { return }
 
             // A new remote stream was added for the shown participant,
             // so the renderer needs to be attached to the new video track
@@ -1230,7 +1310,7 @@ class CallViewController: UIViewController,
     private func updatePiPContent() {
         self.setNeedsRemoteVideoVisibilityUpdate()
 
-        guard isPiPActive, let pipViewController else { return }
+        guard isPiPContentActive, let pipViewController else { return }
 
         guard let peer = peersInCall.first(where: { $0.peerIdentifier == pipPeerIdentifier }) else {
             if peersInCall.isEmpty {

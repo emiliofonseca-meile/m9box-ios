@@ -2970,3 +2970,6 @@
 "Check your connection and try again." = "Check your connection and try again.";
 "You are already in a call." = "You are already in a call.";
 "The call ended because the connection was lost." = "The call ended because the connection was lost.";
+"Minimize" = "Minimize";
+"Double tap to keep the call running while you use the app" = "Double tap to keep the call running while you use the app";
+"Return to call" = "Return to call";

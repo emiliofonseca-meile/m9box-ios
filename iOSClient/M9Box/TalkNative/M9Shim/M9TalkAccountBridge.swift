@@ -104,7 +104,8 @@ enum M9TalkAccountBridge {
     static func hostAccountDidChange(to account: String) {
         guard let host = M9TalkNativeHost.presented else { return }
         guard hostAccount == account else {
-            if host.presentedViewController == nil { M9TalkNativeHost.close(animated: false) }
+            // a minimized call is not presented over the host, but it is still a call over it
+            if host.presentedViewController == nil, NCRoomsManager.shared.callViewController == nil { M9TalkNativeHost.close(animated: false) }
             return
         }
         Task { @MainActor in
@@ -118,6 +119,8 @@ enum M9TalkAccountBridge {
     @MainActor
     static func closeHost(ofRemovedAccount account: String) async {
         guard M9TalkNativeHost.presented != nil, hostAccount == account else { return }
+        // a minimized call does not die with the host's dismissal
+        if let call = NCRoomsManager.shared.callViewController, call.isMinimized, call.account.accountId == account { call.hangup(forAll: false) }
         forgetHostAccount()
         M9TalkNativeHost.close(animated: false)
         var tries = 0

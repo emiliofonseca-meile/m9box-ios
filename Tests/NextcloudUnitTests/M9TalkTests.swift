@@ -866,3 +866,33 @@ final class M9CallParticipantCellNibTests: XCTestCase {
         XCTAssertEqual(cell.map { NSStringFromClass(type(of: $0.activityIndicator as UIView)) }, NSStringFromClass(MDCActivityIndicator.self))
     }
 }
+
+/// Minimized call tile: corner snap (pure geometry).
+final class M9TileMathTests: XCTestCase {
+    private let container = CGSize(width: 390, height: 844)
+    private let safe = UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0)
+
+    func testSizeFollowsOrientation() {
+        XCTAssertEqual(M9TileMath.size(in: container), CGSize(width: 120, height: 160))
+        XCTAssertEqual(M9TileMath.size(in: CGSize(width: 844, height: 390)), CGSize(width: 160, height: 120))
+    }
+
+    func testCornersStayInsideTheSafeArea() {
+        let size = M9TileMath.size(in: container)
+        for corner in M9TileCorner.allCases {
+            let o = M9TileMath.origin(for: corner, size: size, container: container, safe: safe)
+            XCTAssertGreaterThanOrEqual(o.x, safe.left + M9TileMath.margin)
+            XCTAssertLessThanOrEqual(o.x + size.width, container.width - safe.right - M9TileMath.margin)
+            XCTAssertGreaterThanOrEqual(o.y, safe.top + M9TileMath.margin)
+            XCTAssertLessThanOrEqual(o.y + size.height, container.height - safe.bottom - M9TileMath.margin)
+        }
+    }
+
+    func testReleaseSnapsToNearestCornerAndFollowsTheThrow() {
+        let size = M9TileMath.size(in: container)
+        // dropped near the bottom left, no speed
+        XCTAssertEqual(M9TileMath.nearestCorner(center: CGPoint(x: 90, y: 700), velocity: .zero, size: size, container: container, safe: safe), .bottomLeading)
+        // dropped in the middle of the left edge but thrown hard to the top right
+        XCTAssertEqual(M9TileMath.nearestCorner(center: CGPoint(x: 100, y: 430), velocity: CGPoint(x: 900, y: -2500), size: size, container: container, safe: safe), .topTrailing)
+    }
+}
