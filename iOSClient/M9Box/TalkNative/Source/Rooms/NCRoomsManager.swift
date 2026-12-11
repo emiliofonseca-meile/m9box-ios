@@ -641,9 +641,17 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             }
         }
 
-        NCUserInterfaceController.sharedInstance().present(callViewController) {
+        NCUserInterfaceController.sharedInstance().present(callViewController, completionBlock: {
             self.joinRoom(room.token, forAccountId: account.accountId, forCall: true)
-        }
+        }, failureBlock: { [weak callViewController] in
+            // M9: no call screen could be shown: the call must not stay answered in CallKit with nothing behind it
+            guard let callViewController, self.callViewController == callViewController else { return }
+            NCLog.log("M9 answer: call screen not presented, failing the CallKit call for \(joiningRoomToken ?? "(unknown)")")
+            callViewController.presentingViewController?.dismiss(animated: false)
+            self.callViewController = nil
+            if let joiningRoomToken { CallKitManager.sharedInstance().failCall(joiningRoomToken) }
+            self.reportCallStartFailure("call screen could not be presented", token: joiningRoomToken)
+        })
     }
 
     public func joinCall(withCallToken token: String, withAccountId accountId: String, withVideo video: Bool, asInitiator initiator: Bool, silently: Bool, recordingConsent: Bool) {
@@ -793,6 +801,9 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             chatViewController.resumeChat()
         }
 
+        // M9: the host was opened only to show this call (answered from CallKit): back to where the user was
+        if !(room.canModerate && (room.isEvent || room.isPendingClassifiedDeletion)) { M9TalkNativeHost.closeIfOpenedForCall() }
+
         // M9: the upstream AppDelegate keep-alive of the signaling connection is not part of the host app (calls: next phase)
 
         // If this is an event room and we are a moderator, we allow direct deletion
@@ -840,6 +851,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         else { return }
 
         let activeCalls = self.areThereActiveCalls
+        NCLog.log("M9 answer: accepting the call of \(roomToken), activeCalls=\(activeCalls), waitForCallEnd=\(waitForcallEnd)")
 
         if !waitForcallEnd || (!activeCalls && leaveRoomTask == nil) {
             // Calls that have been answered start with video disabled by default, in voice chat mode and silently (without notification).

@@ -866,3 +866,49 @@ final class M9CallParticipantCellNibTests: XCTestCase {
         XCTAssertEqual(cell.map { NSStringFromClass(type(of: $0.activityIndicator as UIView)) }, NSStringFromClass(MDCActivityIndicator.self))
     }
 }
+
+/// The answer of a call (CallKit) must find its host account from the Talk account id, and a present that UIKit refuses
+/// (it never calls the completion) must end as a failure, not as an answered call with no screen.
+@MainActor
+final class M9TalkAnswerPathTests: XCTestCase {
+
+    func testReverseMapPicksTheRightAccountOfTwoWithAnEmailUser() {
+        let ids = ["acc-a": "ana@box.example.test@https://box.example.test", "acc-b": "bia@mail.example@https://box.example.test"]
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount(forTalkAccountId: ids["acc-b"]!, candidates: ["acc-a", "acc-b"], idOf: { ids[$0] }), "acc-b")
+        XCTAssertEqual(M9TalkAccountBridge.hostAccount(forTalkAccountId: ids["acc-a"]!, candidates: ["acc-a", "acc-b"], idOf: { ids[$0] }), "acc-a")
+    }
+
+    func testReverseMapIsNilForAnUnknownAccount() {
+        XCTAssertNil(M9TalkAccountBridge.hostAccount(forTalkAccountId: "nobody@x", candidates: ["acc-a"], idOf: { _ in "other@x" }))
+        XCTAssertNil(M9TalkAccountBridge.hostAccount(forTalkAccountId: "x", candidates: [], idOf: { _ in "x" }))
+    }
+
+    func testAPresentThatNeverCompletesFailsAfterTheTimeout() {
+        let done = expectation(description: "completion")
+        var results: [Bool] = []
+        M9TalkNativeHost.guarded("test", timeout: 0.2, attempt: { _ in /* UIKit refused: never answers */ }, completion: { ok in results.append(ok); done.fulfill() })
+        wait(for: [done], timeout: 3)
+        XCTAssertEqual(results, [false])
+    }
+
+    func testACompletionAfterTheTimeoutIsIgnoredAndOnlyOneAnswerIsDelivered() {
+        let done = expectation(description: "completion")
+        var results: [Bool] = []
+        M9TalkNativeHost.guarded("test", timeout: 0.1, attempt: { finish in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { finish(true) }
+        }, completion: { ok in results.append(ok); done.fulfill() })
+        wait(for: [done], timeout: 3)
+        let later = expectation(description: "later")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { later.fulfill() }
+        wait(for: [later], timeout: 3)
+        XCTAssertEqual(results, [false])
+    }
+
+    func testAnAnswerBeforeTheTimeoutWins() {
+        let done = expectation(description: "completion")
+        var results: [Bool] = []
+        M9TalkNativeHost.guarded("test", timeout: 2, attempt: { finish in finish(true) }, completion: { ok in results.append(ok); done.fulfill() })
+        wait(for: [done], timeout: 3)
+        XCTAssertEqual(results, [true])
+    }
+}

@@ -188,6 +188,11 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentAlertViewController(_ alertViewController: UIAlertController) {
+        // M9: no host (answered call that could not open it): the alert goes on whatever is on top of the app window
+        guard mainViewController != nil, M9TalkNativeHost.presented != nil else {
+            M9TalkNativeHost.topPresenter()?.present(alertViewController, animated: true)
+            return
+        }
         if let presentedViewController = mainViewController.presentedViewController, !presentedViewController.isBeingDismissed {
             // When the callview is presented, we need to show the alert this way
             presentedViewController.present(alertViewController, animated: true)
@@ -209,6 +214,7 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
     }
 
     func presentConversationsList() {
+        guard M9TalkNativeHost.presented != nil else { return }
         mainViewController.dismiss(animated: true) { [weak self] in
             self?.popToConversationsList()
         }
@@ -230,11 +236,23 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
         }
     }
 
-    func present(_ callViewController: CallViewController, completionBlock block: PresentCallControllerCompletionBlock?) {
-        mainViewController.dismiss(animated: false)
-        mainViewController.present(callViewController, animated: true) {
-            block?()
-        }
+    /// M9: the host is a modal of the app, not the window root. `block` (the join) runs only once the call screen is
+    /// really presented; when the host cannot be opened or UIKit refuses the present (it then never calls the
+    /// completion), `failure` runs after the timeout instead of leaving an answered call with no screen.
+    func present(_ callViewController: CallViewController, completionBlock block: PresentCallControllerCompletionBlock?, failureBlock failure: (() -> Void)? = nil) {
+        let token = callViewController.room.token ?? "(unknown)"
+        NCLog.log("M9 answer: presenting the call screen for \(token), host presented=\(M9TalkNativeHost.presented != nil)")
+        M9TalkNativeHost.guarded("present call screen", timeout: 12, attempt: { done in
+            let show = {
+                guard let main = self.mainViewController, M9TalkNativeHost.presented != nil else { return done(false) }
+                main.dismiss(animated: false)
+                main.present(callViewController, animated: true) { done(true) }
+            }
+            if M9TalkNativeHost.presented != nil { return show() }
+            M9TalkNativeHost.ensurePresented(talkAccountId: callViewController.account.accountId) { ok in ok ? show() : done(false) }
+        }, completion: { ok in
+            if ok { block?() } else { failure?() }
+        })
     }
 
     func presentCallKitCallInRoom(_ token: String, withVideoEnabled video: Bool) {

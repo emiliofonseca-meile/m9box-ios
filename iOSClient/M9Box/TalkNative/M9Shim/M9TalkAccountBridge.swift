@@ -34,6 +34,13 @@ enum M9TalkAccountBridge {
         return NCDatabaseManager.sharedInstance().accountId(forUser: session.user, inServer: server)
     }
 
+    /// Reverse of `talkAccountId(hostAccount:)`: the host account of a Talk account id. `candidates`/`idOf` are a seam for tests.
+    static func hostAccount(forTalkAccountId talkAccountId: String,
+                            candidates: [String] = NCManageDatabase.shared.getAllTableAccount().map(\.account),
+                            idOf: (String) -> String? = { M9TalkAccountBridge.talkAccountId(hostAccount: $0) }) -> String? {
+        candidates.first { idOf($0) == talkAccountId }
+    }
+
     /// After the host of an account was closed: the weak `presented` may outlive the dismissal for a moment.
     static func forgetHostAccount() { hostAccount = "" }
 
