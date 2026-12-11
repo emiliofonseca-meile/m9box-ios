@@ -741,6 +741,7 @@ final class M9BoxTalkUITests: XCTestCase {
         try? FileManager.default.removeItem(atPath: ready)
         app.terminate()
         app.launchArguments += ["-M9NativeCalls", "YES", "-M9AnswerTest", "YES"]
+        if state == "refuse" { app.launchArguments += ["-M9AnswerRefuse", "YES"] } // the call screen present is swallowed
         app.launch()
         login()
         for _ in 0..<4 { dismissAlerts(); sleep(1) }
@@ -759,6 +760,19 @@ final class M9BoxTalkUITests: XCTestCase {
         shot0("i1-\(state)-0-before")
         try? "1".write(toFile: ready, atomically: true, encoding: .utf8)
         let hang = app.buttons.matching(NSPredicate(format: "label IN %@", ["Desligar", "Hang up", "Encerrar chamada"])).firstMatch
+        if state == "refuse" {
+            // failure path: no call screen, the user is told, the host opened for the call is gone, back on Files
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 45), "the user is told the call could not start")
+            shot0("i1-refuse-1-alert")
+            XCTAssertFalse(hang.exists, "no call screen after a refused present")
+            alert.buttons.firstMatch.tap()
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "back on Files, the host opened for the call is closed")
+            sleep(3)
+            XCTAssertFalse(hang.exists, "still no call screen")
+            shot0("i1-refuse-2-after")
+            return
+        }
         XCTAssertTrue(hang.waitForExistence(timeout: 70), "the call screen shows after the answer (\(state))")
         sleep(3)
         shot0("i1-\(state)-1-incall")

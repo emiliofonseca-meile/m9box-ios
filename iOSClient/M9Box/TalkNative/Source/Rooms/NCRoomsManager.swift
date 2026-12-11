@@ -650,7 +650,13 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
             callViewController.presentingViewController?.dismiss(animated: false)
             self.callViewController = nil
             if let joiningRoomToken { CallKitManager.sharedInstance().failCall(joiningRoomToken) }
-            self.reportCallStartFailure("call screen could not be presented", token: joiningRoomToken)
+            // a host opened only for this call goes away first (and with it its flag); the alert then lands on Files
+            let report = { self.reportCallStartFailure("call screen could not be presented", token: joiningRoomToken) }
+            if M9TalkNativeHost.openedOnlyForCall {
+                MainActor.assumeIsolated { M9TalkNativeHost.close(animated: false, completion: report) }
+            } else {
+                report()
+            }
         })
     }
 

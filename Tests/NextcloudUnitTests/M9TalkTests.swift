@@ -911,4 +911,21 @@ final class M9TalkAnswerPathTests: XCTestCase {
         wait(for: [done], timeout: 3)
         XCTAssertEqual(results, [true])
     }
+
+    @MainActor
+    func testClosingTheHostResetsTheOpenedForCallFlag() {
+        M9TalkNativeHost.openedOnlyForCall = true
+        M9TalkNativeHost.close(animated: false)
+        XCTAssertFalse(M9TalkNativeHost.openedOnlyForCall)
+    }
+
+    @MainActor
+    func testEnsurePresentedForAnUnknownAccountFailsAndLeavesNoFlag() {
+        let done = expectation(description: "completion")
+        var results: [Bool] = []
+        M9TalkNativeHost.ensurePresented(talkAccountId: "nobody@nowhere", timeout: 1) { ok in results.append(ok); done.fulfill() }
+        wait(for: [done], timeout: 4)
+        XCTAssertEqual(results, [false])
+        XCTAssertFalse(M9TalkNativeHost.openedOnlyForCall)
+    }
 }

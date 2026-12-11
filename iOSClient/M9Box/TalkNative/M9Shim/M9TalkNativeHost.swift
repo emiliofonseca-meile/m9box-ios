@@ -53,6 +53,11 @@ enum M9TalkNativeHost {
 
     // MARK: - Opening the host for a call (answer from CallKit, push, any state of the app)
 
+    #if DEBUG || M9_CALLS_TEST
+    /// Test only: the call screen present is swallowed as UIKit does when it refuses (no completion ever).
+    static var refuseCallPresentForTest = false
+    #endif
+
     /// True when `ensurePresented` had to open the host (the user was not in Conversas): closes after the call.
     static var openedOnlyForCall = false
 
@@ -84,6 +89,7 @@ enum M9TalkNativeHost {
     /// the global `hostAccount`, which a later push may have changed.
     static func ensurePresented(talkAccountId: String, timeout: TimeInterval = 8, completion: @escaping (Bool) -> Void) {
         let started = Date()
+        var settled: Bool? // the guarded answer: a present that completes after a false must not leave an orphan host
         NCLog.log("M9 answer: ensure host for \(talkAccountId), presented=\(presented != nil) hostAccountSet=\(!M9TalkAccountBridge.hostAccount.isEmpty)")
         guarded("ensure host", timeout: timeout, attempt: { done in
             guard let account = M9TalkAccountBridge.hostAccount(forTalkAccountId: talkAccountId) else {
@@ -102,13 +108,17 @@ enum M9TalkNativeHost {
                         return done(false)
                     }
                     top.present(native, animated: false) {
+                        if settled == false {
+                            NCLog.log("M9 answer: host presented after the timeout, closing it")
+                            return close(animated: false) // also resets openedOnlyForCall
+                        }
                         openedOnlyForCall = true
                         done(true)
                     }
                 }
                 open()
             } }
-        }, completion: completion)
+        }, completion: { ok in settled = ok; completion(ok) })
     }
 
     /// After a call that opened the host only for itself: back to where the user was (Files).

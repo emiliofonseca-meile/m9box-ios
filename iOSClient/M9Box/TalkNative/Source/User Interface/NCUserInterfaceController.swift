@@ -246,6 +246,9 @@ public typealias PresentCallControllerCompletionBlock = () -> Void
             let show = {
                 guard let main = self.mainViewController, M9TalkNativeHost.presented != nil else { return done(false) }
                 main.dismiss(animated: false)
+                #if DEBUG || M9_CALLS_TEST
+                if M9TalkNativeHost.refuseCallPresentForTest { return NCLog.log("M9 answer test: present swallowed") }
+                #endif
                 main.present(callViewController, animated: true) { done(true) }
             }
             if M9TalkNativeHost.presented != nil { return show() }

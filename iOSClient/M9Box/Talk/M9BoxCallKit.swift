@@ -201,6 +201,7 @@ extension M9BoxCallKit {
     func armAnswerTestHook() {
         guard UserDefaults.standard.bool(forKey: "M9AnswerTest") else { return }
         NCLog.log("M9 answer test: hook armed")
+        M9TalkNativeHost.refuseCallPresentForTest = UserDefaults.standard.bool(forKey: "M9AnswerRefuse")
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             guard let raw = try? String(contentsOfFile: Self.answerTestTrigger, encoding: .utf8) else { return }
             try? FileManager.default.removeItem(atPath: Self.answerTestTrigger)
