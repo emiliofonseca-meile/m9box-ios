@@ -256,7 +256,8 @@ struct ScheduleMeetingSwiftUIView: View {
                 case .calendarError:
                     errorMessage = TalkLocalizedString("Failed to get calendar to schedule a meeting", comment: "")
                 case .emailError:
-                    errorMessage = TalkLocalizedString("Invalid email address", comment: "")
+                    // The server reports "email" when the ORGANIZER has no e-mail in the profile
+                    errorMessage = TalkLocalizedString("Your email is not registered in the Box. Ask the administrator to register it.", comment: "")
                 case .startError:
                     errorMessage = TalkLocalizedString("Invalid start date", comment: "")
                 case .endError:

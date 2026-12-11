@@ -866,3 +866,42 @@ final class M9CallParticipantCellNibTests: XCTestCase {
         XCTAssertEqual(cell.map { NSStringFromClass(type(of: $0.activityIndicator as UIView)) }, NSStringFromClass(MDCActivityIndicator.self))
     }
 }
+
+// MARK: - Add person (peer receives switchto) and the meeting e-mail error
+
+final class M9SwitchToSpy: NSObject, NCExternalSignalingControllerDelegate {
+    var switched: [String] = []
+    func externalSignalingController(_ c: NCExternalSignalingController, didReceivedSignalingMessage signalingMessageDict: [AnyHashable: Any]) {}
+    func externalSignalingController(_ c: NCExternalSignalingController, didReceivedParticipantListMessage participantListMessageDict: [AnyHashable: Any]) {}
+    func externalSignalingControllerShouldRejoinCall(_ c: NCExternalSignalingController) {}
+    func externalSignalingControllerWillRejoinCall(_ c: NCExternalSignalingController) {}
+    func externalSignalingController(_ c: NCExternalSignalingController, shouldSwitchToCall roomToken: String) { switched.append(roomToken) }
+}
+
+final class M9AddPersonTests: XCTestCase {
+
+    /// The HPB sends target=room, type=switchto to every session of the 1:1 when any peer (Android or iPhone) extends it.
+    func testSwitchToEventReachesTheCallScreen() {
+        let controller = NCExternalSignalingController(account: TalkAccount(), serverUrl: "https://box.example.test", ticket: "t")
+        let spy = M9SwitchToSpy()
+        controller.delegate = spy
+
+        controller.processRoomEvent(eventDict: ["type": "switchto", "switchto": ["roomid": "p9p6yt4t"]])
+        controller.processRoomEvent(eventDict: ["type": "switchto", "switchto": ["roomid": ""]])
+        controller.processRoomEvent(eventDict: ["type": "switchto", "switchto": [:]])
+
+        XCTAssertEqual(spy.switched, ["p9p6yt4t"])
+    }
+
+    func testMeetingOrganizerEmailErrorIsNotTheAttendeeMessage() throws {
+        XCTAssertEqual(NCAPIController.CreateMeetingResponse(errorKey: "email"), .emailError)
+        let key = "Your email is not registered in the Box. Ask the administrator to register it."
+        let expected = ["en": key,
+                        "pt-BR": "Seu e-mail não está cadastrado no Box. Peça ao administrador para cadastrá-lo."]
+        for (lang, text) in expected {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            XCTAssertEqual(bundle.localizedString(forKey: key, value: nil, table: "Talk"), text, lang)
+        }
+    }
+}
