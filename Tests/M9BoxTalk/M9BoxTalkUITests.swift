@@ -757,7 +757,11 @@ final class M9BoxTalkUITests: XCTestCase {
         mark("start")
         let minimize = app.buttons["m9CallMinimize"]
         XCTAssertTrue(minimize.waitForExistence(timeout: 20), "minimize control on the call screen")
-        sleep(6)
+        sleep(3)
+        // first run on a fresh install: the system asks for the microphone (and camera) while the call opens
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<2 { let allow = sb.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 4) { allow.tap() } }
+        sleep(2)
         shot0("min-1-callscreen")
 
         let minimized = video ? app.buttons["m9CallTile"] : app.buttons["m9CallPillReturn"]
@@ -767,6 +771,16 @@ final class M9BoxTalkUITests: XCTestCase {
         shot0("min-2-minimized-conversas")
 
         // the app is usable under the overlay: close Conversas, go through the Files tab
+        // the pill sits over the navigation bar: drag it to the bottom edge, then leave the chat and close Conversas
+        if !video {
+            let grip = app.buttons["m9CallPillReturn"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            grip.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            sleep(1)
+            shot0("min-2a-pill-bottom")
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        sleep(2)
+        shot0("min-2b-after-swipe")
         closeConversas()
         let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
         XCTAssertTrue(files.waitForExistence(timeout: 10), "tab bar back")

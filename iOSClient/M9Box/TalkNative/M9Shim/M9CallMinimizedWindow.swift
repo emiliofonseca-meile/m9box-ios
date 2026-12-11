@@ -86,6 +86,8 @@ private final class M9MinimizedCallViewController: UIViewController {
     private let isVideo: Bool
 
     private let pill = UIView()
+    private var pillTop: NSLayoutConstraint?
+    private var pillBottom: NSLayoutConstraint?
     private let returnButton = UIButton(type: .custom)
     private var muteButton: UIButton?
 
@@ -176,6 +178,10 @@ private final class M9MinimizedCallViewController: UIViewController {
         configuration.imagePadding = 10
         configuration.baseForegroundColor = .white
         configuration.titleAlignment = .leading
+        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { var a = $0; a.font = .systemFont(ofSize: 15, weight: .semibold); return a }
+        configuration.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { var a = $0; a.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular); return a }
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0)
         returnButton.configuration = configuration
         returnButton.contentHorizontalAlignment = .leading
         returnButton.accessibilityIdentifier = "m9CallPillReturn"
@@ -192,16 +198,38 @@ private final class M9MinimizedCallViewController: UIViewController {
         row.translatesAutoresizingMaskIntoConstraints = false
         pill.addSubview(row)
 
+        // the pill hides the navigation bar under it (back / close): a drag moves it to the bottom edge and back
+        let top = pill.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 2)
+        pillTop = top
+        pillBottom = pill.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -2)
+        top.isActive = true
+        pill.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pillDragged(_:))))
         NSLayoutConstraint.activate([
             pill.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             pill.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
-            pill.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 2),
-            pill.heightAnchor.constraint(equalToConstant: 48),
+            pill.heightAnchor.constraint(equalToConstant: 52),
             row.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 12),
             row.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -8),
             row.topAnchor.constraint(equalTo: pill.topAnchor),
             row.bottomAnchor.constraint(equalTo: pill.bottomAnchor)
         ])
+    }
+
+    @objc private func pillDragged(_ pan: UIPanGestureRecognizer) {
+        switch pan.state {
+        case .changed:
+            pill.transform = CGAffineTransform(translationX: 0, y: pan.translation(in: view).y)
+        case .ended, .cancelled, .failed:
+            let atBottom = pill.convert(CGPoint(x: 0, y: pill.bounds.midY), to: view).y + pan.velocity(in: view).y * 0.2 > view.bounds.midY
+            pillTop?.isActive = !atBottom
+            pillBottom?.isActive = atBottom
+            UIView.animate(withDuration: 0.3) {
+                self.pill.transform = .identity
+                self.view.layoutIfNeeded()
+            }
+        default:
+            break
+        }
     }
 
     // MARK: - Tile (video call)
