@@ -10,7 +10,9 @@ enum MDCActivityIndicatorMode: Int {
     case determinate
 }
 
-@objcMembers class MDCActivityIndicator: UIView {
+// The ObjC name is fixed because CallParticipantViewCell.xib names the class without a module: without it the nib
+// gets a plain UIView and awakeFromNib crashes on `radius` as soon as a remote participant joins.
+@objc(MDCActivityIndicator) @objcMembers class MDCActivityIndicator: UIView {
 
     var radius: CGFloat = 10 { didSet { setNeedsLayout() } }
     var strokeWidth: CGFloat = 2 { didSet { setNeedsLayout() } }

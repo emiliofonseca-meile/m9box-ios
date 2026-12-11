@@ -850,3 +850,19 @@ final class M9TalkCallsOnTests: XCTestCase {
         XCTAssertTrue(CallKitManager.created, "the Talk CallKitManager owns the single CXProvider")
     }
 }
+
+/// The call screen builds one CallParticipantViewCell per remote participant from its nib. The nib names Swift classes
+/// without a module, so each of them needs a fixed ObjC name; a missing one becomes a plain UIView and crashes
+/// awakeFromNib the moment the other person joins (TestFlight 1.0.4 (8)).
+final class M9CallParticipantCellNibTests: XCTestCase {
+    func testTheActivityIndicatorKeepsItsObjCName() {
+        XCTAssertEqual(NSClassFromString("MDCActivityIndicator").map(NSStringFromClass), NSStringFromClass(MDCActivityIndicator.self))
+    }
+
+    func testTheParticipantCellLoadsFromItsNib() {
+        let nib = UINib(nibName: kCallParticipantCellNibName, bundle: Bundle(for: CallParticipantViewCell.self))
+        let cell = nib.instantiate(withOwner: nil).compactMap { $0 as? CallParticipantViewCell }.first
+        XCTAssertNotNil(cell)
+        XCTAssertEqual(cell.map { NSStringFromClass(type(of: $0.activityIndicator as UIView)) }, NSStringFromClass(MDCActivityIndicator.self))
+    }
+}
