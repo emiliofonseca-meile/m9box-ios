@@ -783,6 +783,7 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "back on Files after the call (\(state))")
         sleep(1)
         shot0("i1-\(state)-2-after")
+    }
 
     /// Minimize the call inside the app: the call screen goes, the call keeps running, Files stays usable under the pill
     /// (voice) or tile (video, M9_MINIMIZE_VIDEO=1), restore, minimize again, hang up from the pill / tile. Marker files
