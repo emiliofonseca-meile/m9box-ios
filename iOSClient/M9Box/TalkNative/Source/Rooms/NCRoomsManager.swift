@@ -608,6 +608,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         self.callViewController = callViewController
 
         callViewController.videoDisabledAtStart = !videoEnabled
+        callViewController.audioDisabledAtStart = self.consumeMuteAtStart(token: room.token)
         callViewController.voiceChatModeAtStart = voiceChatMode
         callViewController.initiator = initiator
         callViewController.silentCall = silently
@@ -712,6 +713,19 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
                 self.reportCallStartFailure("room answer not readable", token: token)
             }
         }
+    }
+
+    /// M9: a call joined from a meeting link starts with the microphone off (the saved preference is not touched);
+    /// the mark is for the next call of that room only and expires.
+    private var muteAtStart: [String: Date] = [:]
+
+    public func muteNextCallAtStart(token: String) {
+        muteAtStart[token] = Date().addingTimeInterval(30)
+    }
+
+    private func consumeMuteAtStart(token: String?) -> Bool {
+        guard let token, let until = muteAtStart.removeValue(forKey: token) else { return false }
+        return until > Date()
     }
 
     public func isCallOngoing(withCallToken token: String) -> Bool {

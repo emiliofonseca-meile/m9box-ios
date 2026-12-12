@@ -101,17 +101,69 @@ final class M9CallLinkTests: XCTestCase {
         XCTAssertEqual(M9CallLink.resolve(host: "box.meile.com.br", candidates: []), .none)
     }
 
-    func testFirstAccountSeeingTheRoomWinsInListOrder() async {
-        let list = ["a", "b", "c"]
-        let slowFirst = await M9CallLink.firstAccountSeeingRoom(list) { account in
-            if account == "b" { try? await Task.sleep(for: .milliseconds(150)) }
-            return account != "a"
+    // MARK: decision (mocked servers)
+
+    private func decide(_ host: String, _ list: [M9CallLink.Candidate], active: String? = nil, budget: Duration = .seconds(5),
+                        _ room: @escaping @Sendable (String) async -> M9CallLink.Room) async -> M9CallLink.Outcome {
+        await M9CallLink.decide(host: host, candidates: list, active: active, budget: budget, room: room)
+    }
+
+    func testNoAccountIsNotInApp() async {
+        let outcome = await decide("box.x.com", []) { _ in XCTFail("no server to ask"); return .unreachable }
+        XCTAssertEqual(outcome, .notInApp)
+    }
+
+    func testExactHostNotFoundDoesNotOpenNorSwitch() async {
+        let notFound = await decide("box.mav.com.br", accounts) { _ in .notFound }
+        XCTAssertEqual(notFound, .notFoundInAccount)
+    }
+
+    func testExactHostUnreachableOpensTheChatWithoutAJoin() async {
+        let outcome = await decide("box.mav.com.br", accounts) { _ in .unreachable }
+        XCTAssertEqual(outcome, .open(account: "a@box.mav.com.br", room: .unreachable))
+        let found = await decide("box.mav.com.br", accounts) { _ in seen }
+        XCTAssertEqual(found, .open(account: "a@box.mav.com.br", room: seen))
+    }
+
+    func testAliasStopsAtTheFirstAccountThatSeesTheRoom() async {
+        let outcome = await decide("box.meile.com.br", accounts, budget: .seconds(5)) { account in
+            if account == "b@box.teste16.m9network.cloud" { return seen }
+            try? await Task.sleep(for: .seconds(30))          // the others never answer: the decision must not wait for them
+            return .notFound
         }
-        XCTAssertEqual(slowFirst, "b")                                            // list order, not who answered first
-        let none = await M9CallLink.firstAccountSeeingRoom(list) { _ in false }
-        XCTAssertNil(none)
-        let empty = await M9CallLink.firstAccountSeeingRoom([]) { _ in true }
-        XCTAssertNil(empty)
+        XCTAssertEqual(outcome, .open(account: "b@box.teste16.m9network.cloud", room: seen))
+    }
+
+    func testAliasNotFoundVersusUnreachableVersusMixed() async {
+        let notFound = await decide("box.meile.com.br", accounts) { _ in .notFound }
+        XCTAssertEqual(notFound, .notInApp)                                       // the servers answered, none sees the room
+        let down = await decide("box.meile.com.br", accounts) { _ in .unreachable }
+        XCTAssertEqual(down, .unreachable)                                        // every probe failed: says nothing about the accounts
+        let mixed = await decide("box.meile.com.br", accounts) { $0.hasPrefix("a") ? .unreachable : .notFound }
+        XCTAssertEqual(mixed, .notInApp)
+    }
+
+    func testAliasWholeResolutionIsBounded() async {
+        let started = ContinuousClock.now
+        let outcome = await decide("box.meile.com.br", accounts, budget: .milliseconds(300)) { _ in
+            try? await Task.sleep(for: .seconds(30))
+            return .notFound
+        }
+        XCTAssertEqual(outcome, .unreachable)                                     // nobody answered inside the budget
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+    }
+
+    func testAliasAsksAtMostEightAccountsActiveFirst() async {
+        let many = (1...12).map { M9CallLink.Candidate(account: "u\($0)@box.\($0).com", host: "box.\($0).com") }
+        let asked = AskedAccounts()
+        _ = await decide("box.meile.com.br", many, active: "u11@box.11.com") { account in
+            await asked.add(account)
+            return .notFound
+        }
+        let list = await asked.list
+        XCTAssertEqual(list.count, 8)
+        XCTAssertTrue(list.contains("u11@box.11.com"))
+        XCTAssertFalse(list.contains("u12@box.12.com"))
     }
 
     // MARK: room answer
@@ -128,4 +180,11 @@ final class M9CallLinkTests: XCTestCase {
         XCTAssertEqual(M9CallLinkRouter.parse(status: 500, body: Data()), .unreachable)
         XCTAssertEqual(M9CallLinkRouter.parse(status: 401, body: Data()), .unreachable)
     }
+}
+
+private let seen = M9CallLink.Room.found(hasCall: true, recordingConsent: false)
+
+private actor AskedAccounts {
+    private(set) var list = [String]()
+    func add(_ account: String) { list.append(account) }
 }

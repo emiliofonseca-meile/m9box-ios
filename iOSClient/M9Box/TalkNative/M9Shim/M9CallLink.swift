@@ -100,15 +100,67 @@ enum M9CallLink {
         return candidates.isEmpty ? .none : .probe(candidates.map(\.account))
     }
 
-    /// The first account (in list order) that sees the room. `sees` runs for all of them at once.
-    static func firstAccountSeeingRoom(_ accounts: [String], sees: @escaping @Sendable (String) async -> Bool) async -> String? {
-        let results = await withTaskGroup(of: (Int, Bool).self) { group -> [Int: Bool] in
-            for (index, account) in accounts.enumerated() { group.addTask { (index, await sees(account)) } }
-            var all = [Int: Bool]()
-            for await (index, seen) in group { all[index] = seen }
-            return all
+    // MARK: - Decision
+
+    /// What the Box answered about the room, at the account's OWN server.
+    enum Room: Equatable {
+        case found(hasCall: Bool, recordingConsent: Bool)
+        case notFound
+        case unreachable
+    }
+
+    enum Outcome: Equatable {
+        /// `room` is `.found`, or `.unreachable` for an exact-host account (the chat opens, no call is joined).
+        case open(account: String, room: Room)
+        /// The account of the exact host answered that it does not have the room: nothing opens, nothing switches.
+        case notFoundInAccount
+        /// Every probe failed (timeout, offline, 5xx): it says nothing about the accounts.
+        case unreachable
+        /// No account, or the servers answered and none sees the room.
+        case notInApp
+    }
+
+    static let maxProbeAccounts = 8
+
+    private enum ProbeEvent { case answer(String, Room), timeout }
+
+    /// Account and room for a link. Alias probes run at once, stop at the first account that sees the room, ask at
+    /// most `maxProbeAccounts` accounts (the active one first) and the whole resolution takes at most `budget`.
+    static func decide(host: String, candidates: [Candidate], active: String?, budget: Duration = .seconds(10),
+                       room: @escaping @Sendable (String) async -> Room) async -> Outcome {
+        switch resolve(host: host, candidates: candidates, active: active) {
+        case .none:
+            return .notInApp
+        case .exact(let account):
+            let answer = await room(account)
+            return answer == .notFound ? .notFoundInAccount : .open(account: account, room: answer)
+        case .probe(let accounts):
+            let ordered = (accounts.filter { $0 == active } + accounts.filter { $0 != active }).prefix(maxProbeAccounts)
+            return await probe(Array(ordered), budget: budget, room: room)
         }
-        return accounts.indices.first { results[$0] == true }.map { accounts[$0] }
+    }
+
+    private static func probe(_ accounts: [String], budget: Duration, room: @escaping @Sendable (String) async -> Room) async -> Outcome {
+        await withTaskGroup(of: ProbeEvent?.self) { group -> Outcome in
+            for account in accounts { group.addTask { .answer(account, await room(account)) } }
+            group.addTask { (try? await Task.sleep(for: budget)) == nil ? nil : .timeout }
+            var received = 0, answered = 0
+            for await event in group {
+                switch event {
+                case .answer(let account, let answer)?:
+                    received += 1
+                    if case .found = answer { group.cancelAll(); return .open(account: account, room: answer) }
+                    if answer == .notFound { answered += 1 }
+                    if received == accounts.count { group.cancelAll(); return answered > 0 ? .notInApp : .unreachable }
+                case .timeout?:
+                    group.cancelAll()
+                    return answered > 0 ? .notInApp : .unreachable
+                case nil:
+                    break
+                }
+            }
+            return .unreachable
+        }
     }
 }
 
@@ -118,63 +170,64 @@ enum M9CallLink {
 @MainActor
 enum M9CallLinkRouter {
 
-    enum Room: Equatable {
-        case found(hasCall: Bool, recordingConsent: Bool)
-        case notFound
-        case unreachable
-    }
+    typealias Room = M9CallLink.Room
 
-    private static var running = false
+    /// The latest link replaces the one still waiting or probing.
+    private static var current: Task<Void, Never>?
+    private static weak var shownAlert: UIAlertController?
+
+    private static let notInApp = "This meeting is from an account that is not in the app. Sign in with that account in M9 Box and tap the link again."
 
     /// Entry of the scene (warm, background and cold start): a link that is not valid says so, it never crashes.
     static func open(_ url: URL) {
         NSLog("M9CallLink: open (valid=\(M9CallLink.target(from: url) != nil))")
-        guard let target = M9CallLink.target(from: url) else {
-            Task { await waitForInterface(); alert("This link is not valid.") }
-            return
-        }
-        guard !running else { return }
-        running = true
-        Task {
-            defer { running = false }
+        let target = M9CallLink.target(from: url)
+        current?.cancel()
+        current = Task {
+            guard let target else {
+                if await waitUntilReady() { await alert("This link is not valid.") }
+                return
+            }
             await handle(target)
         }
     }
 
     private static func handle(_ target: M9CallLink.Target) async {
-        let notInApp = "This meeting is from an account that is not in the app. Sign in with that account in M9 Box and tap the link again."
-        guard await waitForInterface() else { return alert(notInApp) }
         let database = NCManageDatabase.shared
+        // no account at all (fresh install, everyone logged out): the answer does not wait for the main screen
+        guard !database.getAllTableAccount().isEmpty else { return await alert(notInApp) }
+        guard await waitUntilReady() else {
+            if !Task.isCancelled { await alert(notInApp) }
+            return
+        }
+
         let candidates = database.getAllTableAccount().compactMap { row -> M9CallLink.Candidate? in
             guard M9BoxSyncCredentials(account: row.account) != nil, let host = URL(string: row.urlBase)?.host else { return nil }
             return M9CallLink.Candidate(account: row.account, host: host)
         }
-        var info: Room?
-        let account: String?
-        switch M9CallLink.resolve(host: target.host, candidates: candidates, active: database.getActiveTableAccount()?.account) {
-        case .exact(let found):
-            account = found
-            info = await room(account: found, token: target.token)
-            if info == .notFound { return alert("The meeting was not found in this account.") }
-        case .probe(let accounts):
-            let token = target.token
-            account = await M9CallLink.firstAccountSeeingRoom(accounts) {
-                if case .found = await room(account: $0, token: token, timeout: 6) { return true }
-                return false
-            }
-            if let account { info = await room(account: account, token: token) }
-        case .none:
-            account = nil
-        }
-        guard let account else { return alert(notInApp) }
-        guard await M9TalkPlanGate.shared.ensure(account: account) else { return alert("This account does not include Conversas. Ask the administrator.") }
-
         let token = target.token
+        let outcome = await M9CallLink.decide(host: target.host, candidates: candidates, active: database.getActiveTableAccount()?.account) {
+            await room(account: $0, token: token)
+        }
+        guard !Task.isCancelled else { return }
+        let account: String, info: Room
+        switch outcome {
+        case .open(let found, let answer): (account, info) = (found, answer)
+        case .notFoundInAccount: return await alert("The meeting was not found in this account.")
+        case .unreachable: return await alert("Could not open the meeting right now. Check your connection and tap the link again.")
+        case .notInApp: return await alert(notInApp)
+        }
+        guard await M9TalkPlanGate.shared.ensure(account: account) else { return await alert("This account does not include Conversas. Ask the administrator.") }
+        // the lock can have come back while the server answered
+        guard await waitUntilReady(), !Task.isCancelled else { return }
+
         M9TalkRoute.open(account: account, target: .call(token: token)) {
-            // the call in progress is joined as the in-app button does (native screen only); without it the chat stays
-            guard NCBrandOptions.shared.talk_native_calls_enabled, case .found(true, false)? = info,
+            // the call in progress is joined as the in-app button does (native screen only), muted and without camera:
+            // the user unmutes on the call screen. Rooms that ask for recording consent only open the chat.
+            guard NCBrandOptions.shared.talk_native_calls_enabled, case .found(true, false) = info,
                   !NCRoomsManager.shared.isCallOngoing(withCallToken: token),
                   let talkAccount = M9TalkAccountBridge.talkAccountId(hostAccount: account) else { return }
+            NCRoomsManager.shared.muteNextCallAtStart(token: token)
             NCRoomsManager.shared.joinCall(withCallToken: token, withAccountId: talkAccount, withVideo: false, asInitiator: false, silently: false, recordingConsent: false)
         }
     }
@@ -208,23 +261,51 @@ enum M9CallLinkRouter {
 
     // MARK: - UI
 
-    /// Cold start: the link waits (at most 25 s) for the main screen of a logged-in app; false when there is none.
-    @discardableResult
-    private static func waitForInterface() async -> Bool {
-        for _ in 0..<83 {
-            if !maintenanceMode, UIApplication.shared.mainAppWindow?.rootViewController is NCMainTabBarController { return true }
-            try? await Task.sleep(for: .milliseconds(300))
+    /// The app passcode / biometric screen is a TOPasscodeViewController presented over the main screen.
+    private static func isLocked() -> Bool {
+        var top = UIApplication.shared.mainAppWindow?.rootViewController
+        while let controller = top {
+            if controller is TOPasscodeViewController { return true }
+            top = controller.presentedViewController
         }
-        // no account (login screen) or still blocked: the message is the answer
         return false
     }
 
-    private static func alert(_ key: String) {
-        guard let window = UIApplication.shared.mainAppWindow ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first,
-              var top = window.rootViewController else { return }
+    /// The link waits for the main screen of a logged-in app (at most 25 s; false when there is none) and for the app
+    /// lock to be gone (as long as it takes: without the passcode nothing opens). False too when a newer link replaced it.
+    private static func waitUntilReady() async -> Bool {
+        var missing = 0, clear = 0
+        while !Task.isCancelled {
+            let main = !maintenanceMode && UIApplication.shared.mainAppWindow?.rootViewController is NCMainTabBarController
+            if main, !isLocked() {
+                clear += 1
+                // with the lock on, the screen of a returning app can still be about to present it
+                if clear >= (NCPreferences().presentPasscode ? 2 : 1) { return true }
+            } else {
+                clear = 0
+                if !main { missing += 1 }
+                if missing >= 83 { return false }
+            }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        return false
+    }
+
+    /// One alert at a time: a second message replaces the text of the one on screen.
+    private static func alert(_ key: String) async {
+        var window: UIWindow?
+        for _ in 0..<10 where !Task.isCancelled {
+            window = UIApplication.shared.mainAppWindow ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first
+            if window?.rootViewController != nil { break }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        guard !Task.isCancelled, var top = window?.rootViewController else { return }
+        let message = TalkLocalizedString(key, comment: "")
+        if let shown = shownAlert, shown.presentingViewController != nil || shown.isBeingPresented { shown.message = message; return }
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
-        let controller = UIAlertController(title: TalkLocalizedString("Meeting", comment: ""), message: TalkLocalizedString(key, comment: ""), preferredStyle: .alert)
+        let controller = UIAlertController(title: TalkLocalizedString("Meeting", comment: ""), message: message, preferredStyle: .alert)
         controller.addAction(UIAlertAction(title: NSLocalizedString("_ok_", comment: ""), style: .default))
+        shownAlert = controller
         top.present(controller, animated: true)
     }
 }

@@ -2979,3 +2979,4 @@
 "The meeting was not found in this account." = "The meeting was not found in this account.";
 "This account does not include Conversas. Ask the administrator." = "This account does not include Conversas. Ask the administrator.";
 "This meeting is from an account that is not in the app. Sign in with that account in M9 Box and tap the link again." = "This meeting is from an account that is not in the app. Sign in with that account in M9 Box and tap the link again.";
+"Could not open the meeting right now. Check your connection and tap the link again." = "Couldn't open the meeting right now. Check your connection and tap the link again.";
