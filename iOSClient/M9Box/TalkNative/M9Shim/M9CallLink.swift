@@ -128,6 +128,7 @@ enum M9CallLinkRouter {
 
     /// Entry of the scene (warm, background and cold start): a link that is not valid says so, it never crashes.
     static func open(_ url: URL) {
+        NSLog("M9CallLink: open (valid=\(M9CallLink.target(from: url) != nil))")
         guard let target = M9CallLink.target(from: url) else {
             Task { await waitForInterface(); alert("This link is not valid.") }
             return
@@ -190,6 +191,7 @@ enum M9CallLinkRouter {
         request.setValue(M9TalkUserAgent.value, forHTTPHeaderField: "User-Agent")
         guard let (body, response) = try? await M9TalkPush.isolatedSession.data(for: request),
               let status = (response as? HTTPURLResponse)?.statusCode else { return .unreachable }
+        NSLog("M9CallLink: room answer status=\(status)")
         return parse(status: status, body: body)
     }
 

@@ -503,6 +503,21 @@ final class M9BoxTalkUITests: XCTestCase {
     }
 
     // Signs in and lists the files (used to prepare the build that is installed first, before the other one goes on top).
+    // Meeting link: opens M9_LINK_URL like another app would (warm, or cold when M9_LINK_MODE=cold), taps the system
+    // "Open in M9 Box?" prompt and keeps screenshots (M9_LINK_SHOT-<n>) after M9_LINK_WAIT seconds.
+    func testOpenCallLink() throws {
+        let url = try XCTUnwrap(URL(string: env["M9_LINK_URL"] ?? ""))
+        let name = env["M9_LINK_SHOT"] ?? "link"
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in")
+        if env["M9_LINK_MODE"] == "cold" { app.terminate() }
+        XCUIDevice.shared.system.open(url)
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Open", "Abrir"] where sb.alerts.buttons[label].waitForExistence(timeout: 6) { sb.alerts.buttons[label].tap(); break }
+        let wait = Int(env["M9_LINK_WAIT"] ?? "20") ?? 20
+        sleep(UInt32(wait / 2)); shot0("\(name)-a")
+        sleep(UInt32(wait - wait / 2)); shot0("\(name)-b")
+    }
+
     func testBaseLoginAndFiles() throws {
         login()
         for _ in 0..<8 { dismissAlerts(); sleep(1) }
