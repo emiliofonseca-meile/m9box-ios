@@ -518,6 +518,32 @@ final class M9BoxTalkUITests: XCTestCase {
         sleep(UInt32(wait - wait / 2)); shot0("\(name)-b")
     }
 
+    // Several links in a row, like the user tapping two links: M9_LINK_URLS (space separated), M9_LINK_MODE=cold starts the
+    // app with the first one, M9_LINK_NOLOGIN=1 for a fresh install (no main screen), M9_LINK_CODE = passcode typed after
+    // the first screenshots. Screenshots M9_LINK_SHOT-<a|b|c> and the number of alerts on screen.
+    func testOpenSeveralLinks() throws {
+        let urls = (env["M9_LINK_URLS"] ?? "").split(separator: " ").compactMap { URL(string: String($0)) }
+        let name = env["M9_LINK_SHOT"] ?? "links"
+        if env["M9_LINK_NOLOGIN"] == nil && env["M9_LINK_CODE"] == nil { XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "signed in"); for _ in 0..<3 { dismissAlerts(); sleep(1) } }
+        if env["M9_LINK_MODE"] == "cold" { app.terminate() }
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for url in urls {
+            XCUIDevice.shared.system.open(url)
+            for label in ["Open", "Abrir"] where sb.alerts.buttons[label].waitForExistence(timeout: 6) { sb.alerts.buttons[label].tap(); break }
+            sleep(2)
+        }
+        sleep(8)
+        for label in ["Don't Allow", "Don’t Allow", "Não Permitir"] where sb.alerts.buttons[label].exists { sb.alerts.buttons[label].tap(); sleep(2) }
+        shot0("\(name)-a")
+        let running = XCUIApplication(); _ = running.wait(for: .runningForeground, timeout: 10)
+        try? "alerts=\(running.alerts.count)".write(toFile: "\(dbg)/\(name)-a.txt", atomically: true, encoding: .utf8)
+        if let code = env["M9_LINK_CODE"] {
+            for digit in code { running.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR identifier == %@", String(digit), String(digit))).firstMatch.tap() }
+            sleep(10); shot0("\(name)-b")
+            try? "alerts=\(running.alerts.count)".write(toFile: "\(dbg)/\(name)-b.txt", atomically: true, encoding: .utf8)
+        }
+    }
+
     func testBaseLoginAndFiles() throws {
         login()
         for _ in 0..<8 { dismissAlerts(); sleep(1) }

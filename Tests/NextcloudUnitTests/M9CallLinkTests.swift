@@ -118,9 +118,10 @@ final class M9CallLinkTests: XCTestCase {
         XCTAssertEqual(notFound, .notFoundInAccount)
     }
 
-    func testExactHostUnreachableOpensTheChatWithoutAJoin() async {
+    // D3: the exact host's server failing (timeout, offline, 5xx) says "check your connection"; the chat is not opened.
+    func testExactHostUnreachableAsksToCheckTheConnection() async {
         let outcome = await decide("box.mav.com.br", accounts) { _ in .unreachable }
-        XCTAssertEqual(outcome, .open(account: "a@box.mav.com.br", room: .unreachable))
+        XCTAssertEqual(outcome, .unreachable)
         let found = await decide("box.mav.com.br", accounts) { _ in seen }
         XCTAssertEqual(found, .open(account: "a@box.mav.com.br", room: seen))
     }
@@ -187,4 +188,75 @@ private let seen = M9CallLink.Room.found(hasCall: true, recordingConsent: false)
 private actor AskedAccounts {
     private(set) var list = [String]()
     func add(_ account: String) { list.append(account) }
+}
+
+// M9 Box: the router of the meeting link: D5 (no account), the latest link replaces the pending one, one alert at a time.
+@MainActor
+final class M9CallLinkRouterTests: XCTestCase {
+
+    private func withSeams(_ body: () async -> Void) async {
+        let (accounts, ask, show, handler) = (M9CallLinkRouter.hasAccounts, M9CallLinkRouter.askRoom, M9CallLinkRouter.showAlert, M9CallLinkRouter.handler)
+        await body()
+        (M9CallLinkRouter.hasAccounts, M9CallLinkRouter.askRoom, M9CallLinkRouter.showAlert, M9CallLinkRouter.handler) = (accounts, ask, show, handler)
+    }
+
+    private final class Log: @unchecked Sendable {
+        private let lock = NSLock()
+        private var items: [String] = []
+        func add(_ item: String) { lock.lock(); items.append(item); lock.unlock() }
+        var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
+    }
+
+    // D5: no account at all answers at once, without waiting for the main screen (waitUntilReady would block 25 s).
+    func testNoAccountAnswersAtOnceWithoutTheMainScreen() async {
+        await withSeams {
+            let shown = Log()
+            M9CallLinkRouter.hasAccounts = { false }
+            M9CallLinkRouter.askRoom = { _, _ in XCTFail("no server to ask"); return .unreachable }
+            M9CallLinkRouter.showAlert = { shown.add($0) }
+            let started = Date()
+            await M9CallLinkRouter.handle(M9CallLink.Target(host: "box.x.com", token: "abcd1234"))
+            XCTAssertLessThan(Date().timeIntervalSince(started), 1)
+            XCTAssertEqual(shown.all.count, 1)
+            XCTAssertTrue(shown.all[0].hasPrefix("This meeting is from an account that is not in the app"))
+        }
+    }
+
+    // Acceptance 4: the latest link replaces the pending one; the first one is cancelled and never gets to open.
+    func testLatestLinkReplacesThePendingOne() async {
+        await withSeams {
+            let log = Log()
+            M9CallLinkRouter.handler = { target in
+                log.add("start \(target.token)")
+                do { try await Task.sleep(for: .seconds(30)) } catch { log.add("cancelled \(target.token)"); return }
+                log.add("opened \(target.token)")
+            }
+            M9CallLinkRouter.open(URL(string: "m9box://call?host=box.x.com&token=first1111")!)
+            try? await Task.sleep(for: .milliseconds(200))
+            let firstTask = M9CallLinkRouter.current
+            M9CallLinkRouter.open(URL(string: "m9box://call?host=box.x.com&token=second222")!)
+            try? await Task.sleep(for: .milliseconds(300))
+            XCTAssertTrue(firstTask?.isCancelled == true)
+            XCTAssertEqual(Set(log.all), ["start first1111", "cancelled first1111", "start second222"])  // never "opened first1111"
+            XCTAssertEqual(log.all.count, 3)
+            M9CallLinkRouter.current?.cancel()
+        }
+    }
+
+    // Acceptance 4: a second message does not stack a second alert, it replaces the text of the one on screen.
+    func testSecondAlertReusesTheOneOnScreen() async {
+        guard let window = UIApplication.shared.mainAppWindow, window.rootViewController != nil else { return XCTFail("no window") }
+        await M9CallLinkRouter.alert("This link is not valid.")
+        try? await Task.sleep(for: .milliseconds(800))
+        let first = M9CallLinkRouter.shownAlert
+        XCTAssertNotNil(first)
+        await M9CallLinkRouter.alert("The meeting was not found in this account.")
+        try? await Task.sleep(for: .milliseconds(800))
+        XCTAssertTrue(M9CallLinkRouter.shownAlert === first)
+        XCTAssertEqual(first?.message, TalkLocalizedString("The meeting was not found in this account.", comment: ""))
+        var top = window.rootViewController, alerts = 0
+        while let controller = top { if controller is UIAlertController { alerts += 1 }; top = controller.presentedViewController }
+        XCTAssertEqual(alerts, 1)
+        first?.dismiss(animated: false)
+    }
 }

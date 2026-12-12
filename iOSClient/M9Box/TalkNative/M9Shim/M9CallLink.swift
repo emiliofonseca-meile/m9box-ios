@@ -110,11 +110,12 @@ enum M9CallLink {
     }
 
     enum Outcome: Equatable {
-        /// `room` is `.found`, or `.unreachable` for an exact-host account (the chat opens, no call is joined).
+        /// The account sees the room (`room` is always `.found`).
         case open(account: String, room: Room)
         /// The account of the exact host answered that it does not have the room: nothing opens, nothing switches.
         case notFoundInAccount
-        /// Every probe failed (timeout, offline, 5xx): it says nothing about the accounts.
+        /// The server of the exact-host account, or every probe, failed (timeout, offline, 5xx): it says nothing about
+        /// the accounts, so the user is told to check the connection and tap again (D3; the chat is not opened offline).
         case unreachable
         /// No account, or the servers answered and none sees the room.
         case notInApp
@@ -133,7 +134,11 @@ enum M9CallLink {
             return .notInApp
         case .exact(let account):
             let answer = await room(account)
-            return answer == .notFound ? .notFoundInAccount : .open(account: account, room: answer)
+            switch answer {
+            case .notFound: return .notFoundInAccount
+            case .unreachable: return .unreachable
+            case .found: return .open(account: account, room: answer)
+            }
         case .probe(let accounts):
             let ordered = (accounts.filter { $0 == active } + accounts.filter { $0 != active }).prefix(maxProbeAccounts)
             return await probe(Array(ordered), budget: budget, room: room)
@@ -173,8 +178,14 @@ enum M9CallLinkRouter {
     typealias Room = M9CallLink.Room
 
     /// The latest link replaces the one still waiting or probing.
-    private static var current: Task<Void, Never>?
-    private static weak var shownAlert: UIAlertController?
+    private(set) static var current: Task<Void, Never>?
+    private(set) static weak var shownAlert: UIAlertController?
+
+    // Seams of the unit tests (the defaults are the real thing).
+    static var hasAccounts: () -> Bool = { !NCManageDatabase.shared.getAllTableAccount().isEmpty }
+    static var askRoom: (String, String) async -> Room = { await room(account: $0, token: $1) }
+    static var showAlert: (String) async -> Void = { await alert($0) }
+    static var handler: ((M9CallLink.Target) async -> Void)?
 
     private static let notInApp = "This meeting is from an account that is not in the app. Sign in with that account in M9 Box and tap the link again."
 
@@ -185,19 +196,19 @@ enum M9CallLinkRouter {
         current?.cancel()
         current = Task {
             guard let target else {
-                if await waitUntilReady() { await alert("This link is not valid.") }
+                if await waitUntilReady() { await showAlert("This link is not valid.") }
                 return
             }
-            await handle(target)
+            await (handler ?? handle)(target)
         }
     }
 
-    private static func handle(_ target: M9CallLink.Target) async {
+    static func handle(_ target: M9CallLink.Target) async {
         let database = NCManageDatabase.shared
         // no account at all (fresh install, everyone logged out): the answer does not wait for the main screen
-        guard !database.getAllTableAccount().isEmpty else { return await alert(notInApp) }
+        guard hasAccounts() else { return await showAlert(notInApp) }
         guard await waitUntilReady() else {
-            if !Task.isCancelled { await alert(notInApp) }
+            if !Task.isCancelled { await showAlert(notInApp) }
             return
         }
 
@@ -207,17 +218,17 @@ enum M9CallLinkRouter {
         }
         let token = target.token
         let outcome = await M9CallLink.decide(host: target.host, candidates: candidates, active: database.getActiveTableAccount()?.account) {
-            await room(account: $0, token: token)
+            await askRoom($0, token)
         }
         guard !Task.isCancelled else { return }
         let account: String, info: Room
         switch outcome {
         case .open(let found, let answer): (account, info) = (found, answer)
-        case .notFoundInAccount: return await alert("The meeting was not found in this account.")
-        case .unreachable: return await alert("Could not open the meeting right now. Check your connection and tap the link again.")
-        case .notInApp: return await alert(notInApp)
+        case .notFoundInAccount: return await showAlert("The meeting was not found in this account.")
+        case .unreachable: return await showAlert("Could not open the meeting right now. Check your connection and tap the link again.")
+        case .notInApp: return await showAlert(notInApp)
         }
-        guard await M9TalkPlanGate.shared.ensure(account: account) else { return await alert("This account does not include Conversas. Ask the administrator.") }
+        guard await M9TalkPlanGate.shared.ensure(account: account) else { return await showAlert("This account does not include Conversas. Ask the administrator.") }
         // the lock can have come back while the server answered
         guard await waitUntilReady(), !Task.isCancelled else { return }
 
@@ -292,7 +303,7 @@ enum M9CallLinkRouter {
     }
 
     /// One alert at a time: a second message replaces the text of the one on screen.
-    private static func alert(_ key: String) async {
+    static func alert(_ key: String) async {
         var window: UIWindow?
         for _ in 0..<10 where !Task.isCancelled {
             window = UIApplication.shared.mainAppWindow ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first }).first
