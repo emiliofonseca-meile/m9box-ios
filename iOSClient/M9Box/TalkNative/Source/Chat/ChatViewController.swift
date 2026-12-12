@@ -209,6 +209,11 @@ import SwiftUI
             NCLog.log("Call requested in \(self.room.token ?? "(unknown)") with the native calls off, ignored")
             return
         }
+        // M9: the call of this room is minimized (pill / tile): the button brings it back, it does not start another
+        if let current = NCRoomsManager.shared.callViewController, current.isMinimized, current.room.token == self.room.token {
+            NCRoomsManager.shared.restoreCall()
+            return
+        }
         button.showIndicator()
         let token = self.room.token
         // M9: the spinner never stays forever. The timer only starts once the person has confirmed (a consent or

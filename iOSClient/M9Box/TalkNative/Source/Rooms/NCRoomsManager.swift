@@ -444,6 +444,11 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
     public func startChat(inRoom room: NCRoom) {
         guard self.callViewController == nil else {
+            // M9: with the call minimized the user is looking at the list, so a tap must not be a silent no-op: the call's
+            // own room brings the call back, another room says why it does not open
+            if let current = self.callViewController, current.isMinimized {
+                if current.room.token == room.token { self.restoreCall() } else { self.reportCallStartFailure("chat of another room while a call is minimized", token: room.token, alreadyInCall: true) }
+            }
             print("Not starting chat due to in a call.")
             return
         }
@@ -572,7 +577,8 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     /// M9: a CallViewController that is not on screen (never presented, or gone without its finish callback) must not
     /// block every later call: it is dropped.
     private func dropStaleCallViewController() {
-        guard let stale = self.callViewController, stale.presentingViewController == nil, !stale.isBeingPresented, stale.view.window == nil else { return }
+        // M9: a minimized call is off screen on purpose, it is not stale
+        guard let stale = self.callViewController, !stale.isMinimized, stale.presentingViewController == nil, !stale.isBeingPresented, stale.view.window == nil else { return }
         NCLog.log("Dropping a CallViewController that is not on screen")
         self.callViewController = nil
     }
@@ -587,7 +593,8 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         }
         self.dropStaleCallViewController()
         if let current = self.callViewController {
-            // the same call (a second tap): nothing to start; another one: the user is told
+            // the same call (a second tap): back to it if it is minimized; another one: the user is told
+            if current.room.token == room.token { self.restoreCall() }
             if current.room.token != room.token { self.reportCallStartFailure("another call is open", token: room.token, alreadyInCall: true) }
             return
         }
@@ -765,6 +772,16 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
     func callViewControllerWantsToBeDismissed(_ viewController: CallViewController) {
         guard self.callViewController == viewController else { return }
 
+        // M9: a minimized call is not presented, only its pill / tile has to go
+        if viewController.isMinimized {
+            M9CallMinimizedWindow.shared.hide()
+            viewController.endMinimized()
+            if let notice = viewController.noticeAfterDismiss {
+                NCUserInterfaceController.sharedInstance().presentAlert(withTitle: notice, withMessage: nil)
+            }
+            return
+        }
+
         if !viewController.isBeingDismissed {
             viewController.dismiss(animated: true) { [weak viewController] in
                 if let notice = viewController?.noticeAfterDismiss {
@@ -772,6 +789,36 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
                 }
             }
         }
+    }
+
+    /// M9: dismisses the call screen without ending the call. The retained call view controller keeps the call (audio,
+    /// video, signaling) alive, a pill or tile in its own window brings the user back.
+    func callViewControllerWantsToMinimize(_ viewController: CallViewController) {
+        guard self.callViewController == viewController, !viewController.isMinimized, !viewController.isBeingDismissed,
+              let presenter = viewController.presentingViewController else { return }
+
+        viewController.didMinimize()
+        presenter.dismiss(animated: true) { [weak self, weak viewController] in
+            guard let self, let viewController, self.callViewController == viewController, viewController.isMinimized else { return }
+
+            M9CallMinimizedWindow.shared.show(for: viewController)
+        }
+    }
+
+    /// M9: presents the minimized call again, over whatever the user is looking at (the Conversas may be closed).
+    func restoreCall() {
+        guard let viewController = self.callViewController, viewController.isMinimized else { return }
+        guard var top = UIApplication.shared.mainAppWindow?.rootViewController else {
+            NCLog.log("Cannot restore the minimized call: no main window")
+            return
+        }
+
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+
+        NCLog.log("Restoring the minimized call over \(type(of: top))")
+        M9CallMinimizedWindow.shared.hide()
+        viewController.didRestore()
+        top.present(viewController, animated: true)
     }
 
     func callViewControllerWantsVideoCallUpgrade(_ viewController: CallViewController) {
@@ -797,6 +844,7 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
         let room = viewController.room
         let account = viewController.account
 
+        M9CallMinimizedWindow.shared.hide()
         self.callViewController = nil
         self.activeRooms[roomToken]?.inCall = false
         self.leaveRoom(roomToken, forAccount: account)

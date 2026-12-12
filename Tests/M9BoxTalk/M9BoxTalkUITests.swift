@@ -783,6 +783,171 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "back on Files after the call (\(state))")
         sleep(1)
         shot0("i1-\(state)-2-after")
+
+    /// Minimize the call inside the app: the call screen goes, the call keeps running, Files stays usable under the pill
+    /// (voice) or tile (video, M9_MINIMIZE_VIDEO=1), restore, minimize again, hang up from the pill / tile. Marker files
+    /// carry the time of each phase; the other side is checked from outside (room-call status).
+    func testM9CallMinimize() throws {
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES"]
+        app.launch()
+        let room = env["M9_ROOM_NAME"] ?? "Teste Conversas nativo cp1"
+        let video = env["M9_MINIMIZE_VIDEO"] == "1"
+        func mark(_ n: String) { try? "\(Date().timeIntervalSince1970)".write(toFile: "\(dbg)/min-\(n).txt", atomically: true, encoding: .utf8) }
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        app.staticTexts[room].firstMatch.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(4)
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button")
+        callButton.tap(); sleep(1)
+        let item = app.buttons[video ? "Video call" : "Voice only call"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item")
+        item.tap()
+        mark("start")
+        let minimize = app.buttons["m9CallMinimize"]
+        XCTAssertTrue(minimize.waitForExistence(timeout: 20), "minimize control on the call screen")
+        sleep(3)
+        // first run on a fresh install: the system asks for the microphone (and camera) while the call opens
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<2 { let allow = sb.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 4) { allow.tap() } }
+        sleep(2)
+        shot0("min-1-callscreen")
+
+        let minimized = video ? app.buttons["m9CallTile"] : app.buttons["m9CallPillReturn"]
+        minimize.tap(); mark("minimized")
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "pill / tile after minimizing")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "call screen gone")
+        shot0("min-2-minimized-conversas")
+
+        // the app is usable under the overlay: close Conversas, go through the Files tab
+        // the pill sits over the navigation bar: drag it to the bottom edge, then leave the chat and close Conversas
+        if !video {
+            let grip = app.buttons["m9CallPillReturn"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            grip.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            sleep(1)
+            shot0("min-2a-pill-bottom")
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        sleep(2)
+        shot0("min-2b-after-swipe")
+        closeConversas()
+        let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
+        XCTAssertTrue(files.waitForExistence(timeout: 10), "tab bar back")
+        files.tap(); sleep(3)
+        XCTAssertTrue(minimized.exists, "pill / tile survives the navigation")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "opening Files does not bring the call screen back")
+        shot0("min-3-files")
+        // background and back: the call screen must not return on its own
+        XCUIDevice.shared.press(.home); sleep(3)
+        app.activate(); sleep(3)
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "returning to the app does not force the call screen")
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "pill / tile after returning to the app")
+        mark("browsed")
+
+        minimized.tap()
+        XCTAssertTrue(minimize.waitForExistence(timeout: 10), "tap on the pill / tile restores the call screen")
+        shot0("min-4-restored")
+        mark("restored")
+        sleep(2)
+        minimize.tap()
+        XCTAssertTrue(minimized.waitForExistence(timeout: 10), "minimized again")
+        mark("minimized-2")
+
+        let hang = video ? app.buttons["m9CallTileHangup"] : app.buttons["m9CallPillHangup"]
+        XCTAssertTrue(hang.exists, "hang up control on the pill / tile")
+        hang.tap(); mark("hangup")
+        let end = Date().addingTimeInterval(15)
+        while minimized.exists && Date() < end { usleep(300_000) }
+        XCTAssertFalse(minimized.exists, "pill / tile removed after hanging up")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "no call screen after hanging up")
+        shot0("min-5-ended")
+    }
+
+    // MARK: minimized call, acceptance 3
+
+    func mMark(_ n: String) { try? "\(Date().timeIntervalSince1970)".write(toFile: "\(dbg)/min-\(n).txt", atomically: true, encoding: .utf8) }
+
+    /// Login, open Conversas and the room, start a voice call and minimize it. Returns the pill.
+    func startVoiceCallAndMinimize(room: String) -> XCUIElement {
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES"]
+        app.launch()
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        XCTAssertTrue(openConversas(), "Conversas row")
+        _ = waitRoomsNamed([room])
+        app.staticTexts[room].firstMatch.tap()
+        XCTAssertTrue(textInput.waitForExistence(timeout: 30), "chat input")
+        sleep(3)
+        startVoiceCallFromChat()
+        mMark("start")
+        let minimize = app.buttons["m9CallMinimize"]
+        XCTAssertTrue(minimize.waitForExistence(timeout: 20), "minimize control on the call screen")
+        sleep(2)
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<2 { let allow = sb.buttons["Allow"].firstMatch; if allow.waitForExistence(timeout: 4) { allow.tap() } }
+        minimize.tap()
+        let pill = app.buttons["m9CallPillReturn"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 10), "pill after minimizing")
+        mMark("minimized")
+        return pill
+    }
+
+    func startVoiceCallFromChat() {
+        let callButton = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'call' OR label IN %@", ["Opções de chamada", "Call options"])).firstMatch
+        XCTAssertTrue(callButton.waitForExistence(timeout: 10), "call button")
+        callButton.tap(); sleep(1)
+        let item = app.buttons["Voice only call"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), "menu item")
+        item.tap()
+    }
+
+    /// Same room again restores the call (one call screen), another room reports "already in a call", the pill hangs up.
+    func testM9CallMinimizeSecondCall() throws {
+        let room = env["M9_ROOM_NAME"] ?? ""
+        let room2 = env["M9_ROOM2_NAME"] ?? ""
+        let pill = startVoiceCallAndMinimize(room: room)
+        // the pill covers the navigation bar of the chat: bottom edge, then the call button is reachable again
+        pill.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        sleep(1)
+
+        // 1. same room: the second start restores the call, once
+        startVoiceCallFromChat()
+        XCTAssertTrue(app.buttons["m9CallMinimize"].waitForExistence(timeout: 10), "same room: the call screen is back")
+        XCTAssertEqual(app.buttons.matching(identifier: "m9CallMinimize").count, 1, "one call screen only")
+        XCTAssertFalse(pill.exists, "the pill is gone while the call screen is up")
+        shot0("min-s1-restored-by-second-start")
+        mMark("restored-by-start")
+        sleep(1)
+        app.buttons["m9CallMinimize"].tap()
+        XCTAssertTrue(pill.waitForExistence(timeout: 10), "minimized again")
+
+        // 2. another room: told, no second call screen
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        _ = waitRoomsNamed([room2])
+        sleep(1)
+        // a tap on another room's row while the call is minimized says why the chat does not open
+        app.cells.containing(.staticText, identifier: room2).firstMatch.tap()
+        let told = app.alerts.staticTexts.matching(NSPredicate(format: "label IN %@", ["Você já está em uma chamada.", "You are already in a call."])).firstMatch
+        XCTAssertTrue(told.waitForExistence(timeout: 10), "another room: already in a call")
+        shot0("min-s2-already-in-call")
+        XCTAssertFalse(textInput.exists, "the other room's chat did not open")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "another room: no second call screen")
+        XCTAssertTrue(pill.exists, "the pill stays")
+        mMark("told")
+        for l in ["OK", "Ok"] where app.alerts.buttons[l].exists { app.alerts.buttons[l].tap(); break }
+
+        let hang = app.buttons["m9CallPillHangup"]
+        XCTAssertTrue(hang.waitForExistence(timeout: 5), "hang up control")
+        hang.tap()
+        let end = Date().addingTimeInterval(15)
+        while pill.exists && Date() < end { usleep(300_000) }
+        XCTAssertFalse(pill.exists, "pill removed after hanging up")
+        XCTAssertFalse(app.buttons["m9CallMinimize"].exists, "no call screen left")
     }
 
     func waitRoomsNamed(_ names: [String]) -> Set<String> {

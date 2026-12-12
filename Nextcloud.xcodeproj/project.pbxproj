@@ -529,6 +529,7 @@
 		E6F596D187E2AF9123A33B1C /* RoomsTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E525DA3324522C97BAF90A /* RoomsTableViewController.swift */; };
 		E78C2F509EC68B71ABA9AA59 /* ARDCaptureController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D7218540B68A8B5927D3219 /* ARDCaptureController.m */; };
 		E831BDE0E3838F6502A0803D /* M9TalkRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */; };
+		5C9A1F2E7B3D4A60B8E1C9D4 /* M9CallMinimizedWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */; };
 		E844D1881C3DEFF4E49DF089 /* NCChatController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4235ECEF4D0C122DFD22E0 /* NCChatController.swift */; };
 		E875CAFC99FEBC25E7A49107 /* M9BoxVCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C28C8E4AB0A5F4A48E6735 /* M9BoxVCard.swift */; };
 		E8ABF855DE909AD5F22363E1 /* NCSessionDescriptionMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 749F9F0E0EB5B251F8409F50 /* NCSessionDescriptionMessage.swift */; };
@@ -1949,6 +1950,7 @@
 		A82F56CB7CEB20AAD843672A /* QuotedMessageView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuotedMessageView.swift; sourceTree = "<group>"; };
 		A8A7E04C15884FBB8FF25456 /* ARDSettingsModel.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ARDSettingsModel.m; sourceTree = "<group>"; };
 		A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9TalkRoute.swift; sourceTree = "<group>"; };
+		5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9CallMinimizedWindow.swift; sourceTree = "<group>"; };
 		A9B0C0DE0000000000000003 /* M9Analytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9Analytics.swift; sourceTree = "<group>"; };
 		A9EF1DBDC45441A4E54BF951 /* NCRecordingMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NCRecordingMessage.swift; sourceTree = "<group>"; };
 		A9FB0AAD6CEFD1158BA3422E /* MediaImageDownsampler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaImageDownsampler.swift; sourceTree = "<group>"; };
@@ -3449,6 +3451,7 @@
 				E28953C076C9624AF3C7E3D5 /* M9TalkUserAgent.swift */,
 				AADEA93025BFE51B991570DF /* M9TalkPlanGate.swift */,
 				A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */,
+				5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */,
 				4BA7DFCE0B9C4F4071B38066 /* M9TalkPush.swift */,
 				47D2109F5842D58DFB17D00C /* M9TalkPushActions.swift */,
 			);
@@ -7403,6 +7406,7 @@
 				DDFFC3D889C169F4BF647F2A /* M9TalkUserAgent.swift in Sources */,
 				CD1481A55A7ED86360A71BBF /* M9TalkPlanGate.swift in Sources */,
 				E831BDE0E3838F6502A0803D /* M9TalkRoute.swift in Sources */,
+				5C9A1F2E7B3D4A60B8E1C9D4 /* M9CallMinimizedWindow.swift in Sources */,
 				9E86539C562E277C0FA8A168 /* M9TalkPush.swift in Sources */,
 				BCC06948F22CA3194F0D63D9 /* M9TalkPushActions.swift in Sources */,
 			);
