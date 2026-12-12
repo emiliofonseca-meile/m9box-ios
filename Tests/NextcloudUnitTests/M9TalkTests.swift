@@ -896,3 +896,29 @@ final class M9TileMathTests: XCTestCase {
         XCTAssertEqual(M9TileMath.nearestCorner(center: CGPoint(x: 100, y: 430), velocity: CGPoint(x: 900, y: -2500), size: size, container: container, safe: safe), .topTrailing)
     }
 }
+
+/// A minimized call dies with its removed account even when Conversas is already closed (no host to guard on).
+final class M9MinimizedCallAccountRemovalTests: XCTestCase {
+    @MainActor
+    func testRemovedAccountHangsUpMinimizedCallWithoutHost() async {
+        let account = TalkAccount()
+        account.accountId = "m9-test-removed"
+        let room = NCRoom()
+        room.token = "m9tok"
+        room.accountId = account.accountId
+        let call = CallViewController(for: room, withAccount: account, audioOnly: true)
+        call.delegate = NCRoomsManager.shared
+        call.loadViewIfNeeded()
+        NCRoomsManager.shared.callViewController = call
+        call.didMinimize()
+        XCTAssertTrue(call.isMinimized)
+        XCTAssertNil(M9TalkNativeHost.presented, "Conversas is closed")
+
+        await M9TalkAccountBridge.closeHost(ofRemovedAccount: "m9-test-other")
+        XCTAssertTrue(call.isMinimized, "another account's removal leaves the call alone")
+
+        await M9TalkAccountBridge.closeHost(ofRemovedAccount: account.accountId)
+        XCTAssertFalse(call.isMinimized, "the minimized call was hung up")
+        XCTAssertNil(NCRoomsManager.shared.callViewController)
+    }
+}

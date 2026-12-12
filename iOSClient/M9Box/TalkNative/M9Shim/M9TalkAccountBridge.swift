@@ -118,9 +118,9 @@ enum M9TalkAccountBridge {
     /// stay on screen after the account is gone. Waits at most 2 s for the dismissal: the removal never hangs on it.
     @MainActor
     static func closeHost(ofRemovedAccount account: String) async {
-        guard M9TalkNativeHost.presented != nil, hostAccount == account else { return }
-        // a minimized call does not die with the host's dismissal
+        // a minimized call is not tied to the host (Conversas may be closed already): it ends with its account
         if let call = NCRoomsManager.shared.callViewController, call.isMinimized, call.account.accountId == account { call.hangup(forAll: false) }
+        guard M9TalkNativeHost.presented != nil, hostAccount == account else { return }
         forgetHostAccount()
         M9TalkNativeHost.close(animated: false)
         var tries = 0

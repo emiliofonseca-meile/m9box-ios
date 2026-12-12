@@ -444,6 +444,11 @@ class NCRoomsManager: NSObject, CallViewControllerDelegate {
 
     public func startChat(inRoom room: NCRoom) {
         guard self.callViewController == nil else {
+            // M9: with the call minimized the user is looking at the list, so a tap must not be a silent no-op: the call's
+            // own room brings the call back, another room says why it does not open
+            if let current = self.callViewController, current.isMinimized {
+                if current.room.token == room.token { self.restoreCall() } else { self.reportCallStartFailure("chat of another room while a call is minimized", token: room.token, alreadyInCall: true) }
+            }
             print("Not starting chat due to in a call.")
             return
         }
