@@ -17,8 +17,8 @@ final class M9CallLinkTests: XCTestCase {
         // a real marker is base64 of "href#start": it may hold "/" and "+" and "=" (host, path, query of the URL)
         let base = "m9box://" + Data("/remote.php/dav/calendars/u/a/e??>.ics#1700000000.0".utf8).base64EncodedString()
         XCTAssertTrue(base.dropFirst(8).contains("/") || base.dropFirst(8).contains("+") || base.hasSuffix("="))
-        XCTAssertEqual(target(base + "?call=tok4567&host=box.meile.com.br"), .init(host: "box.meile.com.br", token: "tok4567"))
-        XCTAssertEqual(target("m9box://L2Rhdi9j?call=tok4567&host=box.meile.com.br"), .init(host: "box.meile.com.br", token: "tok4567"))
+        XCTAssertEqual(target(base + "?call=tok4567&host=box.alias.example"), .init(host: "box.alias.example", token: "tok4567"))
+        XCTAssertEqual(target("m9box://L2Rhdi9j?call=tok4567&host=box.alias.example"), .init(host: "box.alias.example", token: "tok4567"))
         XCTAssertTrue(M9CallLink.isCallURL(URL(string: "m9box://abcDEF==?call=tok4567&host=box.x.com")!))
     }
 
@@ -45,7 +45,7 @@ final class M9CallLinkTests: XCTestCase {
     }
 
     func testWebLinkInTexts() {
-        XCTAssertEqual(M9CallLink.target(inTexts: ["https://box.meile.com.br/call/aBc12345"]), .init(host: "box.meile.com.br", token: "aBc12345"))
+        XCTAssertEqual(M9CallLink.target(inTexts: ["https://box.alias.example/call/aBc12345"]), .init(host: "box.alias.example", token: "aBc12345"))
         XCTAssertEqual(M9CallLink.target(inTexts: ["Reunião: https://box.x.com/index.php/call/aBc12345 \n"]), .init(host: "box.x.com", token: "aBc12345"))
         XCTAssertEqual(M9CallLink.target(inTexts: [nil, "sem link", "ver https://box.y.org/call/zzzz9999."]), .init(host: "box.y.org", token: "zzzz9999"))
         XCTAssertNil(M9CallLink.target(inTexts: ["https://box.x.com/apps/files", "https://box.x.com/call/ab"]))
@@ -84,21 +84,21 @@ final class M9CallLinkTests: XCTestCase {
     // MARK: account decision
 
     private let accounts: [M9CallLink.Candidate] = [
-        .init(account: "a@box.mav.com.br", host: "box.mav.com.br"),
+        .init(account: "a@box.cliente.example", host: "box.cliente.example"),
         .init(account: "b@box.teste16.m9network.cloud", host: "box.teste16.m9network.cloud"),
         .init(account: "c@box.teste16.m9network.cloud", host: "box.teste16.m9network.cloud"),
     ]
 
     func testExactHost() {
-        XCTAssertEqual(M9CallLink.resolve(host: "box.mav.com.br", candidates: accounts), .exact("a@box.mav.com.br"))
-        XCTAssertEqual(M9CallLink.resolve(host: "BOX.MAV.COM.BR", candidates: accounts), .exact("a@box.mav.com.br"))
+        XCTAssertEqual(M9CallLink.resolve(host: "box.cliente.example", candidates: accounts), .exact("a@box.cliente.example"))
+        XCTAssertEqual(M9CallLink.resolve(host: "BOX.CLIENTE.EXAMPLE", candidates: accounts), .exact("a@box.cliente.example"))
         XCTAssertEqual(M9CallLink.resolve(host: "box.teste16.m9network.cloud", candidates: accounts), .exact("b@box.teste16.m9network.cloud"))
         XCTAssertEqual(M9CallLink.resolve(host: "box.teste16.m9network.cloud", candidates: accounts, active: "c@box.teste16.m9network.cloud"), .exact("c@box.teste16.m9network.cloud"))
     }
 
     func testAliasProbesEveryAccountAndUnknownWithoutAccounts() {
-        XCTAssertEqual(M9CallLink.resolve(host: "box.meile.com.br", candidates: accounts), .probe(accounts.map(\.account)))
-        XCTAssertEqual(M9CallLink.resolve(host: "box.meile.com.br", candidates: []), .none)
+        XCTAssertEqual(M9CallLink.resolve(host: "box.alias.example", candidates: accounts), .probe(accounts.map(\.account)))
+        XCTAssertEqual(M9CallLink.resolve(host: "box.alias.example", candidates: []), .none)
     }
 
     // MARK: decision (mocked servers)
@@ -114,20 +114,20 @@ final class M9CallLinkTests: XCTestCase {
     }
 
     func testExactHostNotFoundDoesNotOpenNorSwitch() async {
-        let notFound = await decide("box.mav.com.br", accounts) { _ in .notFound }
+        let notFound = await decide("box.cliente.example", accounts) { _ in .notFound }
         XCTAssertEqual(notFound, .notFoundInAccount)
     }
 
     // D3: the exact host's server failing (timeout, offline, 5xx) says "check your connection"; the chat is not opened.
     func testExactHostUnreachableAsksToCheckTheConnection() async {
-        let outcome = await decide("box.mav.com.br", accounts) { _ in .unreachable }
+        let outcome = await decide("box.cliente.example", accounts) { _ in .unreachable }
         XCTAssertEqual(outcome, .unreachable)
-        let found = await decide("box.mav.com.br", accounts) { _ in seen }
-        XCTAssertEqual(found, .open(account: "a@box.mav.com.br", room: seen))
+        let found = await decide("box.cliente.example", accounts) { _ in seen }
+        XCTAssertEqual(found, .open(account: "a@box.cliente.example", room: seen))
     }
 
     func testAliasStopsAtTheFirstAccountThatSeesTheRoom() async {
-        let outcome = await decide("box.meile.com.br", accounts, budget: .seconds(5)) { account in
+        let outcome = await decide("box.alias.example", accounts, budget: .seconds(5)) { account in
             if account == "b@box.teste16.m9network.cloud" { return seen }
             try? await Task.sleep(for: .seconds(30))          // the others never answer: the decision must not wait for them
             return .notFound
@@ -136,17 +136,17 @@ final class M9CallLinkTests: XCTestCase {
     }
 
     func testAliasNotFoundVersusUnreachableVersusMixed() async {
-        let notFound = await decide("box.meile.com.br", accounts) { _ in .notFound }
+        let notFound = await decide("box.alias.example", accounts) { _ in .notFound }
         XCTAssertEqual(notFound, .notInApp)                                       // the servers answered, none sees the room
-        let down = await decide("box.meile.com.br", accounts) { _ in .unreachable }
+        let down = await decide("box.alias.example", accounts) { _ in .unreachable }
         XCTAssertEqual(down, .unreachable)                                        // every probe failed: says nothing about the accounts
-        let mixed = await decide("box.meile.com.br", accounts) { $0.hasPrefix("a") ? .unreachable : .notFound }
+        let mixed = await decide("box.alias.example", accounts) { $0.hasPrefix("a") ? .unreachable : .notFound }
         XCTAssertEqual(mixed, .unreachable)                                       // one account may hold the room: not "sign in elsewhere"
     }
 
     func testAliasBudgetExpiringWithOne404IsUnreachable() async {
-        let outcome = await decide("box.meile.com.br", accounts, budget: .milliseconds(300)) { account in
-            if account == "a@box.mav.com.br" { return .notFound }
+        let outcome = await decide("box.alias.example", accounts, budget: .milliseconds(300)) { account in
+            if account == "a@box.cliente.example" { return .notFound }
             try? await Task.sleep(for: .seconds(30))
             return .notFound
         }
@@ -155,7 +155,7 @@ final class M9CallLinkTests: XCTestCase {
 
     func testAliasWholeResolutionIsBounded() async {
         let started = ContinuousClock.now
-        let outcome = await decide("box.meile.com.br", accounts, budget: .milliseconds(300)) { _ in
+        let outcome = await decide("box.alias.example", accounts, budget: .milliseconds(300)) { _ in
             try? await Task.sleep(for: .seconds(30))
             return .notFound
         }
@@ -166,7 +166,7 @@ final class M9CallLinkTests: XCTestCase {
     func testAliasAsksAtMostEightAccountsActiveFirst() async {
         let many = (1...12).map { M9CallLink.Candidate(account: "u\($0)@box.\($0).com", host: "box.\($0).com") }
         let asked = AskedAccounts()
-        _ = await decide("box.meile.com.br", many, active: "u11@box.11.com") { account in
+        _ = await decide("box.alias.example", many, active: "u11@box.11.com") { account in
             await asked.add(account)
             return .notFound
         }
