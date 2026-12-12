@@ -731,6 +731,60 @@ final class M9BoxTalkUITests: XCTestCase {
         XCTAssertTrue(callButton.isHittable, "call button still there after \(loops) calls")
     }
 
+    /// i1-answer: the Answer of a (fake, in-app) incoming call lands in the joined call from each state of the host.
+    /// M9_ANSWER_STATE = files (Conversas never opened) | reopened (opened, then closed) | cold (app relaunched).
+    /// Driven by tools in the scratch dir: the test writes /private/tmp/m9-answer-ready when the app is in the state, the
+    /// script then starts the web peer and drops the room token in /private/tmp/m9-answer-trigger (the app hook answers).
+    func testI1Answer() throws {
+        let state = env["M9_ANSWER_STATE"] ?? "files"
+        let ready = "/private/tmp/m9-answer-ready"
+        try? FileManager.default.removeItem(atPath: ready)
+        app.terminate()
+        app.launchArguments += ["-M9NativeCalls", "YES", "-M9AnswerTest", "YES"]
+        if state == "refuse" { app.launchArguments += ["-M9AnswerRefuse", "YES"] } // the call screen present is swallowed
+        app.launch()
+        login()
+        for _ in 0..<4 { dismissAlerts(); sleep(1) }
+        if state == "reopened" {
+            XCTAssertTrue(openConversas(), "Conversas row")
+            sleep(10)
+            closeConversas()
+        } else if state == "cold" {
+            app.terminate()
+            app.launch()
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "tab bar after the cold start")
+            for _ in 0..<3 { dismissAlerts(); sleep(1) }
+        }
+        let files = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Arquivos", "Files"])).firstMatch
+        files.tap(); sleep(2)
+        shot0("i1-\(state)-0-before")
+        try? "1".write(toFile: ready, atomically: true, encoding: .utf8)
+        let hang = app.buttons.matching(NSPredicate(format: "label IN %@", ["Desligar", "Hang up", "Encerrar chamada"])).firstMatch
+        if state == "refuse" {
+            // failure path: no call screen, the user is told, the host opened for the call is gone, back on Files
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 45), "the user is told the call could not start")
+            shot0("i1-refuse-1-alert")
+            XCTAssertFalse(hang.exists, "no call screen after a refused present")
+            alert.buttons.firstMatch.tap()
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "back on Files, the host opened for the call is closed")
+            sleep(3)
+            XCTAssertFalse(hang.exists, "still no call screen")
+            shot0("i1-refuse-2-after")
+            return
+        }
+        XCTAssertTrue(hang.waitForExistence(timeout: 70), "the call screen shows after the answer (\(state))")
+        sleep(3)
+        shot0("i1-\(state)-1-incall")
+        try? "1".write(toFile: "\(dbg)/i1-\(state)-callscreen.txt", atomically: true, encoding: .utf8)
+        // the script reads chamada1 inCall from the API and drops /private/tmp/m9-answer-incall (the call lasts <= 45 s)
+        for _ in 0..<35 where !FileManager.default.fileExists(atPath: "/private/tmp/m9-answer-incall") { sleep(1) }
+        hang.tap()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "back on Files after the call (\(state))")
+        sleep(1)
+        shot0("i1-\(state)-2-after")
+    }
+
     func waitRoomsNamed(_ names: [String]) -> Set<String> {
         let end = Date().addingTimeInterval(40)
         var got = Set<String>()

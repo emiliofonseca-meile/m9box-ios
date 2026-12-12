@@ -46,6 +46,9 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         registry = PKPushRegistry(queue: .main)
         registry?.delegate = self
         registry?.desiredPushTypes = [.voIP]
+        #if DEBUG || M9_CALLS_TEST
+        armAnswerTestHook()
+        #endif
     }
 
     // MARK: - PushKit
@@ -187,3 +190,38 @@ final class M9BoxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     func providerDidReset(_ provider: CXProvider) {}
 }
+
+#if DEBUG || M9_CALLS_TEST
+/// Test only (launch argument `-M9AnswerTest YES`): the file /private/tmp/m9-answer-trigger holds a room token; the app then
+/// answers a fake incoming call of the first account through the CXAnswerCallAction handler, the same path as
+/// the Answer button. Lets the simulator prove the answer in each state of the host (the real PushKit/CallKit UI is device only).
+extension M9BoxCallKit {
+    static let answerTestTrigger = "/private/tmp/m9-answer-trigger"
+
+    func armAnswerTestHook() {
+        guard UserDefaults.standard.bool(forKey: "M9AnswerTest") else { return }
+        NCLog.log("M9 answer test: hook armed")
+        M9TalkNativeHost.refuseCallPresentForTest = UserDefaults.standard.bool(forKey: "M9AnswerRefuse")
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            guard let raw = try? String(contentsOfFile: Self.answerTestTrigger, encoding: .utf8) else { return }
+            try? FileManager.default.removeItem(atPath: Self.answerTestTrigger)
+            let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !token.isEmpty else { return }
+            NCLog.log("M9 answer test: trigger read for \(token)")
+            Task { @MainActor in Self.runAnswerTest(token: token) }
+        }
+    }
+
+    @MainActor
+    private static func runAnswerTest(token: String) {
+        guard NCBrandOptions.shared.talk_native_calls_enabled,
+              let account = NCManageDatabase.shared.getAllTableAccount().first?.account,
+              let talk = M9TalkAccountBridge.prepare(hostAccount: account) else {
+            return NCLog.log("M9 answer test: no account or native calls off")
+        }
+        _ = NCRoomsManager.shared // as reportToTalk does on a push: the manager hears the answer
+        NCLog.log("M9 answer test: answering a fake incoming call for \(token)")
+        CallKitManager.sharedInstance().answerForTest(token, forAccountId: talk.accountId)
+    }
+}
+#endif

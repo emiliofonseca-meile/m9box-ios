@@ -581,6 +581,34 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         NCNotificationController.sharedInstance().show(.recordingConsentRequired, withUserInfo: userInfo)
     }
 
+    #if DEBUG || M9_CALLS_TEST
+    /// Test only: the simulator's CallKit ends a reported fake call by itself within ~1 s, so the ringing entry is made
+    /// here (as `reportIncomingCall` does) and the delegate method of the Answer button runs on it, with the real
+    /// CXAnswerCallAction handler. Everything after the handler (host, call screen, join) is the production path.
+    func answerForTest(_ token: String, forAccountId accountId: String) {
+        let uuid = UUID()
+        let call = CallKitCall()
+        call.uuid = uuid
+        call.token = token
+        call.accountId = accountId
+        call.update = self.defaultCallUpdate()
+        call.isRinging = true
+        self.calls[uuid] = call
+        NCLog.log("M9 answer test: running the CXAnswerCallAction handler for \(token)")
+        self.provider(self.provider, perform: CXAnswerCallAction(call: uuid))
+    }
+    #endif
+
+    /// M9: an answered call whose screen could not be shown: the system is told it failed (no phantom answered call).
+    public func failCall(_ token: String) {
+        guard let call = self.call(forToken: token), let uuid = call.uuid else { return }
+        NCLog.log("CallKit: reporting call \(token) as failed")
+        self.stopHangUpTimer(forCallUUID: uuid)
+        self.stopCallStateTimer(forCallUUID: uuid)
+        self.calls.removeValue(forKey: uuid)
+        self.provider.reportCall(with: uuid, endedAt: Date(), reason: .failed)
+    }
+
     public func endCall(_ token: String, withStatusCode statusCode: Int) {
         NCLog.log("End call for token \(token) with statusCode \(statusCode)")
 
@@ -594,8 +622,10 @@ public class CallKitManager: NSObject, CXProviderDelegate {
         }
     }
 
-    private func endCall(withUUID uuid: UUID?) {
+    private func endCall(withUUID uuid: UUID?, line: Int = #line) {
         guard let uuid, let call = self.calls[uuid], let callUUID = call.uuid else { return }
+        // M9: persisted, so a call that ends by itself says which check ended it (the call sites are told apart by line)
+        NCLog.log("CallKit: ending the call of \(call.token ?? "(null)") ringing=\(call.isRinging) (request from line \(line))")
 
         let endCallAction = CXEndCallAction(call: callUUID)
         let transaction = CXTransaction()
