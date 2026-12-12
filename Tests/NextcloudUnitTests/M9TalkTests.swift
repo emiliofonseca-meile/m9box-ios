@@ -927,6 +927,8 @@ final class M9TalkAnswerPathTests: XCTestCase {
         wait(for: [done], timeout: 4)
         XCTAssertEqual(results, [false])
         XCTAssertFalse(M9TalkNativeHost.openedOnlyForCall)
+    }
+}
 
 /// Minimized call tile: corner snap (pure geometry).
 final class M9TileMathTests: XCTestCase {
@@ -982,6 +984,7 @@ final class M9MinimizedCallAccountRemovalTests: XCTestCase {
         XCTAssertFalse(call.isMinimized, "the minimized call was hung up")
         XCTAssertNil(NCRoomsManager.shared.callViewController)
     }
+}
 
 // MARK: - Add person (peer receives switchto) and the meeting e-mail error
 
