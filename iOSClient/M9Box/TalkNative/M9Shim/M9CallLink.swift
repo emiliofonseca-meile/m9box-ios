@@ -156,10 +156,10 @@ enum M9CallLink {
                     received += 1
                     if case .found = answer { group.cancelAll(); return .open(account: account, room: answer) }
                     if answer == .notFound { answered += 1 }
-                    if received == accounts.count { group.cancelAll(); return answered > 0 ? .notInApp : .unreachable }
+                    if received == accounts.count { group.cancelAll(); return answered == accounts.count ? .notInApp : .unreachable }
                 case .timeout?:
                     group.cancelAll()
-                    return answered > 0 ? .notInApp : .unreachable
+                    return answered == accounts.count ? .notInApp : .unreachable
                 case nil:
                     break
                 }

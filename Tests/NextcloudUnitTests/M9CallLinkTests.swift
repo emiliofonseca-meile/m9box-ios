@@ -141,7 +141,16 @@ final class M9CallLinkTests: XCTestCase {
         let down = await decide("box.meile.com.br", accounts) { _ in .unreachable }
         XCTAssertEqual(down, .unreachable)                                        // every probe failed: says nothing about the accounts
         let mixed = await decide("box.meile.com.br", accounts) { $0.hasPrefix("a") ? .unreachable : .notFound }
-        XCTAssertEqual(mixed, .notInApp)
+        XCTAssertEqual(mixed, .unreachable)                                       // one account may hold the room: not "sign in elsewhere"
+    }
+
+    func testAliasBudgetExpiringWithOne404IsUnreachable() async {
+        let outcome = await decide("box.meile.com.br", accounts, budget: .milliseconds(300)) { account in
+            if account == "a@box.mav.com.br" { return .notFound }
+            try? await Task.sleep(for: .seconds(30))
+            return .notFound
+        }
+        XCTAssertEqual(outcome, .unreachable)
     }
 
     func testAliasWholeResolutionIsBounded() async {
