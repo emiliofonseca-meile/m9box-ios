@@ -253,6 +253,7 @@
 		7F853026C6E13B0730A5EC6E /* NCMediaViewerPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B345652603541988BD0616F /* NCMediaViewerPageViewController.swift */; };
 		7FB72289288F36BE49473CBC /* NCAPIController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C37A1410F76FA075E61DA1C /* NCAPIController.swift */; };
 		800DF3CA97B7D30E84554EA4 /* M9TalkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7929C9ADCB94C36981847376 /* M9TalkTests.swift */; };
+		800DF3CA97B7D30E84554C3B /* M9CallLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7929C9ADCB94C36981847C2A /* M9CallLinkTests.swift */; };
 		8208699045709517085EC0B1 /* NCNetworkReachability.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F1BAA1E762F6962D0E1109 /* NCNetworkReachability.swift */; };
 		822F06F809B004202454AA86 /* ShareLocationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5C85D139DA4D2B052C8FD9 /* ShareLocationViewController.swift */; };
 		82818978D512255FDF165781 /* AvatarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76FDFB2D5E65E8C1CF4D22A8 /* AvatarManager.swift */; };
@@ -529,6 +530,7 @@
 		E6F596D187E2AF9123A33B1C /* RoomsTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E525DA3324522C97BAF90A /* RoomsTableViewController.swift */; };
 		E78C2F509EC68B71ABA9AA59 /* ARDCaptureController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D7218540B68A8B5927D3219 /* ARDCaptureController.m */; };
 		E831BDE0E3838F6502A0803D /* M9TalkRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */; };
+		E831BDE0E3838F6502A0C1B1 /* M9CallLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F2D700E6FEA9113A21A4C1 /* M9CallLink.swift */; };
 		5C9A1F2E7B3D4A60B8E1C9D4 /* M9CallMinimizedWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */; };
 		E844D1881C3DEFF4E49DF089 /* NCChatController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4235ECEF4D0C122DFD22E0 /* NCChatController.swift */; };
 		E875CAFC99FEBC25E7A49107 /* M9BoxVCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C28C8E4AB0A5F4A48E6735 /* M9BoxVCard.swift */; };
@@ -1869,6 +1871,7 @@
 		78C1028149CCF0EF15326AC6 /* NCConversationTag.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NCConversationTag.h; sourceTree = "<group>"; };
 		78FE6A6FE5CC6C4991099BB6 /* SignalingSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SignalingSettings.swift; sourceTree = "<group>"; };
 		7929C9ADCB94C36981847376 /* M9TalkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9TalkTests.swift; sourceTree = "<group>"; };
+		7929C9ADCB94C36981847C2A /* M9CallLinkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9CallLinkTests.swift; sourceTree = "<group>"; };
 		79C4F3D3B260113AC3B43A57 /* UserStatusOptionsSwiftUI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UserStatusOptionsSwiftUI.swift; sourceTree = "<group>"; };
 		7AB1483F355171343433964C /* BaseChatTableViewCell.xib */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.xib; path = BaseChatTableViewCell.xib; sourceTree = "<group>"; };
 		7C34E6334820CA9A3FE72F5B /* FileMessageGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FileMessageGroup.swift; sourceTree = "<group>"; };
@@ -1950,6 +1953,7 @@
 		A82F56CB7CEB20AAD843672A /* QuotedMessageView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuotedMessageView.swift; sourceTree = "<group>"; };
 		A8A7E04C15884FBB8FF25456 /* ARDSettingsModel.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ARDSettingsModel.m; sourceTree = "<group>"; };
 		A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9TalkRoute.swift; sourceTree = "<group>"; };
+		A8F2D700E6FEA9113A21A4C1 /* M9CallLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9CallLink.swift; sourceTree = "<group>"; };
 		5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9CallMinimizedWindow.swift; sourceTree = "<group>"; };
 		A9B0C0DE0000000000000003 /* M9Analytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = M9Analytics.swift; sourceTree = "<group>"; };
 		A9EF1DBDC45441A4E54BF951 /* NCRecordingMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NCRecordingMessage.swift; sourceTree = "<group>"; };
@@ -3451,6 +3455,7 @@
 				E28953C076C9624AF3C7E3D5 /* M9TalkUserAgent.swift */,
 				AADEA93025BFE51B991570DF /* M9TalkPlanGate.swift */,
 				A8F2D700E6FEA9113A21A444 /* M9TalkRoute.swift */,
+				A8F2D700E6FEA9113A21A4C1 /* M9CallLink.swift */,
 				5C9A1F2E7B3D4A60B8E1C9D3 /* M9CallMinimizedWindow.swift */,
 				4BA7DFCE0B9C4F4071B38066 /* M9TalkPush.swift */,
 				47D2109F5842D58DFB17D00C /* M9TalkPushActions.swift */,
@@ -3723,6 +3728,7 @@
 				F34BDB3B2F574A58007A222C /* BidiSafeFilenameTests.swift */,
 				AA52EB452D42AC5A0089C348 /* Placeholder.swift */,
 				7929C9ADCB94C36981847376 /* M9TalkTests.swift */,
+				7929C9ADCB94C36981847C2A /* M9CallLinkTests.swift */,
 			);
 			path = NextcloudUnitTests;
 			sourceTree = "<group>";
@@ -6324,6 +6330,7 @@
 				F372087D2BAB4C0F006B5430 /* TestConstants.swift in Sources */,
 				F78E2D6C29AF02DB0024D4F3 /* Database.swift in Sources */,
 				800DF3CA97B7D30E84554EA4 /* M9TalkTests.swift in Sources */,
+				800DF3CA97B7D30E84554C3B /* M9CallLinkTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7406,6 +7413,7 @@
 				DDFFC3D889C169F4BF647F2A /* M9TalkUserAgent.swift in Sources */,
 				CD1481A55A7ED86360A71BBF /* M9TalkPlanGate.swift in Sources */,
 				E831BDE0E3838F6502A0803D /* M9TalkRoute.swift in Sources */,
+				E831BDE0E3838F6502A0C1B1 /* M9CallLink.swift in Sources */,
 				5C9A1F2E7B3D4A60B8E1C9D4 /* M9CallMinimizedWindow.swift in Sources */,
 				9E86539C562E277C0FA8A168 /* M9TalkPush.swift in Sources */,
 				BCC06948F22CA3194F0D63D9 /* M9TalkPushActions.swift in Sources */,
@@ -7948,7 +7956,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 9P862PLDPG;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -7997,7 +8005,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 9P862PLDPG;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8043,7 +8051,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 9P862PLDPG;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -8091,7 +8099,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 9P862PLDPG;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -8577,7 +8585,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9P862PLDPG;
@@ -8645,7 +8653,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9P862PLDPG;

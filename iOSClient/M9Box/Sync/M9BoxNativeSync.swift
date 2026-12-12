@@ -295,7 +295,8 @@ final class M9BoxNativeSync {
         let predicate = store.predicateForEvents(withStart: start, end: end, calendars: [calendar])
         var existing = [String: EKEvent]()
         for ev in store.events(matching: predicate) {
-            if let key = ev.url?.absoluteString { existing[key] = ev }
+            // the identity is the marker without the call target (?call=..&host=..), old markers have none
+            if let key = ev.url?.absoluteString { existing[M9CallLink.normalise(marker: key)] = ev }
         }
 
         var seen = Set<String>()
@@ -310,7 +311,8 @@ final class M9BoxNativeSync {
             ekEvent.startDate = event.start
             ekEvent.endDate = max(event.end, event.start.addingTimeInterval(event.allDay ? 0 : 60))
             ekEvent.isAllDay = event.allDay
-            ekEvent.url = URL(string: key)
+            // the Calendar "Open" button of an event with a Box meeting link goes straight to the meeting
+            ekEvent.url = URL(string: M9CallLink.marker(base: key, target: M9CallLink.target(inTexts: [event.location, event.eventDescription])))
             try? store.save(ekEvent, span: .thisEvent, commit: false)
         }
         // Drop events that vanished from the server.

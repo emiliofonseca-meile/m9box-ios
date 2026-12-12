@@ -68,6 +68,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         } else {
             self.startNextcloud(scene: scene, withActivateSceneForAccount: false)
         }
+
+        // M9: a meeting link that launched the app (cold start); the router waits for the main screen
+        if let url = connectionOptions.urlContexts.first(where: { M9CallLink.isCallURL($0.url) })?.url {
+            M9CallLinkRouter.open(url)
+        }
     }
 
     private func startNextcloud(scene: UIScene, withActivateSceneForAccount activateSceneForAccount: Bool) {
@@ -309,9 +314,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        // M9: meeting link (m9box://call?host=..&token=.. or a calendar marker with ?call=..&host=..)
+        if let link = URLContexts.first(where: { M9CallLink.isCallURL($0.url) })?.url {
+            M9CallLinkRouter.open(link)
+            return
+        }
         guard let controller = SceneManager.shared.getController(scene: scene),
               let url = URLContexts.first?.url else { return }
-        let scheme = url.scheme
+        // M9: the app registers only m9box://, the upstream code still compares with global.appScheme (nextcloud): both count
+        let scheme = url.scheme?.lowercased() == "m9box" ? global.appScheme : url.scheme
         let action = url.host
         let versionApp = NCUtility().getVersionMaintenance()
 

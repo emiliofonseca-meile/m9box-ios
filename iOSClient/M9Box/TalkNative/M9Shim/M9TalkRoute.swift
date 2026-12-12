@@ -33,7 +33,8 @@ enum M9TalkRoute {
         return parts.contains("spreed") ? .home : nil
     }
 
-    static func open(account: String, target: Target) {
+    /// `then` runs once the chat of the target was asked for (native path only).
+    static func open(account: String, target: Target, then: (() -> Void)? = nil) {
         Task { @MainActor in
             guard await M9TalkPlanGate.shared.ensure(account: account) else { return }
             guard let window = UIApplication.shared.mainAppWindow,
@@ -41,14 +42,14 @@ enum M9TalkRoute {
             while let next = top.presentedViewController, !next.isBeingDismissed, M9TalkNativeHost.presented == nil || next !== M9TalkNativeHost.presented { top = next }
 
             if NCBrandOptions.shared.talk_native_enabled {
-                openNative(account: account, target: target, over: top)
+                openNative(account: account, target: target, over: top, then: then)
             } else if let tab = window.rootViewController as? NCMainTabBarController {
                 openWebView(account: account, target: target, tab: tab)
             }
         }
     }
 
-    private static func openNative(account: String, target: Target, over top: UIViewController) {
+    private static func openNative(account: String, target: Target, over top: UIViewController, then: (() -> Void)?) {
         let session = NCSession.shared.getSession(account: account)
         var components = URLComponents()
         components.scheme = "nextcloudtalk" // only the parameter format of the upstream, it is never opened by the system
@@ -65,6 +66,7 @@ enum M9TalkRoute {
             if hasChat, let url = components.url, let comps = NSURLComponents(url: url, resolvingAgainstBaseURL: false) {
                 NCUserInterfaceController.sharedInstance().presentChatForURL(comps)
             }
+            then?()
         }
         if M9TalkNativeHost.presented != nil, M9TalkAccountBridge.hostAccount == account {
             go()
